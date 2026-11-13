@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useChat } from '@/lib/chat-context'
 import { useEffect, useRef } from 'react'
 import { ChatMessage } from './message'
@@ -32,13 +33,16 @@ export function ChatView() {
         <div className="max-w-4xl mx-auto space-y-6">
           {messages.length === 0 ? (
             <div className="text-center text-muted-foreground py-12">
-              <p>Start a conversation by asking a question about your documents</p>
+              <h2 className="text-xl text-foreground mb-3">Start with a document</h2>
+              <p>Upload a report, wait for Ready, then ask a question here.</p>
+              <Link href="/dashboard/documents" className="inline-block my-4 text-primary underline">Open document library</Link>
+              <p className="text-sm">Try: What are the main findings? Which dates or decisions changed?</p>
             </div>
           ) : (
             messages.map((message) => <ChatMessage key={message.id} message={message} />)
           )}
 
-          {isMessageLoading && (
+          {isMessageLoading && !messages.some(message => message.role === 'assistant' && message.content) && (
             <div className="flex gap-4">
               <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
                 A

@@ -17,8 +17,11 @@ const workflow = [
   { icon: ScanText, title: 'Trace the source', text: 'Follow citations back to the passages behind each answer.' },
 ]
 const questions = [
-  ['Which files can I upload?', 'Upload PDF, DOCX, DOC, and plain text files from the document library.'],
+  ['Which files can I upload?', 'Upload PDF, DOCX, and plain text files from the document library.'],
   ['Where do the answers come from?', 'Folio uses the documents in your workspace to answer questions. When a response includes citations, you can inspect the supporting excerpt.'],
+  ['What happens to my documents?', 'Documents are stored for your workspace and processed for search. Retrieved text is sent to the configured AI provider to generate answers. Delete documents from the library when you no longer need them. Saved chats can retain quoted passages; delete those conversations separately.'],
+  ['Can I try it without my own files?', 'Yes. After signing in, choose Try a sample document in the library. Wait for Ready, open chat, and ask your own questions about the fictional brief.'],
+  ['Can answers be wrong?', 'Yes. Check the source passages before relying on an answer. Missing information should be treated as unknown, and a citation is not a guarantee that an answer is correct.'],
   ['Can I revisit a conversation?', 'Yes. Open Chats in your workspace and select a previous conversation to continue where you left off.'],
 ]
 
@@ -36,11 +39,11 @@ export default function Home() {
     <main>
       <section className="site-wrap hero">
         <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-line"/>DOCUMENT INTELLIGENCE</div>
+          <div className="eyebrow"><span className="eyebrow-line"/>READ. ASK. VERIFY.</div>
           <h1>Your documents,<br/><em>in conversation.</em></h1>
-          <p>Bring your documents into one workspace. Ask questions, find connections, and get answers you can trace to the source.</p>
+          <p>Work through reports and research papers with answers grounded in your files. Inspect the retrieved passages alongside each answer, and continue with follow-up questions.</p>
           <div className="hero-actions"><Button asChild className="hero-button"><Link href="/auth/register">Create workspace <ArrowRight/></Link></Button><WorkspaceExample/></div>
-          <div className="file-types"><Files size={16}/> PDF <i/> DOCX <i/> DOC <i/> TXT</div>
+          <div className="file-types"><Files size={16}/> PDF <i/> DOCX <i/> TXT</div>
         </div>
         <FieldFigure/>
       </section>

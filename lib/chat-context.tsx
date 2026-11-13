@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useRef, useCallback, ReactNode } from 'react'
 import { getApiClient, handleApiError } from './api'
 import { toast } from 'sonner'
+import { readChatStream } from './chat-stream'
 
 export interface Citation {
   chunk_id: string
@@ -140,35 +141,26 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         }
         setMessages((prev) => [...prev, userMessage])
 
-        // Send to API
-        const api = getApiClient()
-        await api.post('/chat', {
-          message: content,
-          session_id: sessionId,
-        })
-
-        if (sessionId) {
-          if (request === messageRequest.current) await fetchMessages(sessionId)
-        } else {
-          // The stream has no session ID. Reconcile the new entry from history.
-          const existing = new Set(sessions.map(session => session.id))
-          const refreshed = await fetchSessions()
+        const assistantId = crypto.randomUUID()
+        let receivedSessionId = sessionId
+        setMessages(prev => [...prev, { id: assistantId, role: 'assistant', content: '', citations: null, created_at: Date.now() / 1000 }])
+        await readChatStream({ message: content, session_id: sessionId }, event => {
+          if (event.type === 'session') receivedSessionId = event.session_id
           if (request !== messageRequest.current) return
-          const created = refreshed.filter(session => !existing.has(session.id))
-          if (created.length === 1) {
-            selectedId.current = created[0].id
-            setCurrentSessionId(created[0].id)
-          } else {
-            startDraft()
-            toast.info('Message sent. Open the conversation from Recent chats.')
-          }
+          if (event.type === 'token') setMessages(prev => prev.map(message => message.id === assistantId ? { ...message, content: message.content + event.content } : message))
+          if (event.type === 'sources') setMessages(prev => prev.map(message => message.id === assistantId ? { ...message, citations: event.citations } : message))
+        })
+        if (request === messageRequest.current && receivedSessionId) {
+          selectedId.current = receivedSessionId
+          setCurrentSessionId(receivedSessionId)
         }
+        await fetchSessions()
       } catch (error) {
         const apiError = handleApiError(error)
         console.error('[v0] Failed to send message:', apiError)
         toast.error(apiError.message || 'Failed to send message')
         // Remove the optimistic message on error
-        if (request === messageRequest.current) setMessages((prev) => prev.slice(0, -1))
+        // Preserve partial text so a failed stream never silently erases the answer.
         throw error
       } finally {
         if (request === messageRequest.current) setIsMessageLoading(false)

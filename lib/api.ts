@@ -70,7 +70,7 @@ client.interceptors.response.use(
   }
 )
 
-async function refreshAccessToken(): Promise<string | null> {
+export async function refreshAccessToken(): Promise<string | null> {
   try {
     const refreshToken = localStorage.getItem('refresh_token')
     if (!refreshToken) {

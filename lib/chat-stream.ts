@@ -1,0 +1,41 @@
+import { API_BASE_URL, refreshAccessToken } from './api'
+
+export async function readChatStream(
+  body: object, onEvent: (event: any) => void,
+) {
+  const send = () => fetch(`${API_BASE_URL}/chat`, {
+    method: 'POST', headers: {
+      'Content-Type': 'application/json', Accept: 'text/event-stream',
+      Authorization: `Bearer ${localStorage.getItem('access_token') || ''}`,
+    }, body: JSON.stringify(body),
+  })
+  let response = await send()
+  if (response.status === 401 && await refreshAccessToken()) response = await send()
+  if (!response.ok || !response.body) throw new Error(`Unable to start answer (${response.status}).`)
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let complete = false
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      buffer += decoder.decode(value, { stream: !done })
+      let match: RegExpExecArray | null
+      while ((match = /\r?\n\r?\n/.exec(buffer))) {
+        const frame = buffer.slice(0, match.index)
+        buffer = buffer.slice(match.index + match[0].length)
+        const data = frame.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n')
+        if (!data) continue
+        const event = JSON.parse(data)
+        if (event.type === 'error') throw new Error(event.message)
+        if (event.type === 'done') complete = true
+        onEvent(event)
+      }
+      if (done) break
+    }
+    if (!complete) throw new Error('The connection ended before the answer was saved. Reopen this chat before retrying.')
+  } finally {
+    await reader.cancel().catch(() => {})
+    reader.releaseLock()
+  }
+}

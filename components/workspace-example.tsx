@@ -17,7 +17,7 @@ export function WorkspaceExample() {
     <DialogTrigger asChild><Button variant="outline" className="hero-button">View example <ArrowUpRight/></Button></DialogTrigger>
     <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
       <DialogHeader><DialogTitle className="text-2xl">Alpine field notes</DialogTitle>
-        <DialogDescription>Choose a question to explore this sample report.</DialogDescription></DialogHeader>
+        <DialogDescription>This illustrated example uses prepared answers. To test live answers, sign in and choose Try a sample document in your library.</DialogDescription></DialogHeader>
       <div className="grid gap-2">{examples.map((item, index) => <Button key={item.question} variant={active === index ? 'secondary' : 'outline'} aria-pressed={active === index} onClick={() => setActive(index)} className="h-auto min-h-11 justify-start whitespace-normal text-left">{item.question}</Button>)}</div>
       <div aria-live="polite" className="space-y-4"><p>{example.answer}</p><blockquote className="border-l-2 border-primary bg-muted p-4 text-sm"><p>“{example.quote}”</p><footer className="mt-3 flex items-center gap-2 text-muted-foreground"><FileText size={14}/>Alpine field notes · p. {example.page}</footer></blockquote></div>
     </DialogContent>

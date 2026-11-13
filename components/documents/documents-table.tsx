@@ -1,9 +1,12 @@
 'use client'
 
+import { DocumentPreview } from './document-preview'
+import { useChat } from '@/lib/chat-context'
 import { useDocuments } from '@/lib/documents-context'
 import { useEffect, useState } from 'react'
 import { StatusBadge } from './status-badge'
 import { Button } from '@/components/ui/button'
+import Link from 'next/link'
 import { Trash2 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import {
@@ -17,6 +20,7 @@ import {
 } from '@/components/ui/alert-dialog'
 
 export function DocumentsTable() {
+  const { startDraft } = useChat()
   const { documents, isLoading, deleteDocument, fetchDocuments } = useDocuments()
   const [deleteDocId, setDeleteDocId] = useState<string | null>(null)
 
@@ -80,7 +84,7 @@ export function DocumentsTable() {
             <tbody>
               {documents.map((doc) => (
                 <tr key={doc.id} className="border-b hover:bg-muted/30 transition-colors">
-                  <td className="p-4 font-medium [overflow-wrap:anywhere]">{doc.original_name || doc.filename}</td>
+                  <td className="p-4 font-medium [overflow-wrap:anywhere]"><DocumentPreview id={doc.id} name={doc.original_name || doc.filename}/></td>
                   <td className="p-4 text-muted-foreground">
                     {formatFileSize(doc.file_size)}
                   </td>
@@ -91,6 +95,7 @@ export function DocumentsTable() {
                     {formatDistanceToNow(new Date(doc.created_at), { addSuffix: true })}
                   </td>
                   <td className="p-4 text-right">
+                    {doc.status === 'READY' && <Button asChild variant="outline" size="sm"><Link href="/dashboard/chat" onClick={startDraft}>Ask a question</Link></Button>}
                     <Button
                       variant="ghost"
                       size="sm"

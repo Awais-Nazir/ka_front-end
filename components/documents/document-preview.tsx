@@ -1,0 +1,32 @@
+ 'use client'
+import { useState } from 'react'
+import { getApiClient } from '@/lib/api'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog'
+
+export function DocumentPreview({id, name}: {id: string; name: string}) {
+  const [passages, setPassages] = useState<{id: string; content: string}[]>([])
+  const [next, setNext] = useState<number | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  async function load(offset = 0) {
+    setLoading(true); setError('')
+    if (!offset) setPassages([])
+    try {
+      const {data} = await getApiClient().get(`/documents/${id}/passages`, {params:{offset}})
+      setPassages(previous => offset ? [...previous, ...data.passages] : data.passages)
+      setNext(data.next_offset)
+    } catch {setError('Could not load passages. Please try again.')} finally {setLoading(false)}
+  }
+  return <Dialog onOpenChange={open => {if(open) void load()}}>
+    <DialogTrigger asChild><button className="text-left text-primary underline break-all">{name}</button></DialogTrigger>
+    <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
+      <DialogHeader><DialogTitle className="break-all">{name}</DialogTitle><DialogDescription>Extracted passages used for search. Adjacent passages may overlap; original formatting is not preserved.</DialogDescription></DialogHeader>
+      {passages.map(passage => <p key={passage.id} className="whitespace-pre-wrap break-words border-b pb-4 text-sm">{passage.content}</p>)}
+      {loading && <p role="status">Loading passages…</p>}
+      {error && <p role="alert">{error} <button className="underline" onClick={() => load(passages.length ? next ?? 0 : 0)}>Retry</button></p>}
+      {!loading && !error && passages.length === 0 && <p>No extracted passages yet. Wait for the document to finish processing.</p>}
+      {next !== null && <Button disabled={loading} onClick={() => load(next)}>Load more passages</Button>}
+    </DialogContent>
+  </Dialog>
+}

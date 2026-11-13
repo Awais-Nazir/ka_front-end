@@ -40,6 +40,7 @@ export function UploadArea() {
   }
 
   const handleFile = async (file: File) => {
+    if (isUploading) return
     setIsUploading(true)
     try {
       await uploadDocument(file)
@@ -67,7 +68,7 @@ export function UploadArea() {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".pdf,.txt,.docx,.doc"
+        accept=".pdf,.txt,.docx"
         onChange={handleChange}
         className="hidden"
         disabled={isUploading}
@@ -88,8 +89,11 @@ export function UploadArea() {
         {isUploading ? 'Uploading...' : 'Choose file'}
       </Button>
 
+      <Button variant="ghost" disabled={isUploading} onClick={() => handleFile(new File([
+        'Folio sample brief\nThis is fictional sample data.\nThe Lantern pilot launches on 18 March 2027. Maya Chen owns the pilot. The approved target is 92 percent accuracy on 50 reference questions. An earlier proposed date of 11 March was superseded. No budget has been approved.\nTry asking: What is the approved launch date and why? What is the budget?'
+      ], 'folio-sample-brief.txt', {type: 'text/plain'}))}>Try a sample document</Button>
       <p className="text-xs text-muted-foreground mt-4">
-        Supported formats: PDF, TXT, DOCX, DOC
+        Supported formats: PDF, TXT, DOCX. Scanned PDFs need a text layer.
       </p>
     </div>
   )

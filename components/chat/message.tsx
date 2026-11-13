@@ -38,9 +38,14 @@ export function ChatMessage({ message }: MessageProps) {
         >
           {isUser ? message.content : (
             <Markdown remarkPlugins={[remarkGfm]} components={{
+              a: ({ href, children }) => {
+                const index = /^#source-(\d+)$/.exec(href || '')
+                const citation = index ? message.citations?.[Number(index[1]) - 1] : null
+                return citation ? <Popover><PopoverTrigger asChild><button className="text-primary underline" aria-label={`Read source ${index![1]}: ${citation.document_name}`}>{children}</button></PopoverTrigger><PopoverContent className="max-w-[85vw] text-sm"><strong>{citation.document_name}</strong>{citation.page_number && <span> · page {citation.page_number}</span>}<p className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap">{citation.content_preview}</p></PopoverContent></Popover> : <a href={href} rel="noreferrer">{children}</a>
+              },
               table: ({ children }) => <div className="overflow-x-auto"><table>{children}</table></div>,
             }}>
-              {message.content}
+              {message.content.replace(/\[Source (\d+)\]/g, (match, number) => message.citations?.[Number(number) - 1] ? `[Source ${number}](#source-${number})` : match)}
             </Markdown>
           )}
         </div>
@@ -54,9 +59,9 @@ export function ChatMessage({ message }: MessageProps) {
                 aria-label={`Read citation from ${citation.document_name}`}
               >
                 <FileText size={13}/>
-                <span className="truncate max-w-[120px]">{citation.document_name}</span>
+                <span className="truncate max-w-[220px]">Source {idx + 1} · {citation.document_name}</span>
                 {citation.page_number && <span className="text-muted-foreground">p{citation.page_number}</span>}
-              </button></PopoverTrigger><PopoverContent className="max-w-[85vw] text-sm"><strong className="break-words">{citation.document_name}</strong><p className="mt-2 break-words">{citation.content_preview}</p></PopoverContent></Popover>
+              </button></PopoverTrigger><PopoverContent className="max-w-[85vw] text-sm"><strong className="break-words">{citation.document_name}</strong><p className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap break-words">{citation.content_preview}</p></PopoverContent></Popover>
             ))}
           </div>
         )}
