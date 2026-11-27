@@ -5,6 +5,7 @@ import { handleApiError } from './api'
 import { useApiClient, useAuth } from './auth-context'
 import { toast } from 'sonner'
 import { readChatStream } from './chat-stream'
+import { notifyUsageChanged } from './usage'
 
 export interface Citation {
   chunk_id: string
@@ -169,6 +170,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         // Preserve partial text so a failed stream never silently erases the answer.
         throw error
       } finally {
+        notifyUsageChanged()
         if (request === messageRequest.current) setIsMessageLoading(false)
       }
     },

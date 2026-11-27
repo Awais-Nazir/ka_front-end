@@ -17,7 +17,7 @@ const workflow = [
   { icon: ScanText, title: 'Trace the source', text: 'Follow citations back to the passages behind each answer.' },
 ]
 const questions = [
-  ['Which files can I upload?', 'Upload PDF, DOCX, and plain text files from the document library.'],
+  ['Which files can I upload?', 'Upload PDFs with selectable text from the document library.'],
   ['Where do the answers come from?', 'Folio uses the documents in your workspace to answer questions. When a response includes citations, you can inspect the supporting excerpt.'],
   ['What happens to my documents?', 'Documents are stored for your workspace and processed for search. Retrieved text is sent to the configured AI provider to generate answers. Delete documents from the library when you no longer need them. Saved chats can retain quoted passages; delete those conversations separately.'],
   ['Can I try it without my own files?', 'Yes. Use the live example above without an account, or add the sample policies to your signed-in library and compare them in chat.'],
@@ -44,7 +44,7 @@ export default function Home() {
           <h1>Know what changed.<br/><em>Check the evidence.</em></h1>
           <p>Compare policy versions, extract changed limits and deadlines, and check the passages behind each answer. Keep the original documents close while you review.</p>
           <div className="hero-actions"><Button asChild className="hero-button"><Link href="/auth/register">Create workspace <ArrowRight/></Link></Button><Button asChild variant="outline"><a href="#live-example">Try the live example</a></Button></div>
-          <div className="file-types"><Files size={16}/> PDF <i/> DOCX <i/> TXT</div>
+          <div className="file-types"><Files size={16}/> Text PDFs</div>
         </div>
         <WorkspaceExample/>
       </section>
@@ -53,7 +53,7 @@ export default function Home() {
         <div className="workflow-grid">{workflow.map(({icon: Icon, title, text}, index) => <article key={title}><div className="step-top"><Icon size={21}/><span>0{index + 1}</span></div><h3>{title}</h3><p>{text}</p></article>)}</div>
       </div></section>
       <section className="site-wrap faq" id="questions"><h2>Common questions.</h2><Accordion type="single" collapsible>
-        <AccordionItem value="limits"><AccordionTrigger>What are the file and workspace limits?</AccordionTrigger><AccordionContent>{info ? `Up to ${info.max_upload_size_mb} MB per file, ${info.max_pdf_pages} pages per PDF, and ${info.max_documents} documents per workspace. PDF, DOCX, and TXT are supported. Scanned PDFs need OCR before upload.` : 'Live limits could not be loaded. The upload form displays server limits when the backend is available.'}</AccordionContent></AccordionItem>
+        <AccordionItem value="limits"><AccordionTrigger>What are the file and workspace limits?</AccordionTrigger><AccordionContent>{info ? `Up to ${info.max_upload_size_mb} MB per file, ${info.max_pdf_pages} stored PDF pages, and ${info.max_uploads_per_day} uploads per day. PDFs must contain selectable text.` : 'Live limits could not be loaded. The upload form displays server limits when the backend is available.'}</AccordionContent></AccordionItem>
         <AccordionItem value="pricing"><AccordionTrigger>What does Folio cost?</AccordionTrigger><AccordionContent>{info?.pricing || 'Pricing information is temporarily unavailable.'}</AccordionContent></AccordionItem>
         <AccordionItem value="providers"><AccordionTrigger>Which AI services process my files?</AccordionTrigger><AccordionContent>{info ? `This deployment uses ${info.embedding_provider} for text embeddings and ${info.answer_provider} for answers. Document text is processed by the embedding provider; retrieved passages and conversation context are processed by the answer provider.` : 'Provider details are temporarily unavailable.'}</AccordionContent></AccordionItem>
         {questions.map(([q,a]) => <AccordionItem key={q} value={q}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent>{a}</AccordionContent></AccordionItem>)}</Accordion></section>

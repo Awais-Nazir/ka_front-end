@@ -44,10 +44,14 @@ export function UploadArea() {
 
   const handleFile = async (file: File) => {
     if (isUploading) return
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      toast.error('Choose a PDF with selectable text.')
+      return
+    }
     if (info && file.size > info.max_upload_size_mb * 1024 * 1024) {toast.error(`Maximum file size is ${info.max_upload_size_mb} MB`);return}
     setIsUploading(true)
     try {
-      await uploadDocument(file)
+      await uploadDocument(file.type === 'application/pdf' ? file : new File([file], file.name, { type: 'application/pdf' }))
     } finally {
       setIsUploading(false)
       // Reset file input
@@ -72,7 +76,7 @@ export function UploadArea() {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".pdf,.txt,.docx"
+        accept=".pdf,application/pdf"
         onChange={handleChange}
         className="hidden"
         disabled={isUploading}
@@ -93,13 +97,21 @@ export function UploadArea() {
         {isUploading ? 'Uploading...' : 'Choose file'}
       </Button>
 
-      <Button variant="ghost" disabled={isUploading || !info} onClick={async () => {
-        if (!info || isUploading) return
+      <Button variant="ghost" disabled={isUploading} onClick={async () => {
+        if (isUploading) return
         setIsUploading(true)
-        try {for(const doc of info.sample_documents) await uploadDocument(new File([doc.text], `${doc.name}.txt`, {type:'text/plain'}))} finally {setIsUploading(false)}
-      }}>Try the policy sample</Button>
+        try {
+          const response = await fetch('/folio-example.pdf')
+          if (!response.ok) throw new Error('Sample is unavailable')
+          await uploadDocument(new File([await response.blob()], 'Folio example.pdf', { type: 'application/pdf' }))
+        } catch {
+          toast.error('Could not load the sample PDF.')
+        } finally {
+          setIsUploading(false)
+        }
+      }}>Try the sample PDF</Button>
       <p className="text-xs text-muted-foreground mt-4">
-        PDF, TXT, DOCX. {info && `${info.max_upload_size_mb} MB per file · ${info.max_pdf_pages} PDF pages · ${info.max_documents} files per workspace.`} Scanned PDFs need a text layer.
+        PDF with selectable text. {info && `${info.max_upload_size_mb} MB per file · ${info.max_pdf_pages} pages stored · ${info.max_uploads_per_day} uploads per day.`}
       </p>
     </div>
   )

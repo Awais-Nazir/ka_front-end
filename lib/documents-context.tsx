@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react'
 import { handleApiError } from './api'
 import { useApiClient } from './auth-context'
+import { notifyUsageChanged } from './usage'
 import { toast } from 'sonner'
 
 export type DocumentStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED'
@@ -69,6 +70,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
 
       const newDocument: Document = response.data
       setDocuments((prev) => [newDocument, ...prev])
+      notifyUsageChanged()
       toast.success(`${file.name} uploaded successfully`)
     } catch (error) {
       const apiError = handleApiError(error)
@@ -82,6 +84,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       await api.delete(`/documents/${id}`)
 
       setDocuments((prev) => prev.filter((doc) => doc.id !== id))
+      notifyUsageChanged()
       toast.success('Document deleted')
     } catch (error) {
       const apiError = handleApiError(error)

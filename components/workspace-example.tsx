@@ -5,6 +5,7 @@ import {useProductInfo} from '@/lib/product-info'
 import {ChatMessage} from '@/components/chat/message'
 import type {Citation} from '@/lib/chat-context'
 import {Button} from '@/components/ui/button'
+import { MAX_QUESTION_LENGTH } from '@/lib/usage'
 
 export function WorkspaceExample() {
  const info=useProductInfo()
@@ -28,7 +29,7 @@ export function WorkspaceExample() {
   <div className="grid gap-2 mb-4">{info?.sample_documents.map(doc=><details key={doc.name} className="rounded border p-3 text-sm"><summary className="cursor-pointer font-medium">{doc.name}</summary><p className="mt-3 whitespace-pre-wrap">{doc.text}</p></details>)}</div>
   <form onSubmit={e=>{e.preventDefault();void ask()}} className="space-y-3">
    <label htmlFor="sample-question" className="block text-sm font-medium">Your question</label>
-   <textarea id="sample-question" value={question} maxLength={2000} onChange={e=>setQuestion(e.target.value)} rows={3} className="w-full rounded border bg-background p-3 text-sm" disabled={busy}/>
+   <textarea id="sample-question" value={question} onChange={e=>setQuestion(Array.from(e.target.value).slice(0, MAX_QUESTION_LENGTH).join(''))} rows={3} className="w-full rounded border bg-background p-3 text-sm" disabled={busy}/>
    <Button disabled={busy || !question.trim()} type="submit">{busy?'Reading the policies…':'Compare the policies'}</Button>
    <p className="text-xs text-muted-foreground">{info?.demo_questions_per_hour ?? 10} sample questions per hour. Your question is sent to the configured AI provider; do not include personal information.</p>
   </form>

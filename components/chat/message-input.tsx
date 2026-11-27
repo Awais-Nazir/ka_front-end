@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Send } from 'lucide-react'
+import { MAX_QUESTION_LENGTH } from '@/lib/usage'
 
 interface MessageInputProps {
   onSend: (message: string) => Promise<void>
@@ -29,7 +30,7 @@ export function MessageInput({ onSend, isLoading }: MessageInputProps) {
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
       handleSubmit(e as unknown as React.FormEvent)
     }
@@ -41,7 +42,7 @@ export function MessageInput({ onSend, isLoading }: MessageInputProps) {
         <div className="flex gap-3 items-end">
           <textarea
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => setMessage(Array.from(e.target.value).slice(0, MAX_QUESTION_LENGTH).join(''))}
             onKeyDown={handleKeyDown}
             aria-label="Message"
             placeholder="Ask a question about your documents..."
