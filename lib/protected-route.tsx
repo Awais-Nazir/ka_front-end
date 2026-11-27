@@ -6,20 +6,33 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth()
+  const { isAuthenticated, isLoading, authError, logout } = useAuth()
   const router = useRouter()
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!isLoading && !isAuthenticated && !authError) {
       router.push('/auth/login')
     }
-  }, [isAuthenticated, isLoading, router])
+  }, [isAuthenticated, isLoading, authError, router])
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-primary"></div>
+        <div role="status" aria-label="Loading workspace" className="animate-spin rounded-full h-8 w-8 border-t-2 border-primary"></div>
       </div>
+    )
+  }
+
+  if (authError) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-6">
+        <h1 className="text-xl font-semibold">We couldn’t open your workspace</h1>
+        <p role="alert">{authError}</p>
+        <div className="flex gap-4">
+          <button type="button" className="underline" onClick={() => window.location.reload()}>Try again</button>
+          <button type="button" className="underline" onClick={() => void logout()}>Sign out</button>
+        </div>
+      </main>
     )
   }
 

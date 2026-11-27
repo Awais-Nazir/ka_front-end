@@ -58,7 +58,7 @@ export function DashboardNav() {
       <span className="panel-avatar" aria-hidden="true">{initials}</span>
       <div><strong title={name}>{name}</strong>{user?.email && name !== user.email && <small title={user.email}>{user.email}</small>}</div>
       <Button variant="ghost" size="icon" className="panel-signout" aria-label="Sign out" title="Sign out"
-        onClick={() => { logout(); router.replace('/auth/login') }}><LogOut size={16}/></Button>
+        onClick={async () => { await logout(); router.replace('/auth/login') }}><LogOut size={16}/></Button>
     </footer>
   </aside>
 

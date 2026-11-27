@@ -1,7 +1,7 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { API_BASE_URL } from './api'
+import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react'
+import { API_BASE_URL, createApiClient, getLegacyToken, type GetSessionToken } from './api'
 
 export interface User {
   id: string
@@ -16,12 +16,14 @@ export interface AuthContextType {
   user: User | null
   isLoading: boolean
   isAuthenticated: boolean
+  authError?: string
+  getToken: GetSessionToken
   login: (email: string, password: string) => Promise<void>
   register: (email: string, fullName: string, password: string) => Promise<void>
-  logout: () => void
+  logout: () => void | Promise<void>
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
+export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -114,12 +116,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         isLoading,
         isAuthenticated: !!user,
+        getToken: getLegacyToken,
         login,
         register,
         logout,
       }}
     >
-      {children}
+      <React.Fragment key={user?.id ?? 'guest'}>{children}</React.Fragment>
     </AuthContext.Provider>
   )
 }
@@ -130,4 +133,9 @@ export function useAuth() {
     throw new Error('useAuth must be used within AuthProvider')
   }
   return context
+}
+
+export function useApiClient() {
+  const { getToken } = useAuth()
+  return useMemo(() => createApiClient(getToken), [getToken])
 }

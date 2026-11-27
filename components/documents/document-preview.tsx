@@ -1,10 +1,11 @@
  'use client'
 import { useState } from 'react'
-import { getApiClient } from '@/lib/api'
+import { useApiClient } from '@/lib/auth-context'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog'
 
 export function DocumentPreview({id, name}: {id: string; name: string}) {
+  const api = useApiClient()
   const [passages, setPassages] = useState<{id: string; content: string; page_number?: number; chunk_index?: number}[]>([])
   const [next, setNext] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
@@ -13,7 +14,7 @@ export function DocumentPreview({id, name}: {id: string; name: string}) {
     setLoading(true); setError('')
     if (!offset) setPassages([])
     try {
-      const {data} = await getApiClient().get(`/documents/${id}/passages`, {params:{offset}})
+      const {data} = await api.get(`/documents/${id}/passages`, {params:{offset}})
       setPassages(previous => offset ? [...previous, ...data.passages] : data.passages)
       setNext(data.next_offset)
     } catch {setError('Could not load passages. Please try again.')} finally {setLoading(false)}

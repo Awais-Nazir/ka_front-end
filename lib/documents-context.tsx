@@ -1,7 +1,8 @@
 'use client'
 
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react'
-import { getApiClient, handleApiError } from './api'
+import { handleApiError } from './api'
+import { useApiClient } from './auth-context'
 import { toast } from 'sonner'
 
 export type DocumentStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED'
@@ -30,13 +31,13 @@ export interface DocumentsContextType {
 const DocumentsContext = createContext<DocumentsContextType | undefined>(undefined)
 
 export function DocumentsProvider({ children }: { children: ReactNode }) {
+  const api = useApiClient()
   const [documents, setDocuments] = useState<Document[]>([])
   const [isLoading, setIsLoading] = useState(false)
 
   const fetchDocuments = useCallback(async () => {
     setIsLoading(true)
     try {
-      const api = getApiClient()
       const items: Document[] = []
       let page = 1
       while (true) {
@@ -53,14 +54,13 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [api])
 
   const uploadDocument = useCallback(async (file: File) => {
     try {
       const formData = new FormData()
       formData.append('file', file)
 
-      const api = getApiClient()
       const response = await api.post('/documents', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
@@ -75,11 +75,10 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       console.error('[v0] Failed to upload document:', apiError)
       toast.error(apiError.message || 'Failed to upload document')
     }
-  }, [])
+  }, [api])
 
   const deleteDocument = useCallback(async (id: string) => {
     try {
-      const api = getApiClient()
       await api.delete(`/documents/${id}`)
 
       setDocuments((prev) => prev.filter((doc) => doc.id !== id))
@@ -89,7 +88,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       console.error('[v0] Failed to delete document:', apiError)
       toast.error(apiError.message || 'Failed to delete document')
     }
-  }, [])
+  }, [api])
 
   return (
     <DocumentsContext.Provider

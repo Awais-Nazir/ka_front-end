@@ -8,93 +8,68 @@ export interface ApiError {
   details?: Record<string, unknown>
 }
 
-let tokenRefreshPromise: Promise<string | null> | null = null
+export type GetSessionToken = (forceRefresh?: boolean) => Promise<string | null>
 
-const client: AxiosInstance = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-})
+let legacyRefresh: Promise<string | null> | null = null
 
-// Request interceptor to add token
-client.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('access_token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
+export function createApiClient(getToken: GetSessionToken): AxiosInstance {
+  const client = axios.create({ baseURL: API_BASE_URL, allowAbsoluteUrls: false })
+
+  client.interceptors.request.use(async config => {
+    if (!config.headers.has('Authorization')) {
+      const token = await getToken()
+      if (token) config.headers.set('Authorization', `Bearer ${token}`)
     }
     return config
-  },
-  (error) => Promise.reject(error)
-)
+  })
 
-// Response interceptor for token refresh
-client.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config
+  client.interceptors.response.use(undefined, async error => {
+    const config = error.config
+    if (error.response?.status !== 401 || !config || config._retried) throw error
 
-    // If 401 and not already retried
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true
+    const token = await getToken(true)
+    if (!token) throw error
 
-      try {
-        // Use a shared promise to avoid multiple refresh attempts
-        if (!tokenRefreshPromise) {
-          tokenRefreshPromise = refreshAccessToken()
-        }
+    config._retried = true
+    config.headers.set('Authorization', `Bearer ${token}`)
+    return client(config)
+  })
 
-        const newToken = await tokenRefreshPromise
-        tokenRefreshPromise = null
-
-        if (newToken) {
-          originalRequest.headers.Authorization = `Bearer ${newToken}`
-          return client(originalRequest)
-        } else {
-          // Refresh failed, redirect to login
-          localStorage.removeItem('access_token')
-          localStorage.removeItem('refresh_token')
-          window.location.href = '/auth/login'
-          return Promise.reject(error)
-        }
-      } catch (refreshError) {
-        localStorage.removeItem('access_token')
-        localStorage.removeItem('refresh_token')
-        window.location.href = '/auth/login'
-        return Promise.reject(refreshError)
-      }
-    }
-
-    return Promise.reject(error)
-  }
-)
-
-export async function refreshAccessToken(): Promise<string | null> {
-  try {
-    const refreshToken = localStorage.getItem('refresh_token')
-    if (!refreshToken) {
-      return null
-    }
-
-    const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-      refresh_token: refreshToken,
-    }, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
-
-    const { access_token } = response.data
-    localStorage.setItem('access_token', access_token)
-    return access_token
-  } catch (error) {
-    return null
-  }
+  return client
 }
 
-export function getApiClient(): AxiosInstance {
-  return client
+export async function getLegacyToken(forceRefresh = false): Promise<string | null> {
+  if (!forceRefresh) return localStorage.getItem('access_token')
+
+  if (!legacyRefresh) {
+    legacyRefresh = (async () => {
+      const refreshToken = localStorage.getItem('refresh_token')
+      if (!refreshToken) return endLegacySession(refreshToken)
+
+      try {
+        const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+          refresh_token: refreshToken,
+        })
+        if (localStorage.getItem('refresh_token') !== refreshToken) return null
+        localStorage.setItem('access_token', data.access_token)
+        return data.access_token as string
+      } catch {
+        return endLegacySession(refreshToken)
+      }
+    })().finally(() => { legacyRefresh = null })
+  }
+
+  return legacyRefresh
+}
+
+function endLegacySession(refreshToken: string | null): null {
+  if (localStorage.getItem('refresh_token') === refreshToken) {
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('refresh_token')
+    localStorage.removeItem('user')
+    window.location.assign('/auth/login')
+  }
+  return null
 }
 
 export function handleApiError(error: unknown): ApiError {
@@ -109,13 +84,5 @@ export function handleApiError(error: unknown): ApiError {
     }
   }
 
-  if (error instanceof Error) {
-    return {
-      message: error.message,
-    }
-  }
-
-  return {
-    message: 'An unexpected error occurred',
-  }
+  return { message: error instanceof Error ? error.message : 'An unexpected error occurred' }
 }

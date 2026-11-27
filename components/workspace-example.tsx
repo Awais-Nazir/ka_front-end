@@ -19,7 +19,7 @@ export function WorkspaceExample() {
   try {await readChatStream({message:question},event=>{
    if(event.type==='token')setAnswer(text=>text+event.content)
    if(event.type==='sources')setCitations(event.citations)
-  },{path:'/demo',authenticated:false})}catch(e){setError(e instanceof Error?e.message:'Please try again.')}finally{setBusy(false)}
+  },{path:'/demo'})}catch(e){setError(e instanceof Error?e.message:'Please try again.')}finally{setBusy(false)}
  }
  return <section id="live-example" className="rounded-xl border bg-card p-5 sm:p-7 shadow-sm min-w-0">
   <p className="text-xs uppercase tracking-widest text-primary mb-3">Try a real question · No account needed</p>

@@ -1,7 +1,8 @@
 'use client'
 
 import React, { createContext, useContext, useState, useRef, useCallback, ReactNode } from 'react'
-import { getApiClient, handleApiError } from './api'
+import { handleApiError } from './api'
+import { useApiClient, useAuth } from './auth-context'
 import { toast } from 'sonner'
 import { readChatStream } from './chat-stream'
 
@@ -49,6 +50,8 @@ export interface ChatContextType {
 const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
 export function ChatProvider({ children }: { children: ReactNode }) {
+  const api = useApiClient()
+  const { getToken } = useAuth()
   const [documentIds, setDocumentIds] = useState<string[]>([])
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [messages, setMessages] = useState<Message[]>([])
@@ -63,7 +66,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const fetchSessions = useCallback(async () => {
     setIsLoading(true)
     try {
-      const api = getApiClient()
       const items: ChatSession[] = []
       let page = 1
       while (true) {
@@ -83,7 +85,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [api])
 
   const startDraft = useCallback(() => {
     messageRequest.current++
@@ -105,12 +107,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [currentSessionId])
 
   async function renameSession(id: string, title: string) {
-    const { data } = await getApiClient().patch<ChatSession>(`/chat/sessions/${id}`, { title })
+    const { data } = await api.patch<ChatSession>(`/chat/sessions/${id}`, { title })
     setSessions(items => items.map(item => item.id === id ? data : item))
   }
 
   async function deleteSession(id: string) {
-    await getApiClient().delete(`/chat/sessions/${id}`)
+    await api.delete(`/chat/sessions/${id}`)
     setSessions(items => items.filter(item => item.id !== id))
     if (selectedId.current === id) startDraft()
   }
@@ -119,7 +121,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     const request = ++messageRequest.current
     setIsMessageLoading(true)
     try {
-      const api = getApiClient()
       const response = await api.get(`/chat/sessions/${sessionId}`)
       if (request === messageRequest.current) setMessages(response.data.messages || [])
     } catch (error) {
@@ -129,7 +130,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     } finally {
       if (request === messageRequest.current) setIsMessageLoading(false)
     }
-  }, [])
+  }, [api])
 
   const sendMessage = useCallback(
     async (sessionId: string | null, content: string, documentIds?: string[]) => {
@@ -154,7 +155,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           if (request !== messageRequest.current) return
           if (event.type === 'token') setMessages(prev => prev.map(message => message.id === assistantId ? { ...message, content: message.content + event.content } : message))
           if (event.type === 'sources') setMessages(prev => prev.map(message => message.id === assistantId ? { ...message, citations: event.citations } : message))
-        })
+        }, { getToken })
         if (request === messageRequest.current && receivedSessionId) {
           selectedId.current = receivedSessionId
           setCurrentSessionId(receivedSessionId)
@@ -171,7 +172,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         if (request === messageRequest.current) setIsMessageLoading(false)
       }
     },
-    [fetchMessages, fetchSessions, sessions, startDraft]
+    [fetchSessions, getToken]
   )
 
   return (
