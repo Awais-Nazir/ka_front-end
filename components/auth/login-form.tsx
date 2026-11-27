@@ -84,6 +84,7 @@ export function LoginForm() {
           </Button>
         </form>
 
+        <Link href="/auth/forgot-password" className="mt-4 block text-sm text-primary underline">Forgot your password?</Link>
         <p className="text-sm text-center text-muted-foreground mt-4">
           Don&apos;t have an account?{' '}
           <Link href="/auth/register" className="text-primary hover:underline">

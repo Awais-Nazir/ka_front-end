@@ -1,25 +1,38 @@
-'use client'
-
-import { useState } from 'react'
-import { ArrowUpRight, FileText } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-
-const examples = [
-  { question: 'Which ridge changed the most?', answer: 'The northern ridge showed the largest change in elevation across the survey area.', page: 12, quote: 'The northern ridge records the greatest change in elevation.' },
-  { question: 'How was elevation recorded?', answer: 'The team took elevation readings at marked stations along the ridge and compared them with the previous survey.', page: 4, quote: 'Elevation was recorded at each marked station and checked against the previous survey.' },
-]
+ 'use client'
+import {useState} from 'react'
+import {readChatStream} from '@/lib/chat-stream'
+import {useProductInfo} from '@/lib/product-info'
+import {ChatMessage} from '@/components/chat/message'
+import type {Citation} from '@/lib/chat-context'
+import {Button} from '@/components/ui/button'
 
 export function WorkspaceExample() {
-  const [active, setActive] = useState(0)
-  const example = examples[active]
-  return <Dialog>
-    <DialogTrigger asChild><Button variant="outline" className="hero-button">View example <ArrowUpRight/></Button></DialogTrigger>
-    <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-      <DialogHeader><DialogTitle className="text-2xl">Alpine field notes</DialogTitle>
-        <DialogDescription>This illustrated example uses prepared answers. To test live answers, sign in and choose Try a sample document in your library.</DialogDescription></DialogHeader>
-      <div className="grid gap-2">{examples.map((item, index) => <Button key={item.question} variant={active === index ? 'secondary' : 'outline'} aria-pressed={active === index} onClick={() => setActive(index)} className="h-auto min-h-11 justify-start whitespace-normal text-left">{item.question}</Button>)}</div>
-      <div aria-live="polite" className="space-y-4"><p>{example.answer}</p><blockquote className="border-l-2 border-primary bg-muted p-4 text-sm"><p>“{example.quote}”</p><footer className="mt-3 flex items-center gap-2 text-muted-foreground"><FileText size={14}/>Alpine field notes · p. {example.page}</footer></blockquote></div>
-    </DialogContent>
-  </Dialog>
+ const info=useProductInfo()
+ const [question,setQuestion]=useState('What changed between the January and April travel policies?')
+ const [answer,setAnswer]=useState('')
+ const [citations,setCitations]=useState<Citation[]>([])
+ const [busy,setBusy]=useState(false)
+ const [error,setError]=useState('')
+ async function ask(){
+  if(busy || !question.trim()) return
+  setBusy(true);setError('');setAnswer('');setCitations([])
+  try {await readChatStream({message:question},event=>{
+   if(event.type==='token')setAnswer(text=>text+event.content)
+   if(event.type==='sources')setCitations(event.citations)
+  },{path:'/demo',authenticated:false})}catch(e){setError(e instanceof Error?e.message:'Please try again.')}finally{setBusy(false)}
+ }
+ return <section id="live-example" className="rounded-xl border bg-card p-5 sm:p-7 shadow-sm min-w-0">
+  <p className="text-xs uppercase tracking-widest text-primary mb-3">Try a real question · No account needed</p>
+  <h2 className="text-2xl mb-2">Two policies. What changed?</h2>
+  <p className="text-sm text-muted-foreground mb-4">Compare fictional January and April policies. Inspect the complete sources, then ask your own question. Answers are generated live.</p>
+  <div className="grid gap-2 mb-4">{info?.sample_documents.map(doc=><details key={doc.name} className="rounded border p-3 text-sm"><summary className="cursor-pointer font-medium">{doc.name}</summary><p className="mt-3 whitespace-pre-wrap">{doc.text}</p></details>)}</div>
+  <form onSubmit={e=>{e.preventDefault();void ask()}} className="space-y-3">
+   <label htmlFor="sample-question" className="block text-sm font-medium">Your question</label>
+   <textarea id="sample-question" value={question} maxLength={2000} onChange={e=>setQuestion(e.target.value)} rows={3} className="w-full rounded border bg-background p-3 text-sm" disabled={busy}/>
+   <Button disabled={busy || !question.trim()} type="submit">{busy?'Reading the policies…':'Compare the policies'}</Button>
+   <p className="text-xs text-muted-foreground">{info?.demo_questions_per_hour ?? 10} sample questions per hour. Your question is sent to the configured AI provider; do not include personal information.</p>
+  </form>
+  {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+  {answer && <div className="mt-5 max-h-[32rem] overflow-y-auto"><ChatMessage message={{id:'demo',role:'assistant',content:answer,citations,created_at:0}}/></div>}
+ </section>
 }

@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/alert-dialog'
 
 export function DocumentsTable() {
-  const { startDraft } = useChat()
+  const { startDraft, setDocumentIds } = useChat()
   const { documents, isLoading, deleteDocument, fetchDocuments } = useDocuments()
   const [deleteDocId, setDeleteDocId] = useState<string | null>(null)
 
@@ -95,7 +95,7 @@ export function DocumentsTable() {
                     {formatDistanceToNow(new Date(doc.created_at), { addSuffix: true })}
                   </td>
                   <td className="p-4 text-right">
-                    {doc.status === 'READY' && <Button asChild variant="outline" size="sm"><Link href="/dashboard/chat" onClick={startDraft}>Ask a question</Link></Button>}
+                    {doc.status === 'READY' && <Button asChild variant="outline" size="sm"><Link href="/dashboard/chat" onClick={() => {startDraft();setDocumentIds([doc.id])}}>Ask about this file</Link></Button>}
                     <Button
                       variant="ghost"
                       size="sm"

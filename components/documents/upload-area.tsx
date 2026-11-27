@@ -1,11 +1,14 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import {useProductInfo} from '@/lib/product-info'
+import {toast} from 'sonner'
 import { useDocuments } from '@/lib/documents-context'
 import { Button } from '@/components/ui/button'
 import { Upload } from 'lucide-react'
 
 export function UploadArea() {
+  const info = useProductInfo()
   const { uploadDocument } = useDocuments()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isDragActive, setIsDragActive] = useState(false)
@@ -41,6 +44,7 @@ export function UploadArea() {
 
   const handleFile = async (file: File) => {
     if (isUploading) return
+    if (info && file.size > info.max_upload_size_mb * 1024 * 1024) {toast.error(`Maximum file size is ${info.max_upload_size_mb} MB`);return}
     setIsUploading(true)
     try {
       await uploadDocument(file)
@@ -89,11 +93,13 @@ export function UploadArea() {
         {isUploading ? 'Uploading...' : 'Choose file'}
       </Button>
 
-      <Button variant="ghost" disabled={isUploading} onClick={() => handleFile(new File([
-        'Folio sample brief\nThis is fictional sample data.\nThe Lantern pilot launches on 18 March 2027. Maya Chen owns the pilot. The approved target is 92 percent accuracy on 50 reference questions. An earlier proposed date of 11 March was superseded. No budget has been approved.\nTry asking: What is the approved launch date and why? What is the budget?'
-      ], 'folio-sample-brief.txt', {type: 'text/plain'}))}>Try a sample document</Button>
+      <Button variant="ghost" disabled={isUploading || !info} onClick={async () => {
+        if (!info || isUploading) return
+        setIsUploading(true)
+        try {for(const doc of info.sample_documents) await uploadDocument(new File([doc.text], `${doc.name}.txt`, {type:'text/plain'}))} finally {setIsUploading(false)}
+      }}>Try the policy sample</Button>
       <p className="text-xs text-muted-foreground mt-4">
-        Supported formats: PDF, TXT, DOCX. Scanned PDFs need a text layer.
+        PDF, TXT, DOCX. {info && `${info.max_upload_size_mb} MB per file · ${info.max_pdf_pages} PDF pages · ${info.max_documents} files per workspace.`} Scanned PDFs need a text layer.
       </p>
     </div>
   )

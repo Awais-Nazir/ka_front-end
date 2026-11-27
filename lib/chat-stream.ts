@@ -1,17 +1,17 @@
 import { API_BASE_URL, refreshAccessToken } from './api'
 
 export async function readChatStream(
-  body: object, onEvent: (event: any) => void,
+  body: object, onEvent: (event: any) => void, options: {path?: string; authenticated?: boolean} = {},
 ) {
-  const send = () => fetch(`${API_BASE_URL}/chat`, {
+  const send = () => fetch(`${API_BASE_URL}${options.path || '/chat'}`, {
     method: 'POST', headers: {
       'Content-Type': 'application/json', Accept: 'text/event-stream',
-      Authorization: `Bearer ${localStorage.getItem('access_token') || ''}`,
+      ...(options.authenticated === false ? {} : {Authorization: `Bearer ${localStorage.getItem('access_token') || ''}`}),
     }, body: JSON.stringify(body),
   })
   let response = await send()
-  if (response.status === 401 && await refreshAccessToken()) response = await send()
-  if (!response.ok || !response.body) throw new Error(`Unable to start answer (${response.status}).`)
+  if (options.authenticated !== false && response.status === 401 && await refreshAccessToken()) response = await send()
+  if (!response.ok || !response.body) {const error = await response.json().catch(() => ({}));throw new Error(error.message || `Unable to start answer (${response.status}).`)}
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''

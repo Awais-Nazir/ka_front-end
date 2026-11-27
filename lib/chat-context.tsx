@@ -28,6 +28,8 @@ export interface ChatSession {
 }
 
 export interface ChatContextType {
+  documentIds: string[]
+  setDocumentIds: (ids: string[]) => void
   sessions: ChatSession[]
   messages: Message[]
   currentSessionId: string | null
@@ -41,12 +43,13 @@ export interface ChatContextType {
 
   selectSession: (id: string) => Promise<void>
   fetchMessages: (sessionId: string) => Promise<void>
-  sendMessage: (sessionId: string | null, content: string) => Promise<void>
+  sendMessage: (sessionId: string | null, content: string, documentIds?: string[]) => Promise<void>
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
 export function ChatProvider({ children }: { children: ReactNode }) {
+  const [documentIds, setDocumentIds] = useState<string[]>([])
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [messages, setMessages] = useState<Message[]>([])
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null)
@@ -87,6 +90,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     selectedId.current = null
     setCurrentSessionId(null)
     setMessages([])
+    setDocumentIds([])
     setIsMessageLoading(false)
     setDraftVersion(version => version + 1)
   }, [])
@@ -96,6 +100,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     messageRequest.current++
     selectedId.current = id
     setMessages([])
+    setDocumentIds([])
     setCurrentSessionId(id)
   }, [currentSessionId])
 
@@ -127,7 +132,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const sendMessage = useCallback(
-    async (sessionId: string | null, content: string) => {
+    async (sessionId: string | null, content: string, documentIds?: string[]) => {
       const request = messageRequest.current
       setIsMessageLoading(true)
       try {
@@ -144,7 +149,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         const assistantId = crypto.randomUUID()
         let receivedSessionId = sessionId
         setMessages(prev => [...prev, { id: assistantId, role: 'assistant', content: '', citations: null, created_at: Date.now() / 1000 }])
-        await readChatStream({ message: content, session_id: sessionId }, event => {
+        await readChatStream({ message: content, session_id: sessionId, document_ids: documentIds?.length ? documentIds : null }, event => {
           if (event.type === 'session') receivedSessionId = event.session_id
           if (request !== messageRequest.current) return
           if (event.type === 'token') setMessages(prev => prev.map(message => message.id === assistantId ? { ...message, content: message.content + event.content } : message))
@@ -172,6 +177,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   return (
     <ChatContext.Provider
       value={{
+        documentIds,
+        setDocumentIds,
         sessions,
         messages,
         currentSessionId,

@@ -37,8 +37,15 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
     setIsLoading(true)
     try {
       const api = getApiClient()
-      const response = await api.get('/documents', { params: { page: 1, page_size: 100 } })
-      setDocuments(response.data.items || [])
+      const items: Document[] = []
+      let page = 1
+      while (true) {
+        const {data} = await api.get('/documents', {params:{page, page_size:100}})
+        items.push(...data.items)
+        if (!data.has_next || !data.items.length) break
+        page++
+      }
+      setDocuments(items)
     } catch (error) {
       const apiError = handleApiError(error)
       console.error('[v0] Failed to fetch documents:', apiError)

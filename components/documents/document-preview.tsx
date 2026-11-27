@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog'
 
 export function DocumentPreview({id, name}: {id: string; name: string}) {
-  const [passages, setPassages] = useState<{id: string; content: string}[]>([])
+  const [passages, setPassages] = useState<{id: string; content: string; page_number?: number; chunk_index?: number}[]>([])
   const [next, setNext] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -22,7 +22,7 @@ export function DocumentPreview({id, name}: {id: string; name: string}) {
     <DialogTrigger asChild><button className="text-left text-primary underline break-all">{name}</button></DialogTrigger>
     <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
       <DialogHeader><DialogTitle className="break-all">{name}</DialogTitle><DialogDescription>Extracted passages used for search. Adjacent passages may overlap; original formatting is not preserved.</DialogDescription></DialogHeader>
-      {passages.map(passage => <p key={passage.id} className="whitespace-pre-wrap break-words border-b pb-4 text-sm">{passage.content}</p>)}
+      {passages.map(passage => <p key={passage.id} className="whitespace-pre-wrap break-words border-b pb-4 text-sm"><span className="block font-medium text-muted-foreground mb-2">{passage.page_number ? `Page ${passage.page_number}` : `Passage ${(passage.chunk_index ?? 0) + 1}`}</span>{passage.content}</p>)}
       {loading && <p role="status">Loading passages…</p>}
       {error && <p role="alert">{error} <button className="underline" onClick={() => load(passages.length ? next ?? 0 : 0)}>Retry</button></p>}
       {!loading && !error && passages.length === 0 && <p>No extracted passages yet. Wait for the document to finish processing.</p>}
