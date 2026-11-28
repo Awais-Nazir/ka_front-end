@@ -1,12 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Code2, Copy, Globe, RefreshCw } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowUpRight, Check, CircleHelp, Globe2, MessageCircle, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { dashboardCard, dashboardInput } from '@/components/dashboard/page-header'
 import { handleApiError } from '@/lib/api'
 import { useApiClient } from '@/lib/auth-context'
-import type { WidgetAccent } from '@/lib/widget'
+import { widgetAccents, type WidgetAccent } from '@/lib/widget'
 import { AccentPicker } from './accent-picker'
+import { InstallGuide } from './install-guide'
 
 interface WidgetSettings {
   public_id: string
@@ -17,20 +20,13 @@ interface WidgetSettings {
   last_seen_at: string | null
 }
 
-function lastSeen(timestamp: string) {
-  const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(timestamp)) / 60000))
-  if (minutes === 0) return 'just now'
-  if (minutes < 60) return new Intl.RelativeTimeFormat().format(-minutes, 'minute')
-  if (minutes < 1440) return new Intl.RelativeTimeFormat().format(-Math.floor(minutes / 60), 'hour')
-  return new Intl.RelativeTimeFormat().format(-Math.floor(minutes / 1440), 'day')
-}
-
 export function WebsiteWidget({
-  hasSources, canPublish, paused,
+  hasSources, canPublish, paused, appearanceOnly = false,
 }: {
   hasSources: boolean
   canPublish: boolean
   paused: boolean
+  appearanceOnly?: boolean
 }) {
   const api = useApiClient()
   const [saved, setSaved] = useState<WidgetSettings>()
@@ -39,35 +35,48 @@ export function WebsiteWidget({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [feedbackInStatus, setFeedbackInStatus] = useState(false)
 
-  const load = useCallback(async () => {
+  function applySettings(settings: WidgetSettings) {
+    setSaved(settings)
+    setWebsite(settings.origin ?? '')
+    setAccent(settings.accent)
+  }
+
+  const load = useCallback(async (check = false, signal?: AbortSignal) => {
     setBusy(true)
+    setFeedbackInStatus(check)
     setError('')
+    setNotice('')
     try {
-      const { data } = await api.get<WidgetSettings>('/bot/widget', { timeout: 15000 })
-      setSaved(data)
-      setWebsite(data.origin ?? '')
-      setAccent(data.accent)
+      const { data } = await api.get<WidgetSettings>('/bot/widget', { timeout: 15000, signal })
+      if (signal?.aborted) return
+      applySettings(data)
+      if (check) setNotice(data.last_seen_at ? 'Installation status updated.' : 'No visit recorded yet. Open the published site, then check again.')
     } catch (cause) {
-      setError(handleApiError(cause).message)
+      if (!signal?.aborted) setError(handleApiError(cause).message)
     } finally {
-      setBusy(false)
+      if (!signal?.aborted) setBusy(false)
     }
   }, [api])
-  useEffect(() => { void load() }, [load, hasSources])
 
-  async function save(enabled: boolean, status: string) {
+  useEffect(() => {
+    const controller = new AbortController()
+    void load(false, controller.signal)
+    return () => controller.abort()
+  }, [load])
+
+  async function save(enabled: boolean, status: string, fromStatus = false) {
     if (!saved) return
     setBusy(true)
+    setFeedbackInStatus(fromStatus)
     setError('')
     setNotice('')
     try {
       const { data } = await api.put<WidgetSettings>('/bot/widget', {
         website, accent, enabled, revision: saved.revision,
       }, { timeout: 15000 })
-      setSaved(data)
-      setWebsite(data.origin ?? '')
-      setAccent(data.accent)
+      applySettings(data)
       setNotice(status)
     } catch (cause) {
       setError(handleApiError(cause).message)
@@ -76,88 +85,118 @@ export function WebsiteWidget({
     }
   }
 
-  const edited = !!saved && (website !== (saved.origin ?? '') || accent !== saved.accent)
-  const canEnable = hasSources && canPublish && !paused && !!saved?.origin
-  const snippet = saved?.origin
+  const title = appearanceOnly ? 'Website bubble color' : 'Website chat bubble'
+  if (!saved) return <section className={dashboardCard + ' space-y-3'}>
+    <h2 className="text-lg font-semibold">{title}</h2>
+    {error ? <>
+      <p role="alert" className="text-sm text-destructive">{error}</p>
+      <Button variant="outline" disabled={busy} onClick={() => void load()}>Try again</Button>
+    </> : <p role="status" className="text-sm text-muted-foreground">Loading website settings…</p>}
+  </section>
+
+  const feedback = <>
+    {error && <div className="space-y-2">
+      <p role="alert" className="text-sm text-destructive">{error}</p>
+      <Button variant="outline" size="sm" disabled={busy} onClick={() => void load()}>Reload saved settings</Button>
+    </div>}
+    {notice && <p role="status" className="text-sm text-primary">{notice}</p>}
+  </>
+  if (appearanceOnly) return <section className={dashboardCard + ' space-y-4'}>
+    <h2 className="text-lg font-semibold">{title}</h2>
+    <p className="text-sm text-muted-foreground">This color appears on your website’s chat button and inside the chat panel.</p>
+    <div className="flex flex-wrap items-center gap-4">
+      <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full text-white shadow-md"
+        style={{ backgroundColor: widgetAccents[accent].color }}><MessageCircle size={24} /></span>
+      <AccentPicker label="Bubble color" value={accent} onChange={setAccent} disabled={busy} />
+    </div>
+    {feedback}
+    <Button type="button" disabled={busy || accent === saved.accent} onClick={() => void save(saved.enabled, 'Website bubble color saved.')}>Save bubble color</Button>
+  </section>
+
+  const enabled = saved.enabled
+  const canEnable = hasSources && canPublish && !paused
+  const edited = website.trim() !== (saved.origin ?? '')
+  const initialSetup = !saved.origin && !!website.trim() && canEnable
+  const active = enabled && canEnable
+  const snippet = saved.origin
     ? `<script src="${new URL('/folio-widget.js', window.location.origin).href}" data-folio-bot="${saved.public_id}" defer></script>`
     : ''
-  const host = saved?.origin ? new URL(saved.origin).host : ''
-  const active = saved?.enabled && hasSources && !paused
+  const host = saved.origin ? new URL(saved.origin).host : ''
+  const lastSeen = saved.last_seen_at && new Date(saved.last_seen_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(snippet)
-      setNotice('Website code copied.')
-      setError('')
-    } catch {
-      setError('Select the website code and copy it manually.')
-    }
-  }
+  return <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <div className="space-y-5">
+      <section className={dashboardCard + ' space-y-4'}>
+        <h2 className="text-lg font-semibold">1. Enter your website address</h2>
+        <p id="website-address-help" className="text-sm text-muted-foreground">Open your live homepage and copy the address from the browser. Keep <code>www</code> if the browser shows it.</p>
+        <form className="space-y-3" onSubmit={event => {
+          event.preventDefault()
+          const nextEnabled = (enabled || initialSetup) && !!website.trim()
+          void save(nextEnabled, initialSetup ? 'Website bubble enabled. Add the code below to your site.' : 'Website address saved.')
+        }}>
+          <label className="block space-y-1 text-sm font-medium">Website address
+            <input value={website} maxLength={2048} onChange={event => { setWebsite(event.target.value); setNotice('') }}
+              aria-describedby="website-address-help" placeholder="https://www.example.com" autoCapitalize="none" autoComplete="url"
+              spellCheck={false} inputMode="url" disabled={busy} className={dashboardInput + ' mt-1'} />
+          </label>
+          {edited && saved.origin && <p className="text-sm text-muted-foreground">
+            {website.trim() ? 'Saving a different website address changes where your chat can appear.' : 'Removing the address turns off the website bubble.'}
+          </p>}
+          <Button disabled={!edited || busy}>{initialSetup ? 'Save and enable bubble' : 'Save website address'}</Button>
+        </form>
+        {!feedbackInStatus && feedback}
+      </section>
 
-  return <section aria-labelledby="website-widget-heading" className="min-w-0 space-y-5 rounded-2xl border border-border bg-card p-4 sm:p-6">
-    <div className="flex items-start gap-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
-        <Globe size={18} aria-hidden="true" />
-      </span>
-      <div className="min-w-0 space-y-1">
-        <h2 id="website-widget-heading" className="text-lg font-semibold">Website chat bubble</h2>
-        <p className="text-sm text-muted-foreground">Add the chat to your site using the public sources above.</p>
-      </div>
+      <section className={dashboardCard + ' space-y-4'}>
+        <h2 className="text-lg font-semibold">2. Add the code to your site</h2>
+        {snippet ? <InstallGuide key={host} snippet={snippet} host={host} />
+          : <p className="text-sm text-muted-foreground">Save your website address to get the code and installation steps.</p>}
+      </section>
     </div>
-    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {notice && <p role="status" className="text-sm text-secondary-foreground">{notice}</p>}
-    {!saved && (error
-      ? <Button variant="outline" disabled={busy} onClick={() => void load()}>Try again</Button>
-      : <p role="status" className="text-sm text-muted-foreground">Loading website settings…</p>)}
-    {saved && <div className="space-y-5">
-      <form className="space-y-3" onSubmit={event => {
-        event.preventDefault()
-        void save(saved.enabled && !!website.trim(), 'Website settings saved.')
-      }}>
-        <label className="block space-y-1 text-sm font-medium">
-          Website address
-          <input
-            value={website} maxLength={2048} onChange={event => setWebsite(event.target.value)}
-            placeholder="https://www.yourclinic.com" autoCapitalize="none" spellCheck={false}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base"
-          />
-        </label>
-        <p className="text-xs text-muted-foreground">Use the address visitors see, including <code>www</code> if your site uses it. One website address per bot.</p>
-        <AccentPicker label="Bubble color" value={accent} onChange={setAccent} disabled={busy} />
-        <Button size="sm" variant="outline" disabled={!edited || busy}>Save website settings</Button>
-      </form>
 
-      {snippet && <div className="space-y-3 border-t border-border pt-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold"><Code2 size={17} aria-hidden="true" /> Install on your website</h3>
-        <p className="text-sm text-muted-foreground">Paste this code into your website’s custom code or footer settings, then publish your website. Your web editor can also install it for you.</p>
-        <textarea
-          aria-label="Website install code" rows={3} readOnly value={snippet}
-          onFocus={event => event.target.select()}
-          className="w-full resize-y rounded-lg border border-input bg-background p-3 font-mono text-sm"
-        />
-        <Button size="sm" variant="outline" onClick={() => void copy()}><Copy aria-hidden="true" /> Copy website code</Button>
-      </div>}
-
-      <div className="space-y-3 border-t border-border pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0 break-words text-sm">
-            <p className="font-medium">{paused ? 'Paused across Folio' : active ? 'Enabled' : 'Off'}</p>
-            <p className="text-muted-foreground" aria-live="polite">
-              {saved.last_seen_at
-                ? <>Seen on {host} <time dateTime={saved.last_seen_at}>{lastSeen(saved.last_seen_at)}</time></>
-                : 'No installation seen yet.'}
-            </p>
+    <div className="space-y-5">
+      <section className={dashboardCard + ' space-y-4'} aria-labelledby="widget-status-heading">
+        <h2 id="widget-status-heading" className="text-lg font-semibold">3. Check your installation</h2>
+        <div className="flex items-start gap-3 rounded-xl bg-muted p-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-card text-primary">
+            {active && lastSeen ? <Check size={19} aria-hidden="true" /> : <Globe2 size={19} aria-hidden="true" />}
+          </span>
+          <div className="min-w-0 space-y-1 text-sm" aria-live="polite">
+            <p className="font-semibold">{paused ? 'Paused across Folio' : active ? lastSeen ? 'Installation seen' : 'Waiting for your website' : 'Bubble is off'}</p>
+            {lastSeen && <p className="wrap-anywhere text-muted-foreground">Last seen on {host} · <time dateTime={saved.last_seen_at ?? undefined}>{lastSeen}</time></p>}
+            {active && !lastSeen && <p className="text-muted-foreground">Folio will record a visit when the bubble loads on your site.</p>}
           </div>
-          <Button size="sm" variant="ghost" type="button" disabled={edited || busy} onClick={() => void load()}>
-            <RefreshCw aria-hidden="true" /> Refresh status
-          </Button>
         </div>
-        <Button disabled={edited || busy || (!saved.enabled && !canEnable)}
-          onClick={() => void save(!saved.enabled, saved.enabled ? 'Website bubble paused.' : 'Website bubble enabled.')}>
-          {saved.enabled ? 'Pause website bubble' : 'Enable website bubble'}
-        </Button>
-        {!hasSources && <p className="text-xs text-muted-foreground">Save a ready public source before enabling the bubble.</p>}
-      </div>
-    </div>}
-  </section>
+        {active ? <>
+          <p className="text-sm text-muted-foreground">After publishing the code, open your live website, look for the chat button in the bottom-right corner, and check the status here.</p>
+          <div className="flex flex-wrap gap-2">
+            {saved.origin && <Button asChild variant="outline"><a href={saved.origin} target="_blank" rel="noreferrer">Open website <ArrowUpRight aria-hidden="true" /></a></Button>}
+            <Button variant="outline" type="button" disabled={edited || busy} onClick={() => void load(true)}><RefreshCw aria-hidden="true" />Check installation</Button>
+          </div>
+        </> : <p className="text-sm text-muted-foreground">
+          {paused ? 'Try again when public chat resumes.'
+            : !canPublish ? 'Verify your sign-in email before enabling the bubble.'
+              : !hasSources ? <> <Link className="font-medium text-primary underline" href="/dashboard/chatbot">Choose a visitor document</Link> before enabling the bubble.</>
+                : saved.origin ? 'Enable the bubble before checking your installation.' : 'Save your website address to start.'}
+        </p>}
+        {(enabled || saved.origin) && <Button variant="ghost" disabled={edited || busy || (!enabled && !canEnable)} type="button"
+          onClick={() => void save(!enabled, enabled ? 'Website bubble paused.' : 'Website bubble enabled.', true)}>
+          {enabled ? 'Pause website bubble' : 'Enable website bubble'}
+        </Button>}
+        {feedbackInStatus && feedback}
+      </section>
+      <section className={dashboardCard + ' space-y-3'}>
+        <details className="space-y-3">
+          <summary className="cursor-pointer rounded py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring"><CircleHelp size={16} className="mr-1 inline text-primary" aria-hidden="true"/> Chat button missing?</summary>
+          <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+            <li>Check the address after your site opens. <code>www.example.com</code> and <code>example.com</code> are different website addresses.</li>
+            <li>Open the published page in a private window. Website editor previews and blocking extensions can hide the button.</li>
+            <li>Confirm that your site published the code and that your plan allows custom scripts. Clear your site cache if you use one.</li>
+          </ul>
+        </details>
+        <p className="text-sm text-muted-foreground">You can share your chat while you wait for the website installation.</p>
+        <Button asChild variant="outline"><Link href="/dashboard/chatbot">Go to shareable link</Link></Button>
+      </section>
+    </div>
+  </div>
 }

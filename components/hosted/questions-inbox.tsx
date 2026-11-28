@@ -61,7 +61,7 @@ export function QuestionsInbox() {
     </div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {questions.length === 0 && <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-      {busy ? 'Loading questions…' : 'No visitor questions to show.'}
+      {busy ? 'Loading questions…' : error ? 'Refresh to try again.' : 'Visitor questions will appear here after someone uses your public chat.'}
     </p>}
     {!!questions.length && <ul className="divide-y divide-border rounded-lg border border-border">
       {questions.map(question => <li className="flex flex-wrap items-start gap-3 p-3 sm:flex-nowrap" key={question.id}>
@@ -69,7 +69,7 @@ export function QuestionsInbox() {
           <p dir="auto" className="whitespace-pre-wrap break-words text-sm">{question.question}</p>
           <p className="text-xs text-muted-foreground">
             <time dateTime={question.created_at}>{new Date(question.created_at).toLocaleString()}</time>
-            {question.answered ? ' · Answered' : ' · Referred to clinic'}
+            {question.answered ? ' · Answered' : ' · No answer found'}
           </p>
         </div>
         <Button aria-label={'Delete question: ' + question.question} variant="ghost" size="sm" disabled={busy} onClick={() => void remove(question.id)}>Delete</Button>

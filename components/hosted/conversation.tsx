@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { ArrowUp, MessageCircle, RotateCcw } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { ArrowUp, FileText, MessageCircle, RotateCcw, ShieldCheck, X } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { HostedRequestError, type AskHosted, type ConnectHosted, type HostedReply, type HostedSession, type ReplyStage } from '@/lib/hosted'
@@ -9,18 +9,19 @@ import { MAX_QUESTION_LENGTH } from '@/lib/usage'
 import { isWidgetAccent, widgetAccents, type WidgetAccent } from '@/lib/widget'
 
 const progressLabels: Record<ReplyStage, string> = {
-  searching: 'Looking through the published information…',
-  writing: 'Preparing an answer from the sources…',
+  searching: 'Checking the documents…',
+  writing: 'Putting the answer together…',
 }
 
 export function HostedConversation({
-  connect, ask, accent, preview = false, embedded = false,
+  connect, ask, accent, preview = false, embedded = false, onClose,
 }: {
   connect: ConnectHosted
   ask: AskHosted
   accent?: WidgetAccent
   preview?: boolean
   embedded?: boolean
+  onClose?: () => void
 }) {
   const [session, setSession] = useState<HostedSession>()
   const [messages, setMessages] = useState<{ question: string; reply: HostedReply }[]>([])
@@ -33,6 +34,7 @@ export function HostedConversation({
   const [attempt, setAttempt] = useState(0)
   const inFlight = useRef<AbortController | null>(null)
   const messagesEnd = useRef<HTMLDivElement>(null)
+  const privacyId = useId()
   const theme = accent ?? session?.hosted_accent
   const color = widgetAccents[isWidgetAccent(theme) ? theme : 'blue'].color
 
@@ -100,23 +102,24 @@ export function HostedConversation({
 
   return (
     <section style={{ '--primary': color } as CSSProperties} className={embedded
-      ? 'flex min-h-0 flex-1 min-w-0 flex-col overflow-y-auto bg-card'
+      ? 'flex min-h-0 flex-1 min-w-0 flex-col overflow-y-auto bg-card overscroll-contain'
       : 'flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm'}
       aria-label={preview ? 'Public chat preview' : 'Visitor chat'}>
-      <header className="flex items-center gap-3 border-b border-border px-4 py-4 sm:px-6">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <header className="flex shrink-0 items-start gap-3 border-b border-border bg-primary/6 px-4 py-3.5 sm:px-6">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
           <MessageCircle size={20} aria-hidden="true" />
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 py-1">
           {preview
-            ? <h3 className="font-semibold break-words">{session?.display_name || 'Chat preview'}</h3>
-            : <h1 className="font-semibold break-words">{session?.display_name || 'Visitor chat'}</h1>}
-          {session?.subtitle && <p className="break-words text-sm text-muted-foreground" dir="auto">{session.subtitle}</p>}
+            ? <h3 className="wrap-anywhere font-semibold" dir="auto">{session?.display_name || 'Chat preview'}</h3>
+            : <h1 className="wrap-anywhere font-semibold" dir="auto">{session?.display_name || 'Visitor chat'}</h1>}
+          {session?.subtitle && <p className="wrap-anywhere text-sm text-muted-foreground" dir="auto">{session.subtitle}</p>}
           {preview && <p className="text-xs text-muted-foreground">Preview uses your daily allowance</p>}
         </div>
-        {session && <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="Start a new chat" title="Start a new chat" disabled={!!pendingQuestion} onClick={restart}>
+        {session && <Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label="Start a new chat" title="Start a new chat" disabled={!!pendingQuestion} onClick={restart}>
           <RotateCcw aria-hidden="true" />
         </Button>}
+        {onClose && <Button variant="ghost" size="icon" className="-ml-2 size-11 shrink-0" aria-label="Close chat panel" onClick={onClose}><X aria-hidden="true" /></Button>}
       </header>
       {!session ? (
         <div className="space-y-3 px-5 py-10 text-sm">
@@ -127,40 +130,53 @@ export function HostedConversation({
         </div>
       ) : <>
         <div className={embedded
-          ? 'min-h-24 flex-1 space-y-4 overflow-y-auto px-4 py-4'
+          ? 'min-h-24 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4'
           : 'min-h-45 max-h-[48dvh] space-y-4 overflow-y-auto px-4 py-5 sm:px-6'}
           role="log" aria-label="Conversation" aria-live="polite">
-          <p dir="auto" className="mr-5 max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">{session.greeting}</p>
+          <p dir="auto" className="mr-5 w-fit max-w-[88%] whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">{session.greeting}</p>
           {messages.map(({ question, reply }, index) => (
             <div key={index} className="space-y-3">
-              <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-primary/10 px-4 py-3 text-sm leading-relaxed text-foreground">{question}</p>
-              <div className="mr-5 max-w-[92%] rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">
-                <p dir="auto" className="whitespace-pre-wrap break-words">{reply.answer}</p>
+              <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-tr-sm bg-primary px-4 py-3 text-sm leading-relaxed text-white">{question}</p>
+              <div className="mr-5 w-fit max-w-[92%] rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">
+                <p dir="auto" className="whitespace-pre-wrap wrap-anywhere">{reply.answer}</p>
                 {reply.sources.length > 0 && <ul className="mt-3 space-y-1 border-t border-border pt-2 text-xs text-muted-foreground" aria-label="Sources">
                   {reply.sources.map(source => (
-                    <li key={source.number} className="break-words">Source {source.number} · {source.name}{source.page ? ` · page ${source.page}` : ''}</li>
+                    <li key={source.number} className="flex items-start gap-2 wrap-anywhere"><FileText size={13} className="mt-0.5 shrink-0" aria-hidden="true" /><span>Source {source.number} · {source.name}{source.page ? ` · page ${source.page}` : ''}</span></li>
                   ))}
                 </ul>}
               </div>
             </div>
           ))}
           {pendingQuestion && <div className="space-y-3">
-            <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-primary/10 px-4 py-3 text-sm text-foreground">{pendingQuestion}</p>
-            <p className="text-sm text-muted-foreground">{progressLabels[stage]}</p>
+            <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-tr-sm bg-primary px-4 py-3 text-sm text-white">{pendingQuestion}</p>
+            <p className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-2 text-sm text-muted-foreground">
+              <span className="size-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" aria-hidden="true"/>{progressLabels[stage]}
+            </p>
           </div>}
           <div ref={messagesEnd} />
         </div>
-        <form onSubmit={submit} className="space-y-3 border-t border-border bg-card px-4 py-4 sm:px-6">
+        <form onSubmit={submit} className="shrink-0 space-y-2 border-t border-border bg-card px-4 py-3 sm:px-6">
           {questionError && <p className="text-sm text-destructive" role="alert">{questionError}</p>}
-          <p id="chat-privacy-notice" className="text-xs leading-relaxed text-muted-foreground">
-            Please leave out names, phone numbers, and sensitive information, including health details. {preview ? 'Preview messages stay out of the visitor inbox.' : 'The chatbot owner can see recent visitor questions for up to 7 days. Questions and relevant excerpts may be sent to the AI provider, which has its own retention policy.'}
+          <p id={privacyId} className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
+            <ShieldCheck size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+            {preview ? 'Preview questions stay out of the visitor inbox.'
+              : 'Leave out personal and health details. The chatbot owner can see questions for up to 7 days.'}
           </p>
+          <details className="text-xs leading-relaxed text-muted-foreground">
+            <summary className="w-fit cursor-pointer rounded py-0.5 font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">About your data</summary>
+            <p className="max-h-24 overflow-y-auto pt-1">Questions and relevant document excerpts may be sent to the answer provider, which has its own retention policy.</p>
+          </details>
           {needsRestart ? <Button variant="outline" onClick={restart} type="button">Start a new chat</Button> : (
             <div className="flex items-end gap-2">
-              <textarea aria-label="Your question" aria-describedby="chat-privacy-notice" dir="auto"
-                rows={2} maxLength={MAX_QUESTION_LENGTH} value={draft} onChange={event => setDraft(event.target.value)}
-                placeholder="Ask a question…" disabled={!!pendingQuestion}
-                className="min-h-12 min-w-0 flex-1 resize-y rounded-xl border border-input bg-background px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-ring"
+              <textarea aria-label="Your question" aria-describedby={privacyId} dir="auto"
+                rows={1} enterKeyHint="send" maxLength={MAX_QUESTION_LENGTH} value={draft} onChange={event => setDraft(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+                  event.preventDefault()
+                  event.currentTarget.form?.requestSubmit()
+                }}
+                placeholder={pendingQuestion ? 'Waiting for an answer…' : 'Ask a question…'} readOnly={!!pendingQuestion}
+                className="max-h-32 min-h-12 min-w-0 flex-1 field-sizing-content resize-none rounded-xl border border-input bg-background px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-ring"
               />
               <Button aria-label="Send question" type="submit" size="icon" className="size-12 shrink-0 rounded-xl"
                 disabled={!draft.trim() || !!pendingQuestion}><ArrowUp aria-hidden="true" />
@@ -169,7 +185,7 @@ export function HostedConversation({
           )}
         </form>
       </>}
-      <footer className="border-t border-border px-4 py-3 text-center text-xs text-muted-foreground">
+      <footer className="shrink-0 border-t border-border px-4 py-2.5 text-center text-xs text-muted-foreground">
         <Link href="/" target="_blank" rel="noreferrer" prefetch={false} className="underline-offset-2 hover:underline">Powered by Folio</Link>
       </footer>
     </section>

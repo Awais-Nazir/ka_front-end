@@ -84,7 +84,7 @@ export function UploadArea() {
 
       <Upload className="w-9 h-9 mx-auto text-primary mb-4" />
 
-      <h3 className="font-semibold mb-2">Upload a document</h3>
+      <h2 className="font-semibold mb-2">Upload a PDF</h2>
       <p className="text-sm text-muted-foreground mb-6">
         Drop a file here or choose one from your device.
       </p>
@@ -111,7 +111,7 @@ export function UploadArea() {
         }
       }}>Try the sample PDF</Button>
       <p className="text-xs text-muted-foreground mt-4">
-        PDF with selectable text. {info && `${info.max_upload_size_mb} MB per file · ${info.max_pdf_pages} pages stored · ${info.max_uploads_per_day} uploads per day.`}
+        Use a PDF you can select and copy text from. {info && `Up to ${info.max_upload_size_mb} MB per file.`}
       </p>
     </div>
   )

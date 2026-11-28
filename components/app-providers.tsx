@@ -16,6 +16,6 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const content = <DocumentsProvider><ChatProvider>{children}<Toaster /></ChatProvider></DocumentsProvider>
   return <>
     {clerkEnabled ? <ClerkRootProvider>{content}</ClerkRootProvider> : <AuthProvider>{content}</AuthProvider>}
-    {process.env.NODE_ENV === 'production' && <Analytics />}
+    {(process.env.NEXT_PUBLIC_VERCEL_ENV === 'production' || process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview') && <Analytics />}
   </>
 }

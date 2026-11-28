@@ -21,7 +21,7 @@ import {
 
 export function DocumentsTable() {
   const { startDraft, setDocumentIds } = useChat()
-  const { documents, isLoading, deleteDocument, fetchDocuments } = useDocuments()
+  const { documents, isLoading, error, deleteDocument, fetchDocuments } = useDocuments()
   const [deleteDocId, setDeleteDocId] = useState<string | null>(null)
 
 
@@ -48,10 +48,15 @@ export function DocumentsTable() {
     return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i]
   }
 
+  if (error) return <div className="space-y-3 rounded-lg border bg-card p-4">
+    <p className="text-sm text-destructive" role="alert">{error}</p>
+    <Button variant="outline" onClick={() => void fetchDocuments()} disabled={isLoading}>Try again</Button>
+  </div>
+
   if (isLoading && documents.length === 0) {
     return (
-      <div className="flex items-center justify-center h-32">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-primary"></div>
+      <div className="flex h-32 items-center justify-center gap-3 text-sm text-muted-foreground" role="status">
+        <span className="size-5 animate-spin rounded-full border-t-2 border-primary motion-reduce:animate-none" aria-hidden="true"/>Loading documents…
       </div>
     )
   }
@@ -118,7 +123,7 @@ export function DocumentsTable() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Document</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this document? This action cannot be undone.
+              This permanently removes the file from your library and any chatbot that uses it.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="flex gap-4 justify-end">

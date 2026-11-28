@@ -10,7 +10,7 @@
     const container = document.createElement('div')
     container.dataset.folioChat = ''
     Object.assign(container.style, {
-      position: 'fixed', inset: 'auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto',
+      position: 'fixed', inset: 'auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) auto',
       zIndex: '2147483000', pointerEvents: 'none', lineHeight: '0',
     })
     const root = container.attachShadow({ mode: 'open' })
@@ -22,22 +22,32 @@
     launcher.setAttribute('aria-controls', 'folio-chat-panel')
     launcher.title = 'Open chat'
     Object.assign(launcher.style, {
-      width: '56px', height: '56px', borderRadius: '50%', border: '1px solid transparent',
-      cursor: 'pointer', color: '#fff', backgroundColor: '#314dd5', font: '600 26px system-ui',
-      boxShadow: '0 4px 18px #191e3133', pointerEvents: 'auto', outlineOffset: '3px', verticalAlign: 'top',
+      width: '56px', height: '56px', padding: '0', borderRadius: '50%', border: '1px solid #ffffff40',
+      cursor: 'pointer', color: '#fff', backgroundColor: '#314dd5', font: '400 30px/1 system-ui',
+      boxShadow: '0 6px 24px #191e3145', pointerEvents: 'auto', outlineOffset: '3px', verticalAlign: 'top',
     })
-    const icon = document.createElement('span')
-    icon.textContent = '…'
+    const svgNamespace = 'http://www.w3.org/2000/svg'
+    const icon = document.createElementNS(svgNamespace, 'svg')
+    icon.setAttribute('viewBox', '0 0 24 24')
+    icon.setAttribute('width', '25')
+    icon.setAttribute('height', '25')
+    icon.setAttribute('fill', 'none')
+    icon.setAttribute('stroke', 'currentColor')
+    icon.setAttribute('stroke-width', '1.8')
+    icon.setAttribute('stroke-linecap', 'round')
+    icon.setAttribute('stroke-linejoin', 'round')
     icon.setAttribute('aria-hidden', 'true')
-    Object.assign(icon.style, {
-      display: 'inline-block', width: '22px', height: '18px', lineHeight: '9px',
-      fontSize: '16px', border: '2px solid', borderRadius: '9px 9px 9px 1px',
-      verticalAlign: 'middle',
-    })
+    icon.style.verticalAlign = 'middle'
+    const outline = document.createElementNS(svgNamespace, 'path')
+    outline.setAttribute('d', 'M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.55-3.1A8.5 8.5 0 1 1 20.5 11.5Z')
+    const lines = document.createElementNS(svgNamespace, 'path')
+    lines.setAttribute('d', 'M8.5 10h7M8.5 13.5H13')
+    icon.append(outline, lines)
     const closeIcon = document.createElement('span')
     closeIcon.textContent = '×'
     closeIcon.hidden = true
     closeIcon.setAttribute('aria-hidden', 'true')
+    closeIcon.style.verticalAlign = 'middle'
     launcher.append(icon, closeIcon)
 
     const frame = document.createElement('iframe')
@@ -46,13 +56,15 @@
     frame.hidden = true
     frame.referrerPolicy = 'no-referrer'
     frame.sandbox.add('allow-scripts', 'allow-same-origin', 'allow-forms', 'allow-popups', 'allow-popups-to-escape-sandbox')
+    const horizontalInset = 'max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right))'
+    const verticalInset = '68px - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom))'
     Object.assign(frame.style, {
-      position: 'absolute', right: '0', bottom: '68px', width: 'min(400px, calc(100vw - 24px))',
-      height: 'min(610px, calc(100vh - 92px))', border: '1px solid #d9dbd3',
-      borderRadius: '17px', background: '#faf9f6', boxShadow: '0 10px 30px #191e3126',
+      position: 'absolute', right: '0', bottom: '68px', width: `min(420px, calc(100vw - ${horizontalInset}))`,
+      height: `min(640px, calc(100vh - ${verticalInset}))`, border: '1px solid #d9dbd3',
+      borderRadius: '20px', background: '#faf9f6', boxShadow: '0 18px 55px #191e3140',
       pointerEvents: 'auto', boxSizing: 'border-box',
     })
-    if (CSS.supports('height', '100dvh')) frame.style.height = 'min(610px, calc(100dvh - 92px))'
+    if (CSS.supports('height', '100dvh')) frame.style.height = `min(640px, calc(100dvh - ${verticalInset}))`
 
     function send(type) {
       frame.contentWindow?.postMessage({ channel: 'folio-widget', type }, frameUrl.origin)

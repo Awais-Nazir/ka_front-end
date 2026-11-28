@@ -24,6 +24,7 @@ export interface Document {
 export interface DocumentsContextType {
   documents: Document[]
   isLoading: boolean
+  error: string
   fetchDocuments: () => Promise<void>
   uploadDocument: (file: File) => Promise<void>
   deleteDocument: (id: string) => Promise<void>
@@ -35,6 +36,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
   const api = useApiClient()
   const [documents, setDocuments] = useState<Document[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState('')
 
   const fetchDocuments = useCallback(async () => {
     setIsLoading(true)
@@ -42,16 +44,15 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       const items: Document[] = []
       let page = 1
       while (true) {
-        const {data} = await api.get('/documents', {params:{page, page_size:100}})
+        const {data} = await api.get('/documents', {params:{page, page_size:100}, timeout: 15000})
         items.push(...data.items)
         if (!data.has_next || !data.items.length) break
         page++
       }
       setDocuments(items)
-    } catch (error) {
-      const apiError = handleApiError(error)
-      console.error('[v0] Failed to fetch documents:', apiError)
-      toast.error('Failed to load documents')
+      setError('')
+    } catch {
+      setError('Couldn’t load your documents.')
     } finally {
       setIsLoading(false)
     }
@@ -98,6 +99,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       value={{
         documents,
         isLoading,
+        error,
         fetchDocuments,
         uploadDocument,
         deleteDocument,

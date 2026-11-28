@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { BookOpen, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, SquarePen } from 'lucide-react'
+import { BookOpen, Gauge, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, Settings, SquarePen } from 'lucide-react'
 import { Brand } from '@/components/brand'
 import { ChatSearch } from '@/components/chat/chat-search'
 import { SessionsList } from '@/components/chat/sessions-list'
@@ -42,19 +42,27 @@ export function DashboardNav() {
       </button>}
     </div>
     <nav className="panel-links" aria-label="Workspace navigation">
-      <button aria-label="New chat" title="New chat" onClick={() => { startDraft(); showChat() }}>
-        <SquarePen size={17}/><span>New chat</span>
+      <button aria-label="New private chat" title="New private chat" onClick={() => { startDraft(); showChat() }}>
+        <SquarePen size={17}/><span>New private chat</span>
       </button>
       <ChatSearch onChoose={showChat}>
-        <button aria-label="Chats" title="Search chats"><Search size={17}/><span>Chats</span></button>
+        <button aria-label="Find a private chat" title="Find a private chat"><Search size={17}/><span>Find a private chat</span></button>
       </ChatSearch>
       <Link aria-label="Document library" title="Document library" href="/dashboard/documents"
         onClick={() => setOpen(false)} aria-current={pathname === '/dashboard/documents' ? 'page' : undefined}>
         <BookOpen size={17}/><span>Document library</span>
       </Link>
       <Link aria-label="Visitor chatbot" title="Visitor chatbot" href="/dashboard/chatbot"
-        onClick={() => setOpen(false)} aria-current={pathname === '/dashboard/chatbot' ? 'page' : undefined}>
+        onClick={() => setOpen(false)} aria-current={pathname.startsWith('/dashboard/chatbot') ? 'page' : undefined}>
         <MessageCircle size={17}/><span>Visitor chatbot</span>
+      </Link>
+      <Link aria-label="Usage" title="Usage" href="/dashboard/usage"
+        onClick={() => setOpen(false)} aria-current={pathname === '/dashboard/usage' ? 'page' : undefined}>
+        <Gauge size={17}/><span>Usage</span>
+      </Link>
+      <Link aria-label="Settings" title="Settings" href="/dashboard/settings"
+        onClick={() => setOpen(false)} aria-current={pathname.startsWith('/dashboard/settings') ? 'page' : undefined}>
+        <Settings size={17}/><span>Settings</span>
       </Link>
     </nav>
     {!compact && <SessionsList onChoose={showChat} active={pathname === '/dashboard/chat'}/>}

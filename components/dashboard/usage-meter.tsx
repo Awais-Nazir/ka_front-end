@@ -1,30 +1,34 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
-import { handleApiError } from '@/lib/api'
+import Link from 'next/link'
+import { CalendarClock, FileStack, MessageSquare, Upload } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useApiClient } from '@/lib/auth-context'
 import { watchUsageChanges } from '@/lib/usage'
+import { dashboardCard } from './page-header'
 
 type Allowance = { used: number; limit: number }
-type Usage = {
+export type Usage = {
+  plan: string
   messages: Allowance
   uploads: Allowance
   stored_pdf_pages: Allowance
   resets_at: string
   time_zone: string
+  pdf_size_mb: number
+  max_question_length: number
 }
 
 export function UsageMeter() {
   const api = useApiClient()
   const [usage, setUsage] = useState<Usage | null>(null)
   const [unavailable, setUnavailable] = useState(false)
-  const [savingZone, setSavingZone] = useState(false)
   const request = useRef(0)
   const refresh = useCallback(async () => {
     const id = ++request.current
     try {
-      const { data } = await api.get<Usage>('/usage')
+      const { data } = await api.get<Usage>('/usage', { timeout: 15000 })
       if (id === request.current) {
         setUsage(data)
         setUnavailable(false)
@@ -48,52 +52,48 @@ export function UsageMeter() {
     }
   }, [refresh])
 
-  async function changeZone(timeZone: string) {
-    setSavingZone(true)
-    try {
-      await api.patch('/usage/time-zone', { time_zone: timeZone })
-      await refresh()
-    } catch (error) {
-      toast.error(handleApiError(error).message)
-    } finally {
-      setSavingZone(false)
-    }
-  }
-
   if (!usage || unavailable) {
     return (
-      <div className="shrink-0 border-b bg-card px-5 py-2 text-xs text-muted-foreground" role="status">
-        {unavailable ? 'Usage is temporarily unavailable.' : 'Loading usage…'}
+      <div className={dashboardCard + ' space-y-3'}>
+        <p role="status" className="text-sm text-muted-foreground">{unavailable ? 'Couldn’t load usage.' : 'Loading usage…'}</p>
+        {unavailable && <Button variant="outline" onClick={refresh}>Try again</Button>}
       </div>
     )
   }
 
   const { messages, uploads, stored_pdf_pages: pages, time_zone: zone } = usage
+  const planName = usage.plan.charAt(0).toUpperCase() + usage.plan.slice(1)
   const reset = new Intl.DateTimeFormat(undefined, {
     timeZone: zone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
   }).format(new Date(usage.resets_at))
-  const zones = [...new Set([zone, 'UTC', Intl.DateTimeFormat().resolvedOptions().timeZone, ...(Intl.supportedValuesOf?.('timeZone') ?? [])])]
+  const allowances = [
+    { title: 'Messages today', allowance: messages, icon: MessageSquare, detail: 'Shared by visitor chats, previews, and private chats.' },
+    { title: 'Uploads today', allowance: uploads, icon: Upload, detail: `Up to ${usage.pdf_size_mb} MB per PDF.` },
+    { title: 'Stored PDF pages', allowance: pages, icon: FileStack, detail: 'Deleting a PDF frees up its pages for future uploads.' },
+  ]
 
-  return (
-    <section aria-label="Workspace allowance" className="shrink-0 border-b bg-card px-5 py-2.5 sm:px-8">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1.5 text-xs">
-        <div className="flex min-w-44 items-center gap-2">
-          <span><strong>{messages.used} / {messages.limit}</strong> messages</span>
-          <progress className="h-1.5 w-14 accent-primary" aria-label="Daily messages used" value={messages.used} max={messages.limit} />
+  return <div className="space-y-5">
+    <div className={dashboardCard + ' flex flex-wrap items-center justify-between gap-4'}>
+      <div className="flex items-center gap-3">
+        <CalendarClock size={21} className="shrink-0 text-primary" aria-hidden="true"/>
+        <div>
+          <h2 className="font-semibold">{planName} plan</h2>
+          <p className="text-sm text-muted-foreground">Messages and uploads reset <time dateTime={usage.resets_at}>{reset}</time> ({zone}).</p>
         </div>
-        <span className="text-muted-foreground">{uploads.used} / {uploads.limit} uploads</span>
-        <span className="text-muted-foreground">{pages.used} / {pages.limit} PDF pages</span>
-        <span className="text-muted-foreground">Resets {reset}</span>
-        <select
-          aria-label="Allowance time zone"
-          className="max-w-full rounded border bg-background px-1.5 py-0.5"
-          value={zone}
-          disabled={savingZone}
-          onChange={event => void changeZone(event.target.value)}
-        >
-          {zones.map(value => <option key={value} value={value}>{value}</option>)}
-        </select>
       </div>
-    </section>
-  )
+      <Button asChild variant="outline"><Link href="/dashboard/settings#time-zone">Change time zone</Link></Button>
+    </div>
+    <div className="grid gap-4 lg:grid-cols-3">
+      {allowances.map(({ title, allowance: { used, limit }, icon: Icon, detail }) => (
+        <section key={title} className={dashboardCard + ' space-y-3'}>
+          <h2 className="flex items-center gap-2 text-sm font-semibold"><Icon size={17} className="text-primary" aria-hidden="true"/>{title}</h2>
+          <p className="text-3xl font-semibold tabular-nums">{used} <span className="text-base font-normal text-muted-foreground">of {limit} used</span></p>
+          <progress className="usage-progress" aria-label={title} value={Math.min(used, limit)} max={limit}/>
+          <p className="text-sm font-medium">{Math.max(0, limit - used)} left</p>
+          <p className="text-sm text-muted-foreground">{detail}</p>
+        </section>
+      ))}
+    </div>
+    {messages.used >= messages.limit && <p role="status" className="rounded-xl border bg-card p-4 text-sm">Chats are unavailable until the daily message allowance resets.</p>}
+  </div>
 }

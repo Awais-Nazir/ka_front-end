@@ -10,6 +10,9 @@ export function WidgetChat({ id, origin, accent }: { id: string; origin: string;
   const [opened, setOpened] = useState(false)
   const path = `/widget/${id}` as const
   const color = widgetAccents[accent].color
+  const close = useCallback(() => {
+    window.parent.postMessage({ channel: 'folio-widget', type: 'close' }, origin)
+  }, [origin])
 
   useEffect(() => {
     if (window.parent === window) return
@@ -37,7 +40,7 @@ export function WidgetChat({ id, origin, accent }: { id: string; origin: string;
     }
 
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') window.parent.postMessage({ channel: 'folio-widget', type: 'close' }, origin)
+      if (event.key === 'Escape') close()
     }
 
     addEventListener('message', receive)
@@ -48,7 +51,7 @@ export function WidgetChat({ id, origin, accent }: { id: string; origin: string;
       removeEventListener('message', receive)
       removeEventListener('keydown', closeOnEscape)
     }
-  }, [color, origin, path])
+  }, [close, color, origin, path])
 
   const connect = useCallback<ConnectHosted>(
     signal => hostedRequest<HostedSession>(`${path}/resolve`, { origin }, signal),
@@ -61,7 +64,7 @@ export function WidgetChat({ id, origin, accent }: { id: string; origin: string;
 
   return (
     <main className="flex h-dvh min-w-0 flex-col">
-      {opened && <HostedConversation connect={connect} ask={ask} accent={accent} embedded />}
+      {opened && <HostedConversation connect={connect} ask={ask} accent={accent} embedded onClose={close} />}
     </main>
   )
 }

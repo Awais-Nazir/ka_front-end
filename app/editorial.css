@@ -14,19 +14,23 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
 .header-inner nav a:hover, .header-actions > a:first-child:hover { color: var(--primary); }
 .header-actions { margin-left: auto; gap: 24px; }
 .header-cta { height: 40px; padding-inline: 17px; }
-.hero { padding-block: clamp(45px,5vw,84px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(26px,4vw,60px); }
+.hero { padding-block: clamp(42px,5vw,78px); display: grid; grid-template-columns: .95fr 1fr; align-items: center; gap: clamp(26px,4vw,60px); }
 .hero-copy { padding: 6px 0; }
 .eyebrow, .file-types, .figure-meta, .field-figure figcaption, .report-kicker, .report-foot, .excerpt-label, .step-top span {
   font: 600 10px/1.4 var(--mono); letter-spacing: .11em;
 }
 .eyebrow { display: flex; align-items: center; gap: 11px; color: var(--primary); }
 .eyebrow-line { width: 23px; height: 2px; background: currentColor; }
-.hero h1 { font: 400 clamp(50px,5.65vw,86px)/1.12 var(--display); letter-spacing: -.065em; margin: 27px 0 22px; }
+.hero h1 { font: 400 clamp(47px,5.1vw,78px)/1.15 var(--display); letter-spacing: -.06em; margin: 0 0 20px; text-wrap: balance; }
 .hero h1 em { color: var(--primary); font-weight: 400; }
-.hero-copy > p { color: var(--muted-foreground); font-size: clamp(16px,1.25vw,19px); line-height: 1.62; max-width: 440px; }
-.chat-example { scroll-margin-top: 16px; width: 100%; max-width: 580px; justify-self: center; }
+.hero-copy > p { color: var(--muted-foreground); font-size: clamp(16px,1.25vw,19px); line-height: 1.62; max-width: 490px; }
+.hero-demo { min-width: 0; display: grid; padding: clamp(12px,3vw,44px); border-radius: 24px; background: #e3e7f8 radial-gradient(#8796c545 1px, transparent 1.2px) 0 0 / 14px 14px; }
+.chat-example { scroll-margin-top: 16px; width: 100%; max-width: 480px; justify-self: center; overflow: hidden; box-shadow: 0 14px 36px #263a6b1a; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 29px 0 21px; }
 .hero-button { min-height: 46px; padding-inline: 18px; gap: 13px; }
+.hero-checks { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted-foreground); font-size: 13px; }
+.hero-checks li { display: flex; align-items: center; gap: 5px; }
+.hero-checks svg, .sharing-grid svg { flex: none; color: var(--primary); }
 .file-types { display: flex; align-items: center; gap: 10px; font-size: 10px; color: var(--muted-foreground); }
 .file-types i { width: 3px; height: 3px; background: #878b82; border-radius: 50%; }
 .field-figure { position: relative; isolation: isolate; overflow: hidden; container-type: inline-size; aspect-ratio: 1.24; background-color: #edeee7; background-image: radial-gradient(#c2c7bc .8px, transparent .9px); background-size: 8px 8px; border: 1px solid #d7dbcf; border-radius: 8px; }
@@ -59,7 +63,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
 .step-top span { color: #707669; }
 .workflow-grid h3 { font: 400 clamp(22px,1.9vw,29px)/1.2 var(--display); letter-spacing: -.04em; margin: 13px 0 7px; }
 .workflow-grid p { font-size: 14px; line-height: 1.6; color: var(--muted-foreground); max-width: 330px; }
-.free-plan { padding-block: clamp(36px,5vw,72px); border-bottom: 1px solid var(--border); }
+.sharing { padding-block: clamp(36px,5vw,72px); }
+.sharing h2 { text-wrap: balance; }
+.sharing-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 24px; }
+.sharing-grid article { display: flex; align-items: flex-start; gap: 14px; padding: clamp(16px,2vw,28px); border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.sharing-grid h3 { margin-bottom: 4px; font-weight: 650; }
+.sharing-grid p { color: var(--muted-foreground); font-size: 14px; line-height: 1.6; max-width: 430px; }
+.free-plan { padding: clamp(24px,4vw,54px); border: 1px solid var(--border); border-radius: 24px; background: #eef0f8; }
 .free-plan-limits { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-block: 22px 14px; }
 .free-plan-limits > div { display: flex; flex-direction: column-reverse; padding: clamp(11px,2vw,22px); border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 .free-plan-limits dt { font-size: 14px; color: var(--muted-foreground); }
@@ -68,12 +78,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
 .site-footer { border-top: 1px solid var(--border); padding: 25px 0; }
 .site-footer > div, .site-footer a:last-child { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .site-footer a:last-child { font-size: 14px; }
+.usage-progress { appearance: none; display: block; width: 100%; height: 8px; overflow: hidden; border: 0; border-radius: 999px; background: var(--muted); color: var(--primary); }
+.usage-progress::-webkit-progress-bar { border-radius: 999px; background: var(--muted); }
+.usage-progress::-webkit-progress-value { border-radius: 999px; background: var(--primary); }
+.usage-progress::-moz-progress-bar { border-radius: 999px; background: var(--primary); }
 @media (max-width: 800px) {
   .site-wrap { width: 90%; }
   .header-inner { height: 65px; gap: 28px; }
   .hero { grid-template-columns: 1fr; gap: 32px; padding: 44px 0 32px; }
   .hero-copy > p { max-width: 520px; }
-  .hero h1 { font-size: clamp(52px,9vw,74px); margin: 20px 0 15px; }
+  .hero h1 { font-size: clamp(48px,8.5vw,72px); margin-bottom: 15px; text-wrap: pretty; }
   .field-figure { width: 100%; max-width: 580px; justify-self: center; }
 }
 @media (max-width: 600px) {
@@ -82,10 +96,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
   .brand { font-size: 30px; }
   .header-cta { height: 42px; padding-inline: 12px; }
   .hero { gap: 26px; }
-  .hero h1 { font-size: clamp(43px,11.7vw,62px); }
+  .hero h1 { font-size: clamp(39px,10.5vw,56px); }
   .hero-actions { margin: 22px 0 15px; gap: 8px; }
   .hero-button { padding-inline: 12px; gap: 8px; font-size: 13px; }
-  .workflow-grid, .faq { grid-template-columns: 1fr; }
+  .workflow-grid, .sharing-grid, .faq { grid-template-columns: 1fr; }
   .workflow-grid article, .workflow-grid article:first-child { padding: 20px 0; border: 0; border-top: 1px solid var(--border); }
   .workflow-grid article:last-child { padding-bottom: 0; }
   .faq { padding-block: 42px; gap: 20px; }
