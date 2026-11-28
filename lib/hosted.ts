@@ -25,7 +25,9 @@ export class HostedRequestError extends Error {
   }
 }
 
-export async function hostedRequest<T>(path: '/resolve' | '/chat', data: object, signal: AbortSignal): Promise<T> {
+type ChatPath = '/resolve' | '/chat' | `/widget/${string}/${'resolve' | 'chat'}`
+
+export async function hostedRequest<T>(path: ChatPath, data: object, signal: AbortSignal): Promise<T> {
   const response = await fetch(API_BASE_URL + '/hosted' + path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

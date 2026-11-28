@@ -11,6 +11,7 @@ import { HostedRequestError, type AskHosted, type ChatProfile, type ConnectHoste
 import { notifyUsageChanged } from '@/lib/usage'
 import { HostedConversation } from './conversation'
 import { QuestionsInbox } from './questions-inbox'
+import { WebsiteWidget } from './widget-settings'
 
 interface BotSettings extends ChatProfile {
   source_ids: string[]
@@ -238,6 +239,7 @@ export function BotWorkspace() {
             <p className="text-sm text-muted-foreground">Check how your chatbot answers using your saved sources. Preview questions use your daily allowance.</p>
             <Button variant="outline" disabled={!saved.source_ids.length} onClick={() => setShowPreview(true)}>Start preview</Button>
           </section>}
+        <WebsiteWidget hasSources={saved.source_ids.length > 0} canPublish={saved.can_publish} paused={saved.paused} />
       </div>
     </div>
 

@@ -8,11 +8,12 @@ import { HostedRequestError, type AskHosted, type ConnectHosted, type HostedRepl
 import { MAX_QUESTION_LENGTH } from '@/lib/usage'
 
 export function HostedConversation({
-  connect, ask, preview = false,
+  connect, ask, preview = false, embedded = false,
 }: {
   connect: ConnectHosted
   ask: AskHosted
   preview?: boolean
+  embedded?: boolean
 }) {
   const [session, setSession] = useState<HostedSession>()
   const [messages, setMessages] = useState<{ question: string; reply: HostedReply }[]>([])
@@ -84,7 +85,10 @@ export function HostedConversation({
   }
 
   return (
-    <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm" aria-label={preview ? 'Public chat preview' : 'Clinic chat'}>
+    <section className={embedded
+      ? 'flex min-h-0 flex-1 min-w-0 flex-col overflow-y-auto bg-card'
+      : 'flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm'}
+      aria-label={preview ? 'Public chat preview' : 'Clinic chat'}>
       <header className="flex items-center gap-3 border-b border-border px-4 py-4 sm:px-6">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
           <MessageCircle size={20} aria-hidden="true" />
@@ -107,7 +111,10 @@ export function HostedConversation({
           </> : <p role="status" className="text-muted-foreground">Opening chat…</p>}
         </div>
       ) : <>
-        <div className="min-h-45 max-h-[48dvh] space-y-4 overflow-y-auto px-4 py-5 sm:px-6" role="log" aria-label="Conversation" aria-live="polite">
+        <div className={embedded
+          ? 'min-h-24 flex-1 space-y-4 overflow-y-auto px-4 py-4'
+          : 'min-h-45 max-h-[48dvh] space-y-4 overflow-y-auto px-4 py-5 sm:px-6'}
+          role="log" aria-label="Conversation" aria-live="polite">
           <p dir="auto" className="mr-5 max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">{session.greeting}</p>
           {messages.map(({ question, reply }, index) => (
             <div key={index} className="space-y-3">
@@ -135,8 +142,7 @@ export function HostedConversation({
           </p>
           {needsRestart ? <Button variant="outline" onClick={restart} type="button">Start a new chat</Button> : (
             <div className="flex items-end gap-2">
-              <label className="sr-only" htmlFor="hosted-question">Your question</label>
-              <textarea id="hosted-question" aria-describedby="chat-privacy-notice" dir="auto"
+              <textarea aria-label="Your question" aria-describedby="chat-privacy-notice" dir="auto"
                 rows={2} maxLength={MAX_QUESTION_LENGTH} value={draft} onChange={event => setDraft(event.target.value)}
                 placeholder="Ask a question…" disabled={!!pendingQuestion}
                 className="min-h-12 min-w-0 flex-1 resize-y rounded-xl border border-input bg-background px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-ring"
