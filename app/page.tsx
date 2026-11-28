@@ -10,6 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Brand } from '@/components/brand'
 import { useProductInfo } from '@/lib/product-info'
 import { WorkspaceExample } from '@/components/workspace-example'
+import { ClinicExample } from '@/components/hosted/clinic-example'
 
 const workflow = [
   { icon: Files, title: 'Build your library', text: 'Bring reports, papers, and notes together in one document workspace.' },
@@ -52,6 +53,7 @@ export default function Home() {
         <div className="section-intro"><div className="eyebrow"><span className="eyebrow-line"/>THE WORKFLOW</div><h2>From file to finding.</h2></div>
         <div className="workflow-grid">{workflow.map(({icon: Icon, title, text}, index) => <article key={title}><div className="step-top"><Icon size={21}/><span>0{index + 1}</span></div><h3>{title}</h3><p>{text}</p></article>)}</div>
       </div></section>
+      <ClinicExample />
       <section className="site-wrap faq" id="questions"><h2>Common questions.</h2><Accordion type="single" collapsible>
         <AccordionItem value="limits"><AccordionTrigger>What are the file and workspace limits?</AccordionTrigger><AccordionContent>{info ? `Up to ${info.max_upload_size_mb} MB per file, ${info.max_pdf_pages} stored PDF pages, and ${info.max_uploads_per_day} uploads per day. PDFs must contain selectable text.` : 'Live limits could not be loaded. The upload form displays server limits when the backend is available.'}</AccordionContent></AccordionItem>
         <AccordionItem value="pricing"><AccordionTrigger>What does Folio cost?</AccordionTrigger><AccordionContent>{info?.pricing || 'Pricing information is temporarily unavailable.'}</AccordionContent></AccordionItem>

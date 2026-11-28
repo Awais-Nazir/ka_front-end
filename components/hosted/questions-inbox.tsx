@@ -1,0 +1,83 @@
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { handleApiError } from '@/lib/api'
+import { useApiClient } from '@/lib/auth-context'
+
+interface Question {
+  id: string
+  question: string
+  answered: boolean
+  created_at: string
+}
+
+export function QuestionsInbox() {
+  const api = useApiClient()
+  const [questions, setQuestions] = useState<Question[]>([])
+  const [offset, setOffset] = useState(0)
+  const [next, setNext] = useState<number | null>(null)
+  const [busy, setBusy] = useState(true)
+  const [error, setError] = useState('')
+
+  const load = useCallback(async (start: number) => {
+    setBusy(true)
+    setError('')
+    try {
+      const { data } = await api.get<{ questions: Question[]; next_offset: number | null }>('/bot/questions', {
+        params: { offset: start }, timeout: 15000,
+      })
+      setQuestions(data.questions)
+      setOffset(start)
+      setNext(data.next_offset)
+    } catch (cause) {
+      setError(handleApiError(cause).message)
+    } finally {
+      setBusy(false)
+    }
+  }, [api])
+
+  useEffect(() => { void load(0) }, [load])
+
+  async function remove(id: string) {
+    setBusy(true)
+    setError('')
+    try {
+      await api.delete('/bot/questions/' + id, { timeout: 15000 })
+      await load(questions.length === 1 ? Math.max(0, offset - 20) : offset)
+    } catch (cause) {
+      setError(handleApiError(cause).message)
+      setBusy(false)
+    }
+  }
+
+  return <section className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-6" aria-label="Questions inbox">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="space-y-1">
+        <h2 className="text-lg font-semibold">Questions inbox</h2>
+        <p className="text-sm text-muted-foreground">Visitor questions are visible here for 7 days.</p>
+      </div>
+      <Button variant="outline" size="sm" disabled={busy} onClick={() => void load(0)}>Refresh</Button>
+    </div>
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    {questions.length === 0 && <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+      {busy ? 'Loading questions…' : 'No visitor questions to show.'}
+    </p>}
+    {!!questions.length && <ul className="divide-y divide-border rounded-lg border border-border">
+      {questions.map(question => <li className="flex flex-wrap items-start gap-3 p-3 sm:flex-nowrap" key={question.id}>
+        <div className="min-w-0 flex-1 space-y-1">
+          <p dir="auto" className="whitespace-pre-wrap break-words text-sm">{question.question}</p>
+          <p className="text-xs text-muted-foreground">
+            <time dateTime={question.created_at}>{new Date(question.created_at).toLocaleString()}</time>
+            {question.answered ? ' · Answered' : ' · Referred to clinic'}
+          </p>
+        </div>
+        <Button aria-label={'Delete question: ' + question.question} variant="ghost" size="sm" disabled={busy} onClick={() => void remove(question.id)}>Delete</Button>
+      </li>)}
+    </ul>}
+    {(offset > 0 || next !== null) && <div className="flex gap-2">
+      <Button size="sm" variant="outline" disabled={busy || !offset} onClick={() => void load(Math.max(0, offset - 20))}>Previous</Button>
+      <Button size="sm" variant="outline" disabled={busy || next === null} onClick={() => { if (next !== null) void load(next) }}>Next</Button>
+    </div>}
+  </section>
+}

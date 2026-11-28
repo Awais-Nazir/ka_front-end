@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { BookOpen, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, SquarePen } from 'lucide-react'
+import { BookOpen, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, SquarePen } from 'lucide-react'
 import { Brand } from '@/components/brand'
 import { ChatSearch } from '@/components/chat/chat-search'
 import { SessionsList } from '@/components/chat/sessions-list'
@@ -51,6 +51,10 @@ export function DashboardNav() {
       <Link aria-label="Document library" title="Document library" href="/dashboard/documents"
         onClick={() => setOpen(false)} aria-current={pathname === '/dashboard/documents' ? 'page' : undefined}>
         <BookOpen size={17}/><span>Document library</span>
+      </Link>
+      <Link aria-label="Visitor chatbot" title="Visitor chatbot" href="/dashboard/chatbot"
+        onClick={() => setOpen(false)} aria-current={pathname === '/dashboard/chatbot' ? 'page' : undefined}>
+        <MessageCircle size={17}/><span>Visitor chatbot</span>
       </Link>
     </nav>
     {!compact && <SessionsList onChoose={showChat} active={pathname === '/dashboard/chat'}/>}

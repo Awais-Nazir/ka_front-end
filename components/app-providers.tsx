@@ -1,0 +1,21 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+import { Analytics } from '@vercel/analytics/next'
+import { Toaster } from 'sonner'
+import { AuthProvider } from '@/lib/auth-context'
+import { ClerkRootProvider } from '@/lib/clerk-auth-context'
+import { clerkEnabled } from '@/lib/auth-mode'
+import { DocumentsProvider } from '@/lib/documents-context'
+import { ChatProvider } from '@/lib/chat-context'
+
+export function AppProviders({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  if (pathname === '/c' || pathname.startsWith('/c/')) return children
+
+  const content = <DocumentsProvider><ChatProvider>{children}<Toaster /></ChatProvider></DocumentsProvider>
+  return <>
+    {clerkEnabled ? <ClerkRootProvider>{content}</ClerkRootProvider> : <AuthProvider>{content}</AuthProvider>}
+    {process.env.NODE_ENV === 'production' && <Analytics />}
+  </>
+}
