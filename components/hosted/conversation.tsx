@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { HostedRequestError, type AskHosted, type ChatProfile, type ConnectHosted, type HostedReply, type HostedSession, type ReplyStage } from '@/lib/hosted'
 import { MAX_QUESTION_LENGTH } from '@/lib/usage'
-import { widgetColor, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
+import { isWidgetIcon, widgetColor, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
 import { WidgetGlyph } from './widget-glyph'
 
 const progressLabels: Record<ReplyStage, string> = {
@@ -42,6 +42,7 @@ export function HostedConversation({
   const privacyId = useId()
   const theme = accent ?? session?.hosted_accent
   const color = widgetColor(theme)
+  const glyph = icon ?? (isWidgetIcon(session?.icon) ? session.icon : 'chat')
 
   useEffect(() => {
     if (!connect) return
@@ -119,7 +120,7 @@ export function HostedConversation({
       aria-label={preview ? 'Public chat preview' : 'Visitor chat'}>
       <header className="flex shrink-0 items-start gap-3 border-b border-border bg-primary/6 px-4 py-3.5 sm:px-6">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-primary text-[var(--chat-ink)]">
-          <WidgetGlyph size={20} icon={icon} />
+          <WidgetGlyph size={20} icon={glyph} />
         </div>
         <div className="min-w-0 flex-1 py-1">
           {preview || sample

@@ -90,7 +90,7 @@ export function UsageMeter() {
         ? 'You’ve reached today’s message limit. Chat resumes at the reset time shown above.'
         : `You’ve used ${Math.floor(messages.used * 100 / messages.limit)}% of today’s messages. Request an upgrade if you regularly need more room.`}
     </p>}
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-3">
       {allowances.map(({ title, allowance: { used, limit }, icon: Icon, detail }) => (
         <section key={title} className={dashboardCard + ' space-y-3'}>
           <h2 className="flex items-center gap-2 text-sm font-semibold"><Icon size={17} className="text-primary" aria-hidden="true"/>{title}</h2>

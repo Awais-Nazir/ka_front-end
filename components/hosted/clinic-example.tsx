@@ -10,11 +10,11 @@ const examples = [
 ]
 
 export function ClinicExample() {
-  const [choice, setChoice] = useState(0)
+  const [choice, setChoice] = useState(1)
   const selected = examples[choice]
   return <section id="clinic-example" className="chat-example min-w-0 rounded-2xl border border-border bg-card shadow-sm" aria-label="Fictional Cedar Clinic chat example" tabIndex={-1}>
     <div className="flex items-center gap-3 border-b border-border bg-primary/6 px-4 py-4 sm:px-6">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
         <MessageCircle size={20} aria-hidden="true" />
       </span>
       <div>
@@ -25,7 +25,7 @@ export function ClinicExample() {
     <div className="space-y-4 px-4 py-4 sm:px-6">
       <p className="w-fit rounded-xl rounded-tl-sm bg-muted px-4 py-3 text-sm">Hi! Ask me about hours, booking, or directions.</p>
       <div className="min-h-36 space-y-3" aria-live="polite">
-        <p className="ml-auto w-fit rounded-xl rounded-tr-sm bg-primary px-4 py-3 text-sm text-white">{selected.question}</p>
+        <p className="ml-auto w-fit rounded-xl rounded-tr-sm bg-primary px-4 py-3 text-sm text-primary-foreground">{selected.question}</p>
         <div className="max-w-[92%] space-y-3 rounded-xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">
           <p>{selected.answer}</p>
         </div>

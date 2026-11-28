@@ -67,7 +67,7 @@ export function UploadArea() {
       onDragLeave={handleDrag}
       onDragOver={handleDrag}
       onDrop={handleDrop}
-      className={`rounded-lg border border-dashed px-4 py-8 sm:p-10 text-center transition-colors ${
+      className={`rounded-2xl border border-dashed px-4 py-6 text-center transition-colors motion-reduce:transition-none sm:px-8 sm:py-8 ${
         isDragActive
           ? 'border-primary bg-primary/5'
           : 'border-muted-foreground/25 bg-card'
@@ -82,19 +82,19 @@ export function UploadArea() {
         disabled={isUploading}
       />
 
-      <Upload className="w-9 h-9 mx-auto text-primary mb-4" />
+      <Upload className="mx-auto mb-3 size-7 text-primary" aria-hidden="true" />
 
       <h2 className="font-semibold mb-2">Upload a PDF</h2>
-      <p className="text-sm text-muted-foreground mb-6">
-        Drop a file here or choose one from your device.
+      <p className="mb-4 text-sm text-muted-foreground">
+        Choose a PDF with selectable text or drop it here. {info && `Up to ${info.max_upload_size_mb} MB per file.`}
       </p>
 
+      <div className="flex flex-wrap justify-center gap-2">
       <Button
         onClick={() => fileInputRef.current?.click()}
         disabled={isUploading}
-        variant="outline"
       >
-        {isUploading ? 'Uploading...' : 'Choose file'}
+        {isUploading ? 'Uploading…' : 'Choose PDF'}
       </Button>
 
       <Button variant="ghost" disabled={isUploading} onClick={async () => {
@@ -110,9 +110,7 @@ export function UploadArea() {
           setIsUploading(false)
         }
       }}>Try the sample PDF</Button>
-      <p className="text-xs text-muted-foreground mt-4">
-        Use a PDF you can select and copy text from. {info && `Up to ${info.max_upload_size_mb} MB per file.`}
-      </p>
+      </div>
     </div>
   )
 }

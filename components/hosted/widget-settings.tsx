@@ -2,15 +2,15 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Check, CircleHelp, Globe2, RefreshCw, X } from 'lucide-react'
+import { ArrowUpRight, Check, CircleHelp, Globe2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { dashboardCard, dashboardInput } from '@/components/dashboard/page-header'
 import { handleApiError } from '@/lib/api'
 import { useApiClient } from '@/lib/auth-context'
 import type { ChatProfile } from '@/lib/hosted'
-import { isWidgetIcon, widgetColor, widgetIcons, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
+import { isWidgetIcon, widgetColor, widgetIcons, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
 import { AccentPicker } from './accent-picker'
-import { HostedConversation } from './conversation'
+import { AppearancePreview } from './appearance-preview'
 import { InstallGuide } from './install-guide'
 import { WidgetGlyph } from './widget-glyph'
 
@@ -18,6 +18,7 @@ interface WidgetSettings {
   public_id: string
   origin: string | null
   accent: WidgetAccent
+  hosted_accent?: WidgetAccent
   icon?: WidgetIcon
   enabled: boolean
   revision: string
@@ -37,7 +38,6 @@ export function WebsiteWidget({
   const [website, setWebsite] = useState('')
   const [accent, setAccent] = useState<WidgetAccent>('blue')
   const [icon, setIcon] = useState<WidgetIcon>('chat')
-  const [previewOpen, setPreviewOpen] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -82,6 +82,7 @@ export function WebsiteWidget({
     try {
       const { data } = await api.put<WidgetSettings>('/bot/widget', {
         website, accent, icon, enabled, revision: saved.revision,
+        ...(appearance && { apply_to_chat: true }),
       }, { timeout: 15000 })
       applySettings(data)
       setNotice(status)
@@ -92,7 +93,7 @@ export function WebsiteWidget({
     }
   }
 
-  const title = appearance ? 'Website widget' : 'Website chat bubble'
+  const title = appearance ? 'Shared chat theme' : 'Website widget'
   if (!saved) return <section className={dashboardCard + ' space-y-3'}>
     <h2 className="text-lg font-semibold">{title}</h2>
     {error ? <>
@@ -108,12 +109,15 @@ export function WebsiteWidget({
     </div>}
     {notice && <p role="status" className="text-sm text-primary">{notice}</p>}
   </>
-  const color = widgetColor(accent)
+  const hostedAccent = saved.hosted_accent ?? appearance?.hosted_accent
+  const needsThemeSave = accent !== saved.accent || icon !== (saved.icon ?? 'chat')
+    || widgetColor(accent) !== widgetColor(hostedAccent)
   if (appearance) return <section className={dashboardCard + ' space-y-4'}>
     <h2 className="text-lg font-semibold">{title}</h2>
-    <AccentPicker label="Bubble color" value={accent} onChange={setAccent} disabled={busy} />
+    <p className="text-sm text-muted-foreground">Your color and icon apply to the website widget and the shareable link.</p>
+    <AccentPicker label="Chat color" value={accent} onChange={setAccent} disabled={busy} />
     <fieldset disabled={busy}>
-      <legend className="mb-2 text-sm font-medium">Button icon</legend>
+      <legend className="mb-2 text-sm font-medium">Chat icon</legend>
       <div className="flex flex-wrap gap-2">
         {Object.entries(widgetIcons).map(([key, { label }]) => (
           <Button key={key} type="button" size="icon" variant={icon === key ? 'secondary' : 'outline'}
@@ -123,27 +127,9 @@ export function WebsiteWidget({
       </div>
     </fieldset>
     {feedback}
-    <Button type="button" disabled={busy || (accent === saved.accent && icon === (saved.icon ?? 'chat'))}
-      onClick={() => void save(saved.enabled, 'Widget appearance saved.')}>Save widget appearance</Button>
-    <div className="space-y-2 border-t border-border pt-4">
-      <h3 className="font-semibold">Live preview</h3>
-      <p className="text-sm text-muted-foreground">Try the button and chat controls. Test messages here show your fallback and use no allowance.</p>
-      <div className="flex min-w-0 flex-col items-end gap-3 rounded-2xl border bg-muted p-2 sm:p-3">
-        {previewOpen && <div className="flex h-[min(530px,75dvh)] min-h-[340px] w-full max-w-[420px] flex-col overflow-hidden rounded-[20px] border bg-card shadow-md">
-          <HostedConversation sample={{
-            ...appearance, display_name: appearance.display_name.trim() || 'Visitor chat',
-            greeting: appearance.greeting.trim() || 'Hi! How can I help?',
-            fallback_message: appearance.fallback_message.trim() || 'Please contact the business directly.',
-          }} accent={accent} icon={icon} embedded onClose={() => setPreviewOpen(false)} />
-        </div>}
-        <button type="button" className="grid size-14 place-items-center rounded-full border border-border/60 shadow-md"
-          style={{ backgroundColor: color, color: widgetInk(color) }}
-          aria-label={previewOpen ? 'Close widget preview' : 'Open widget preview'} aria-expanded={previewOpen}
-          onClick={() => setPreviewOpen(value => !value)}>
-          {previewOpen ? <X size={23} aria-hidden="true" /> : <WidgetGlyph icon={icon} />}
-        </button>
-      </div>
-    </div>
+    <Button type="button" disabled={busy || !needsThemeSave}
+      onClick={() => void save(saved.enabled, 'Theme saved for both chats.')}>Save shared theme</Button>
+    <AppearancePreview profile={appearance} accent={accent} icon={icon} host={saved.origin ? new URL(saved.origin).host : null} />
   </section>
 
   const enabled = saved.enabled
@@ -157,7 +143,7 @@ export function WebsiteWidget({
   const host = saved.origin ? new URL(saved.origin).host : ''
   const lastSeen = saved.last_seen_at && new Date(saved.last_seen_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
-  return <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+  return <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
     <div className="space-y-5">
       <section className={dashboardCard + ' space-y-4'}>
         <h2 className="text-lg font-semibold">1. Enter your website address</h2>

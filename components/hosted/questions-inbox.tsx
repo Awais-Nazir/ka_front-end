@@ -56,7 +56,7 @@ export function QuestionsInbox() {
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">Questions inbox</h2>
-        <p className="text-sm text-muted-foreground">Visitor questions are visible here for 7 days.</p>
+        <p className="text-sm text-muted-foreground">Review the last 7 days of questions to see what customers need help with.</p>
       </div>
       <Button variant="outline" size="sm" disabled={busy} onClick={() => void load(0)}>Refresh</Button>
     </div>
@@ -65,12 +65,12 @@ export function QuestionsInbox() {
       {busy ? 'Loading questions…' : error ? 'Refresh to try again.' : 'Visitor questions will appear here after someone uses your public chat.'}
     </p>}
     {!!questions.length && <ul className="divide-y divide-border rounded-lg border border-border">
-      {questions.map(question => <li className="flex flex-wrap items-start gap-3 p-3 sm:flex-nowrap" key={question.id}>
+      {questions.map(question => <li className="flex flex-wrap items-start gap-3 p-3 sm:flex-nowrap sm:p-4" key={question.id}>
         <div className="min-w-0 flex-1 space-y-1">
-          <p dir="auto" className="whitespace-pre-wrap break-words text-sm">{question.question}</p>
-          <p className="text-xs text-muted-foreground">
+          <p dir="auto" className="whitespace-pre-wrap wrap-anywhere text-sm font-medium">{question.question}</p>
+          <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">{question.answered ? 'Answered' : 'No answer found'}</span>
             <time dateTime={question.created_at}>{new Date(question.created_at).toLocaleString()}</time>
-            {question.answered ? ' · Answered' : ' · No answer found'}
           </p>
           {question.answered && <AnswerDocuments id={question.id} />}
         </div>
@@ -104,7 +104,7 @@ function AnswerDocuments({ id }: { id: string }) {
   }, [api, id, open])
 
   return <div className="mt-2 text-sm">
-    <Button type="button" size="sm" variant="outline" aria-expanded={open} onClick={() => {
+    <Button type="button" size="sm" variant="ghost" aria-expanded={open} onClick={() => {
       setDocuments(undefined)
       setFailed(false)
       setOpen(value => !value)

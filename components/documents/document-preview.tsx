@@ -20,9 +20,9 @@ export function DocumentPreview({id, name}: {id: string; name: string}) {
     } catch {setError('Could not load passages. Please try again.')} finally {setLoading(false)}
   }
   return <Dialog onOpenChange={open => {if(open) void load()}}>
-    <DialogTrigger asChild><button className="text-left text-primary underline break-all">{name}</button></DialogTrigger>
+    <DialogTrigger asChild><button className="wrap-anywhere text-left text-primary underline-offset-4 hover:underline">{name}</button></DialogTrigger>
     <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
-      <DialogHeader><DialogTitle className="break-all">{name}</DialogTitle><DialogDescription>Extracted passages used for search. Adjacent passages may overlap; original formatting is not preserved.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle className="wrap-anywhere pr-5">{name}</DialogTitle><DialogDescription>Preview the text Folio can search in this document.</DialogDescription></DialogHeader>
       {passages.map(passage => <p key={passage.id} className="whitespace-pre-wrap break-words border-b pb-4 text-sm"><span className="block font-medium text-muted-foreground mb-2">{passage.page_number ? `Page ${passage.page_number}` : `Passage ${(passage.chunk_index ?? 0) + 1}`}</span>{passage.content}</p>)}
       {loading && <p role="status">Loading passages…</p>}
       {error && <p role="alert">{error} <button className="underline" onClick={() => load(passages.length ? next ?? 0 : 0)}>Retry</button></p>}

@@ -22,7 +22,7 @@ export function DashboardNav() {
   const { fetchSessions, startDraft } = useChat()
   const pathname = usePathname()
   const router = useRouter()
-  const mobile = useIsMobile()
+  const mobile = useIsMobile(1024)
   const [open, setOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
@@ -64,21 +64,13 @@ export function DashboardNav() {
       </button>}
     </div>
     <nav className="panel-links" aria-label="Workspace navigation">
-      <div className="panel-tools">
-        <button className="panel-compose" aria-label="New private chat" title="New private chat" onClick={() => { startDraft(); showChat() }}>
-          <SquarePen size={16}/><span>New private chat</span>
-        </button>
-        <ChatSearch onChoose={showChat}>
-          <button className="panel-search" aria-label="Find a private chat" title="Find a private chat"><Search size={17}/></button>
-        </ChatSearch>
-      </div>
-      <Link aria-label="Document library" title="Document library" href="/dashboard/documents"
-        onClick={() => setOpen(false)} aria-current={pathname === '/dashboard/documents' ? 'page' : undefined}>
-        <BookOpen size={17}/><span>Document library</span>
-      </Link>
       <Link aria-label="Visitor chatbot" title="Visitor chatbot" href="/dashboard/chatbot"
         onClick={() => setOpen(false)} aria-current={pathname.startsWith('/dashboard/chatbot') ? 'page' : undefined}>
         <MessageCircle size={17}/><span>Visitor chatbot</span>
+      </Link>
+      <Link aria-label="Document library" title="Document library" href="/dashboard/documents"
+        onClick={() => setOpen(false)} aria-current={pathname === '/dashboard/documents' ? 'page' : undefined}>
+        <BookOpen size={17}/><span>Document library</span>
       </Link>
       <Link aria-label="Usage" title="Usage" href="/dashboard/usage"
         onClick={() => setOpen(false)} aria-current={pathname === '/dashboard/usage' ? 'page' : undefined}>
@@ -88,6 +80,14 @@ export function DashboardNav() {
         onClick={() => setOpen(false)} aria-current={pathname.startsWith('/dashboard/settings') ? 'page' : undefined}>
         <Settings size={17}/><span>Settings</span>
       </Link>
+      <div className="panel-tools">
+        <button className="panel-compose" aria-label="New private chat" title="New private chat" onClick={() => { startDraft(); showChat() }}>
+          <SquarePen size={16}/><span>New private chat</span>
+        </button>
+        <ChatSearch onChoose={showChat}>
+          <button className="panel-search" aria-label="Find a private chat" title="Find a private chat"><Search size={17}/></button>
+        </ChatSearch>
+      </div>
     </nav>
     {!compact && <SessionsList onChoose={showChat} active={pathname === '/dashboard/chat'}/>}
     <footer className="panel-account">

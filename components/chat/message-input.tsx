@@ -32,12 +32,12 @@ export function MessageInput({ onSend, isLoading }: MessageInputProps) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
-      handleSubmit(e as unknown as React.FormEvent)
+      e.currentTarget.form?.requestSubmit()
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border-t bg-muted/30 p-4">
+    <form onSubmit={handleSubmit} className="shrink-0 border-t bg-card px-4 py-3 sm:px-6">
       <div className="max-w-4xl mx-auto">
         <div className="flex gap-3 items-end">
           <textarea
@@ -45,7 +45,8 @@ export function MessageInput({ onSend, isLoading }: MessageInputProps) {
             onChange={(e) => setMessage(Array.from(e.target.value).slice(0, MAX_QUESTION_LENGTH).join(''))}
             onKeyDown={handleKeyDown}
             aria-label="Message"
-            placeholder="Ask a question about your documents..."
+            placeholder="Ask about your documents…"
+            enterKeyHint="send"
             disabled={isSending || isLoading}
             rows={1}
             className="min-w-0 max-h-[200px] field-sizing-content flex-1 overflow-y-auto rounded-lg border bg-background px-4 py-3 text-base resize-none focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"

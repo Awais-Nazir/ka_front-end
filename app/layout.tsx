@@ -2,13 +2,20 @@ import type { Metadata } from 'next'
 import './globals.css'
 import './editorial.css'
 import { AppProviders } from '@/components/app-providers'
+import { ThemeProvider } from '@/components/theme-provider'
 
 export const metadata: Metadata = {
-  title: 'Folio | A chatbot for your business',
-  description: 'Turn your PDFs into a chatbot for your website or shareable link. Choose what to publish and see what visitors ask.',
+  title: 'Folio | Give visitors the answers they need to book or buy',
+  description: 'Answer questions about hours, bookings, services, and policies with a chatbot you can put on your website or share as a link.',
   icons: { icon: '/folio.svg' },
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body className="font-sans antialiased"><AppProviders>{children}</AppProviders></body></html>
+  return <html lang="en" suppressHydrationWarning>
+    <body className="font-sans antialiased">
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange storageKey="folio-color-mode">
+        <AppProviders>{children}</AppProviders>
+      </ThemeProvider>
+    </body>
+  </html>
 }

@@ -64,8 +64,8 @@
     const verticalInset = '68px - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom))'
     Object.assign(frame.style, {
       position: 'absolute', right: '0', bottom: '68px', width: `min(420px, calc(100vw - ${horizontalInset}))`,
-      height: `min(640px, calc(100vh - ${verticalInset}))`, border: '1px solid #d9dbd3',
-      borderRadius: '20px', background: '#faf9f6', boxShadow: '0 18px 55px #191e3140',
+      height: `min(640px, calc(100vh - ${verticalInset}))`, border: '1px solid #8b8c9455',
+      borderRadius: '20px', background: 'Canvas', colorScheme: 'light dark', boxShadow: '0 18px 55px #191e3140',
       pointerEvents: 'auto', boxSizing: 'border-box',
     })
     if (CSS.supports('height', '100dvh')) frame.style.height = `min(640px, calc(100dvh - ${verticalInset}))`

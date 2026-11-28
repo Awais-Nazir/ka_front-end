@@ -6,12 +6,20 @@ import { Button } from '@/components/ui/button'
 import { handleApiError } from '@/lib/api'
 import { useApiClient, useAuth } from '@/lib/auth-context'
 import { dashboardCard } from './page-header'
+import { ThemeSwitch } from '@/components/theme-switch'
 
 export function SettingsForm() {
   const { user } = useAuth()
   const isAdmin = user?.role === 'admin'
 
-  return <div className="grid gap-5 lg:grid-cols-2">
+  return <div className="grid gap-5 sm:grid-cols-2">
+    <section className={dashboardCard + ' flex flex-wrap items-center justify-between gap-4 sm:col-span-2'}>
+      <div className="space-y-1">
+        <h2 className="text-lg font-semibold">Chat appearance</h2>
+        <p className="text-sm text-muted-foreground">Set the greeting, fallback, and theme for both public chats.</p>
+      </div>
+      <Button asChild><Link href="/dashboard/settings/appearance">Edit chat appearance</Link></Button>
+    </section>
     <section className={dashboardCard + ' space-y-3'}>
       <h2 className="text-lg font-semibold">Account</h2>
       <dl className="space-y-1 text-sm">
@@ -21,9 +29,9 @@ export function SettingsForm() {
       </dl>
     </section>
     <section className={dashboardCard + ' space-y-3'}>
-      <h2 className="text-lg font-semibold">Chat appearance</h2>
-      <p className="text-sm text-muted-foreground">Change your chatbot’s name, greeting, contact message, and colors.</p>
-      <Button asChild variant="outline"><Link href="/dashboard/settings/appearance">Edit chat appearance</Link></Button>
+      <h2 className="text-lg font-semibold">Workspace display</h2>
+      <p className="text-sm text-muted-foreground">Choose light, dark, or your device’s color mode.</p>
+      <ThemeSwitch showLabel />
     </section>
     {isAdmin && <PublicChatControls />}
   </div>

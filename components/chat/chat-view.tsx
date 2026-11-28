@@ -12,41 +12,60 @@ export function ChatView() {
   useEffect(() => {void fetchDocuments()}, [fetchDocuments])
   const ready = documents.filter(doc => doc.status === 'READY')
   const { documentIds, setDocumentIds, messages, currentSessionId, draftVersion, isMessageLoading, sendMessage, fetchMessages } = useChat()
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const scrollArea = useRef<HTMLDivElement>(null)
+  const followsMessages = useRef(true)
 
   // Load messages when session changes
   useEffect(() => {
     if (currentSessionId) {
+      followsMessages.current = true
       fetchMessages(currentSessionId)
     }
   }, [currentSessionId, fetchMessages])
 
   // Scroll to bottom on new messages
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const area = scrollArea.current
+    if (area && followsMessages.current) area.scrollTop = area.scrollHeight
   }, [messages])
 
   const handleSendMessage = async (content: string) => {
+    followsMessages.current = true
     await sendMessage(currentSessionId, content, documentIds)
   }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="border-b px-4 py-3 text-sm">
-        <label htmlFor="document-scope" className="font-medium">Documents for this question</label>
-        <select id="document-scope" multiple value={documentIds} disabled={isMessageLoading} onChange={event => setDocumentIds(Array.from(event.target.selectedOptions, option=>option.value).slice(0,20))} className="mt-2 block max-h-28 w-full rounded border bg-background p-2">
-          {ready.map(doc=><option key={doc.id} value={doc.id}>{doc.original_name}</option>)}
-        </select>
-        <p className="mt-1 text-xs text-muted-foreground">{documentIds.length ? `${documentIds.length} selected. Hold Ctrl or Command to compare files.` : 'All ready documents. Select files to focus the answer.'} {documentIds.length>0 && <button className="underline" onClick={()=>setDocumentIds([])}>Clear selection</button>}</p>
-      </div>
+      {ready.length > 0 && <div className="shrink-0 border-b bg-card px-4 py-2 text-sm sm:px-6">
+        <details>
+          <summary className="cursor-pointer rounded-md py-2 font-medium focus-visible:outline-2 focus-visible:outline-ring">
+            Documents <span className="ms-1 font-normal text-muted-foreground">· {documentIds.length ? `${documentIds.length} selected` : 'All ready files'}</span>
+          </summary>
+          <fieldset disabled={isMessageLoading} className="space-y-1 py-2">
+            <legend className="sr-only">Documents for this question</legend>
+            <div className="max-h-40 overflow-y-auto overscroll-contain">
+              {ready.map(doc => <label key={doc.id} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-muted">
+                <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={documentIds.includes(doc.id)}
+                  disabled={!documentIds.includes(doc.id) && documentIds.length >= 20}
+                  onChange={event => setDocumentIds(event.target.checked ? [...documentIds, doc.id] : documentIds.filter(id => id !== doc.id))} />
+                <span className="min-w-0 wrap-anywhere">{doc.original_name}</span>
+              </label>)}
+            </div>
+            {documentIds.length > 0 && <button type="button" className="px-2 py-2 text-primary underline" onClick={() => setDocumentIds([])}>Use all ready files</button>}
+          </fieldset>
+        </details>
+      </div>}
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-6 bg-background">
+      <div ref={scrollArea} onScroll={event => {
+        const area = event.currentTarget
+        followsMessages.current = area.scrollHeight - area.scrollTop - area.clientHeight < 80
+      }} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background p-4 sm:p-6">
         <div className="max-w-4xl mx-auto space-y-6">
           {messages.length === 0 ? (
-            <div className="text-center text-muted-foreground py-12">
+            <div className="mx-auto max-w-lg py-6 text-center text-muted-foreground sm:py-10">
               <h2 className="text-xl text-foreground mb-3">{ready.length ? 'What would you like to check?' : 'Start with a document'}</h2>
               <p>{ready.length ? 'Choose one file for a focused answer or several to compare versions.' : 'Upload a file or try the sample policies. Processing must finish before you can ask questions.'}</p>
-              <Link href="/dashboard/documents" className="inline-block my-4 text-primary underline">Open document library</Link>
+              {!ready.length && <Link href="/dashboard/documents" className="my-4 inline-block text-primary underline">Open document library</Link>}
               {ready.length>0 && <div className="flex flex-wrap justify-center gap-2">{['What changed between these policy versions? Cite both versions.', 'List the key deadlines and limits with sources.', 'What information is missing or unclear?'].map(question=><button key={question} disabled={isMessageLoading} onClick={()=>void handleSendMessage(question).catch(()=>{})} className="rounded border px-3 py-2 text-sm text-foreground hover:bg-muted">{question}</button>)}</div>}
             </div>
           ) : (
@@ -65,7 +84,6 @@ export function ChatView() {
             </div>
           )}
 
-          <div ref={messagesEndRef} />
         </div>
       </div>
 

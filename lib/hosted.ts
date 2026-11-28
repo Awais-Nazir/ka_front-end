@@ -1,6 +1,6 @@
 import { API_BASE_URL, type GetSessionToken } from './api'
 import { readSse } from './chat-stream'
-import type { WidgetAccent } from './widget'
+import type { WidgetAccent, WidgetIcon } from './widget'
 
 export interface ChatProfile {
   display_name: string
@@ -8,6 +8,7 @@ export interface ChatProfile {
   greeting: string
   fallback_message: string
   hosted_accent?: WidgetAccent
+  icon?: WidgetIcon
 }
 
 export interface HostedSession extends ChatProfile {

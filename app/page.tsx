@@ -8,11 +8,12 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Brand } from '@/components/brand'
 import { upgradeRequestLink, useProductInfo } from '@/lib/product-info'
 import { ClinicExample } from '@/components/hosted/clinic-example'
+import { ThemeSwitch } from '@/components/theme-switch'
 
 const workflow = [
-  { icon: FileText, title: 'Upload your answers', text: 'Start with a PDF of your hours, services, or FAQs. Choose which files your visitors can ask about.' },
-  { icon: MessageCircle, title: 'Try a few questions', text: 'Check the answers in a private preview. Set a greeting and tell visitors how to reach you if the chat comes up short.' },
-  { icon: Link2, title: 'Share your chat', text: 'Send a link or put a chat button on your site. See recent visitor questions in your dashboard.' },
+  { icon: FileText, title: 'Add your business information', text: 'Upload a PDF of your hours, services, prices, or policies. Choose what customers can ask about.' },
+  { icon: MessageCircle, title: 'Test what customers will see', text: 'Try real questions and set a message that tells visitors how to reach you when the chat needs help.' },
+  { icon: Link2, title: 'Put your chat to work', text: 'Add a website widget or share your link. Review recent questions to see what customers still need to know.' },
 ]
 const questions = [
   ['Do I need a website?', 'You can share a Folio chat link anywhere you send a link. To add the website bubble, paste a short snippet into your site’s code or send it to your web editor.'],
@@ -25,7 +26,7 @@ const questions = [
 export default function Home() {
   const info = useProductInfo()
   const { isAuthenticated } = useAuth()
-  const start = isAuthenticated ? '/dashboard/documents' : '/auth/register'
+  const start = isAuthenticated ? '/dashboard/chatbot' : '/auth/register'
   const startLabel = isAuthenticated ? 'Open workspace' : 'Create a free chatbot'
   const messageLimit = info?.max_messages_per_day ?? 50
   return <div className="site">
@@ -33,15 +34,16 @@ export default function Home() {
       <Brand/><nav aria-label="Main navigation"><a href="#workflow">How it works</a><a href="#free">Free plan</a><a href="#questions">FAQ</a></nav>
       <div className="header-actions">
         {!isAuthenticated && <Link href="/auth/login">Sign in</Link>}
-        <Button asChild className="header-cta"><Link href={start}>{isAuthenticated ? 'Workspace' : 'Get started'} <ArrowUpRight aria-hidden="true"/></Link></Button>
+        <Button asChild variant="outline" className="header-cta"><Link href={start}>{isAuthenticated ? 'Workspace' : 'Get started'}</Link></Button>
+        <ThemeSwitch />
       </div>
     </div></header>
     <main>
       <section className="site-wrap hero" aria-labelledby="home-title">
         <div className="hero-copy">
-          <h1 id="home-title">Give visitors answers <em>from your own documents.</em></h1>
-          <p>Upload a PDF with your business information. Folio gives visitors a chat they can use to ask about things like opening hours, bookings, and your services.</p>
-          <div className="hero-actions"><Button asChild className="hero-button"><Link href={start}>{startLabel} <ArrowRight aria-hidden="true"/></Link></Button><Button asChild variant="outline" className="hero-button"><a href="#clinic-example">Try the example</a></Button></div>
+          <h1 id="home-title">Give visitors the answers they need <em>to book or buy.</em></h1>
+          <p>Help customers find your hours, services, and booking details while they’re still on your site. Folio turns your business PDFs into a chatbot you can add to your website or share as a link.</p>
+          <div className="hero-actions"><Button asChild className="hero-button"><Link href={start}>{startLabel} <ArrowRight aria-hidden="true"/></Link></Button><Button asChild variant="outline" className="hero-button"><a href="#clinic-example">Try the demo</a></Button></div>
           <ul className="hero-checks">
             <li><Check size={15} aria-hidden="true"/>Your files start private</li>
             <li><Check size={15} aria-hidden="true"/>Share a link even without a website</li>
@@ -56,10 +58,10 @@ export default function Home() {
         <div className="workflow-grid">{workflow.map(({icon: Icon, title, text}) => <article key={title}><div className="step-top"><Icon size={21} aria-hidden="true" /></div><h3>{title}</h3><p>{text}</p></article>)}</div>
       </div></section>
       <section className="site-wrap sharing" aria-labelledby="sharing-title">
-        <h2 id="sharing-title">Put the chat where people ask.</h2>
+        <h2 id="sharing-title">Be there when customers have a question</h2>
         <div className="sharing-grid">
-          <article><Link2 size={23} aria-hidden="true"/><div><h3>Send a link</h3><p>Copy your chat link into WhatsApp, an email, or your business profile. Visitors can open it without creating an account.</p></div></article>
-          <article><Globe2 size={23} aria-hidden="true"/><div><h3>Add a website button</h3><p>Paste a short piece of code into your site’s settings or send it to your web editor. Folio shows when the button has loaded on your site.</p></div></article>
+          <article><Globe2 size={23} aria-hidden="true"/><div><h3>On your website</h3><p>Give visitors a place to ask while they’re looking at your services. Add the widget with a small snippet, then check that it’s showing on your site.</p></div></article>
+          <article><Link2 size={23} aria-hidden="true"/><div><h3>Wherever you share a link</h3><p>Send the chat through WhatsApp, email, or your business profile. Anyone with the link can ask a question without an account.</p></div></article>
         </div>
       </section>
       <section className="site-wrap free-plan" id="free" aria-labelledby="free-title">

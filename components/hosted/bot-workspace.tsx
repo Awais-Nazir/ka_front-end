@@ -2,15 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Copy, FileText, Link2, MessageCircle, Settings2 } from 'lucide-react'
-import { dashboardCard as panel, dashboardInput as inputClass, dashboardPage, PageHeader } from '@/components/dashboard/page-header'
+import { ArrowRight, ArrowUpRight, Copy, FileText, Globe2, Link2, MessageCircle, Settings2 } from 'lucide-react'
+import { BackLink, dashboardCard as panel, dashboardInput as inputClass, dashboardPage, PageHeader } from '@/components/dashboard/page-header'
 import { Button } from '@/components/ui/button'
 import { useApiClient, useAuth } from '@/lib/auth-context'
 import { useDocuments } from '@/lib/documents-context'
 import { handleApiError } from '@/lib/api'
 import { hostedAnswer, HostedRequestError, type AskHosted, type ChatProfile, type ConnectHosted, type HostedSession } from '@/lib/hosted'
 import { notifyUsageChanged } from '@/lib/usage'
-import { AccentPicker } from './accent-picker'
 import { HostedConversation } from './conversation'
 import { ChatbotHeader } from './chatbot-header'
 import { WebsiteWidget } from './widget-settings'
@@ -87,8 +86,11 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
 
   const ready = documents.filter(document => document.status === 'READY')
   const header = view === 'appearance' ? <>
-    <Link href="/dashboard/settings" className="inline-flex items-center gap-2 text-sm text-primary"><ArrowLeft size={16} />Settings</Link>
-    <PageHeader title="Chat appearance" description="Help visitors recognize your business and know where to go for more help." />
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <BackLink href="/dashboard/settings">Back to settings</BackLink>
+      <Button asChild variant="ghost" size="sm"><a href="#chat-theme-preview">Jump to preview</a></Button>
+    </div>
+    <PageHeader title="Chat appearance" description="Set the details and theme your visitors see on your website and shareable link." />
   </> : <ChatbotHeader view={view} />
   if (!form || !saved) {
     return <div className={dashboardPage}>
@@ -100,7 +102,7 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
 
   const appearanceChanged = form.display_name !== saved.display_name || form.greeting !== saved.greeting
     || form.fallback_message !== saved.fallback_message
-    || form.subtitle !== saved.subtitle || form.hosted_accent !== saved.hosted_accent
+    || form.subtitle !== saved.subtitle
   const sourcesChanged = form.source_ids.length !== saved.source_ids.length
     || form.source_ids.some(id => !saved.source_ids.includes(id))
   const newSources = form.source_ids.some(id => !saved.source_ids.includes(id))
@@ -136,7 +138,7 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
       const { data } = enabled === undefined
         ? await api.put<BotSettings>('/bot', {
             display_name: form.display_name, greeting: form.greeting, fallback_message: form.fallback_message,
-            subtitle: form.subtitle, hosted_accent: form.hosted_accent,
+            subtitle: form.subtitle,
             source_ids: form.source_ids, confirm_public: confirmed, revision: form.revision,
           }, { timeout: 15000 })
         : await api.put<BotSettings>('/bot/hosted-link', { enabled }, { timeout: 15000 })
@@ -181,7 +183,7 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
 
   if (view === 'appearance') return <div className={dashboardPage}>
     {header}
-    <div className="grid items-start gap-5 lg:grid-cols-[1.2fr_1fr]">
+    <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <form className={panel} onSubmit={event => { event.preventDefault(); void changeSettings() }}>
         <fieldset disabled={working} className="min-w-0 space-y-5">
           <div className="space-y-3">
@@ -202,106 +204,102 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
               <span className="block text-xs font-normal text-muted-foreground">Include a public phone number or another way to contact your business.</span>
             </label>
           </div>
-          <div className="space-y-2 border-t border-border pt-5">
-            <AccentPicker label="Shareable link color" value={form.hosted_accent ?? 'blue'}
-              onChange={accent => setForm(current => current && ({ ...current, hosted_accent: accent }))} />
-            <p className="text-xs text-muted-foreground">Your website bubble has a separate color setting.</p>
-          </div>
           {feedback()}
-          <Button type="submit" disabled={working || !appearanceChanged}>{working ? 'Saving…' : 'Save appearance'}</Button>
+          <Button type="submit" disabled={working || !appearanceChanged}>{working ? 'Saving…' : 'Save chat details'}</Button>
         </fieldset>
       </form>
       <WebsiteWidget hasSources={hasSources} canPublish={saved.can_publish} paused={saved.paused} appearance={form} />
     </div>
   </div>
 
+  const documentsAndPreview = <div key="documents-and-preview" className="space-y-5">
+    <form className={panel} onSubmit={event => { event.preventDefault(); void changeSettings() }}>
+      <fieldset disabled={working} className="min-w-0 space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold">{hasSources ? 'Visitor documents' : '1. Choose documents'}</h2>
+          <p className="text-sm text-muted-foreground">Visitors can ask about the documents you select here. Answers may include information from these documents.</p>
+        </div>
+        {loadingDocuments && !documents.length ? <p className="text-sm text-muted-foreground" role="status">Loading documents…</p>
+          : documentsError ? <div className="space-y-2"><p role="alert" className="text-sm text-destructive">{documentsError}</p>
+            <Button type="button" variant="outline" onClick={() => void fetchDocuments()}>Try again</Button></div>
+            : ready.length === 0 ? <div className="space-y-3 rounded-lg bg-muted p-4">
+              <p className="text-sm">{waitingForDocuments ? 'We’re getting your PDFs ready. You can stay here while they finish.'
+                : documents.length ? 'There are no ready PDFs. Check the file status in your library.'
+                  : 'Start with a PDF of your hours, services, policies, or common questions.'}</p>
+              <Button asChild variant="outline"><Link href="/dashboard/documents">Open document library <ArrowRight aria-hidden="true" /></Link></Button>
+            </div> : <ul className="divide-y divide-border rounded-lg border border-border">
+              {ready.map(document => <li key={document.id}>
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 px-3 py-3 text-sm">
+                  <input type="checkbox" checked={form.source_ids.includes(document.id)} onChange={event => selectSource(document.id, event.target.checked)}
+                    className="mt-0.5 size-4 shrink-0 accent-primary" />
+                  <FileText size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0 wrap-anywhere">{document.original_name}</span>
+                </label>
+              </li>)}
+            </ul>}
+        {newSources && <label className="flex items-start gap-3 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">
+          <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />
+          I confirm these documents can be shared with visitors.
+        </label>}
+        {hasSources && !form.source_ids.length && <p className="text-sm text-muted-foreground">Saving without documents will turn off your shareable link and website bubble.</p>}
+        {ready.length > 0 && !documentsError && <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={!sourcesChanged || (newSources && !confirmed)}>{working ? 'Saving…' : 'Save documents'}</Button>
+          <span className="text-sm text-muted-foreground">{saved.source_ids.length} selected and saved</span>
+        </div>}
+        {!feedbackInShare && feedback()}
+      </fieldset>
+    </form>
+    <section className={panel + ' space-y-3'} aria-label="Try your chat">
+      <h2 className="flex items-center gap-2 text-lg font-semibold">{hasSources ? 'Test your chatbot' : '2. Try your chat'}</h2>
+      {showPreview && hasSources ? <HostedConversation key={saved.revision} connect={connectPreview} ask={askPreview} preview />
+        : <>
+          <p className="text-sm text-muted-foreground">Ask a question a visitor might ask. Preview messages use your daily allowance.</p>
+          <Button variant="outline" disabled={!hasSources} onClick={() => setShowPreview(true)}><MessageCircle aria-hidden="true" />Start preview</Button>
+          {!hasSources && <p className="text-sm text-muted-foreground">Save a document to open the preview.</p>}
+        </>}
+    </section>
+  </div>
+  const publishing = <div key="publishing" className="space-y-4">
+    <section className={panel + ' space-y-4'} aria-label="Share your chat">
+      <h2 className="text-lg font-semibold">{hasSources ? 'Publish your chatbot' : '3. Publish your chatbot'}</h2>
+      <div className="flex items-start gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"><Link2 size={18} aria-hidden="true" /></span>
+        <div className="space-y-1">
+          <h3 className="font-semibold">Shareable link</h3>
+          <p className="text-sm text-muted-foreground">{published ? 'Live · Anyone with the link can ask a question.' : 'Send the link by WhatsApp, email, or text. Works without a website.'}</p>
+        </div>
+      </div>
+      {published && <>
+        <input ref={linkField} className={inputClass + ' font-mono text-sm'} aria-label="Public chat URL" readOnly value={shareLink} onFocus={event => event.target.select()} />
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={copyLink}><Copy aria-hidden="true" />Copy link</Button>
+          <Button asChild variant="outline"><a href={href} target="_blank" rel="noreferrer">Open chat <ArrowUpRight aria-hidden="true" /></a></Button>
+          <Button asChild variant="ghost"><a href={'https://wa.me/?text=' + encodeURIComponent(shareLink)} target="_blank" rel="noreferrer">Share on WhatsApp</a></Button>
+        </div>
+      </>}
+      {saved.enabled ? confirmOff ? <div className="space-y-2 rounded-lg bg-muted p-3">
+        <p className="text-sm">The current link will stop working. Publishing again gives you a new link.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="destructive" disabled={working || sourcesChanged} onClick={() => void changeSettings(false)}>Confirm turn off</Button>
+          <Button variant="outline" disabled={working} onClick={() => setConfirmOff(false)}>Cancel</Button>
+        </div>
+      </div> : <Button variant="ghost" disabled={working || sourcesChanged} onClick={() => setConfirmOff(true)}>Turn off link</Button>
+        : <Button disabled={working || !!publishHint} onClick={() => void changeSettings(true)}>Publish link</Button>}
+      {publishHint && <p className="text-sm text-muted-foreground">{publishHint}</p>}
+      {feedbackInShare && feedback()}
+      <div className="space-y-2 border-t border-border pt-4">
+        <h3 className="flex items-center gap-2 font-semibold"><Globe2 size={17} className="text-primary" aria-hidden="true" />Website widget</h3>
+        <p className="text-sm text-muted-foreground">Add the chat to your website or send the setup instructions to your web editor.</p>
+        <Button asChild variant="outline"><Link href="/dashboard/chatbot/website">Set up website widget <ArrowRight aria-hidden="true" /></Link></Button>
+      </div>
+    </section>
+    <Button asChild variant="ghost"><Link href="/dashboard/settings/appearance"><Settings2 aria-hidden="true" />Edit chat appearance</Link></Button>
+  </div>
+
   return <div className={dashboardPage}>
     {header}
-    <div className="grid items-start gap-5 lg:grid-cols-2">
-      <div className="space-y-5">
-        <form className={panel} onSubmit={event => { event.preventDefault(); void changeSettings() }}>
-          <fieldset disabled={working} className="min-w-0 space-y-4">
-            <div className="space-y-1">
-              <h2 className="text-lg font-semibold">1. Choose documents</h2>
-              <p className="text-sm text-muted-foreground">Visitors can ask about the documents you select here. Answers may include information from these documents.</p>
-            </div>
-            {loadingDocuments && !documents.length ? <p className="text-sm text-muted-foreground" role="status">Loading documents…</p>
-              : documentsError ? <div className="space-y-2"><p role="alert" className="text-sm text-destructive">{documentsError}</p>
-                <Button type="button" variant="outline" onClick={() => void fetchDocuments()}>Try again</Button></div>
-                : ready.length === 0 ? <div className="space-y-3 rounded-lg bg-muted p-4">
-                  <p className="text-sm">{waitingForDocuments ? 'We’re getting your PDFs ready. You can stay here while they finish.'
-                    : documents.length ? 'There are no ready PDFs. Check the file status in your library.'
-                      : 'Start with a PDF of your hours, services, policies, or common questions.'}</p>
-                  <Button asChild variant="outline"><Link href="/dashboard/documents">Open document library <ArrowRight aria-hidden="true" /></Link></Button>
-                </div> : <ul className="divide-y divide-border rounded-lg border border-border">
-                  {ready.map(document => <li key={document.id}>
-                    <label className="flex min-h-11 cursor-pointer items-start gap-3 px-3 py-3 text-sm">
-                      <input type="checkbox" checked={form.source_ids.includes(document.id)} onChange={event => selectSource(document.id, event.target.checked)}
-                        className="mt-0.5 size-4 shrink-0 accent-primary" />
-                      <FileText size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-muted-foreground" />
-                      <span className="min-w-0 wrap-anywhere">{document.original_name}</span>
-                    </label>
-                  </li>)}
-                </ul>}
-            {newSources && <label className="flex items-start gap-3 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">
-              <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />
-              I confirm these documents can be shared with visitors.
-            </label>}
-            {hasSources && !form.source_ids.length && <p className="text-sm text-muted-foreground">Saving without documents will turn off your shareable link and website bubble.</p>}
-            {ready.length > 0 && !documentsError && <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" disabled={!sourcesChanged || (newSources && !confirmed)}>{working ? 'Saving…' : 'Save documents'}</Button>
-              <span className="text-sm text-muted-foreground">{saved.source_ids.length} selected and saved</span>
-            </div>}
-            {!feedbackInShare && feedback()}
-          </fieldset>
-        </form>
-        <section className={panel + ' space-y-3'} aria-label="Try your chat">
-          <h2 className="flex items-center gap-2 text-lg font-semibold">2. Try your chat</h2>
-          {showPreview && hasSources ? <HostedConversation key={saved.revision} connect={connectPreview} ask={askPreview} preview />
-            : <>
-              <p className="text-sm text-muted-foreground">Ask a question a visitor might ask. Preview messages use your daily allowance.</p>
-              <Button variant="outline" disabled={!hasSources} onClick={() => setShowPreview(true)}><MessageCircle aria-hidden="true" />Start preview</Button>
-              {!hasSources && <p className="text-sm text-muted-foreground">Save a document to open the preview.</p>}
-            </>}
-        </section>
-      </div>
-
-      <div className="space-y-5">
-        <section className={panel + ' space-y-4'} aria-label="Share your chat">
-          <h2 className="text-lg font-semibold">3. Share your chat</h2>
-          <div className="flex items-start gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"><Link2 size={18} aria-hidden="true" /></span>
-            <div className="space-y-1">
-              <h3 className="font-semibold">Shareable link</h3>
-              <p className="text-sm text-muted-foreground">{published ? 'Live · Anyone with the link can ask a question.' : 'Send the link by WhatsApp, email, or text. Works without a website.'}</p>
-            </div>
-          </div>
-          {published && <>
-            <input ref={linkField} className={inputClass + ' text-sm'} aria-label="Public chat URL" readOnly value={shareLink} onFocus={event => event.target.select()} />
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={copyLink}><Copy aria-hidden="true" />Copy link</Button>
-              <Button asChild variant="outline"><a href={href} target="_blank" rel="noreferrer">Open chat <ArrowUpRight aria-hidden="true" /></a></Button>
-              <Button asChild variant="outline"><a href={'https://wa.me/?text=' + encodeURIComponent(shareLink)} target="_blank" rel="noreferrer">Share on WhatsApp</a></Button>
-            </div>
-          </>}
-          {saved.enabled ? confirmOff ? <div className="space-y-2 rounded-lg bg-muted p-3">
-            <p className="text-sm">The current link will stop working. Publishing again gives you a new link.</p>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="destructive" disabled={working || sourcesChanged} onClick={() => void changeSettings(false)}>Confirm turn off</Button>
-              <Button variant="outline" disabled={working} onClick={() => setConfirmOff(false)}>Cancel</Button>
-            </div>
-          </div> : <Button variant="ghost" disabled={working || sourcesChanged} onClick={() => setConfirmOff(true)}>Turn off link</Button>
-            : <Button disabled={working || !!publishHint} onClick={() => void changeSettings(true)}>Publish link</Button>}
-          {publishHint && <p className="text-sm text-muted-foreground">{publishHint}</p>}
-          {feedbackInShare && feedback()}
-          <div className="space-y-2 border-t border-border pt-4">
-            <h3 className="font-semibold">Website chat bubble</h3>
-            <p className="text-sm text-muted-foreground">Add the same chat to your website. You can follow the steps yourself or send them to your web editor.</p>
-            <Button asChild variant="outline"><Link href="/dashboard/chatbot/website">Set up website bubble <ArrowRight aria-hidden="true" /></Link></Button>
-          </div>
-        </section>
-        <Button asChild variant="ghost"><Link href="/dashboard/settings/appearance"><Settings2 aria-hidden="true" />Edit chat appearance</Link></Button>
-      </div>
+    <div className="grid items-start gap-5 md:grid-cols-2">
+      {hasSources ? <>{publishing}{documentsAndPreview}</> : <>{documentsAndPreview}{publishing}</>}
     </div>
   </div>
 }
