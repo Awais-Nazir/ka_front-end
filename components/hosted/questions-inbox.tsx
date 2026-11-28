@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { handleApiError } from '@/lib/api'
 import { useApiClient } from '@/lib/auth-context'
+import { FileText } from 'lucide-react'
 
 interface Question {
   id: string
@@ -71,6 +72,7 @@ export function QuestionsInbox() {
             <time dateTime={question.created_at}>{new Date(question.created_at).toLocaleString()}</time>
             {question.answered ? ' · Answered' : ' · No answer found'}
           </p>
+          {question.answered && <AnswerDocuments id={question.id} />}
         </div>
         <Button aria-label={'Delete question: ' + question.question} variant="ghost" size="sm" disabled={busy} onClick={() => void remove(question.id)}>Delete</Button>
       </li>)}
@@ -80,4 +82,37 @@ export function QuestionsInbox() {
       <Button size="sm" variant="outline" disabled={busy || next === null} onClick={() => { if (next !== null) void load(next) }}>Next</Button>
     </div>}
   </section>
+}
+
+function AnswerDocuments({ id }: { id: string }) {
+  const api = useApiClient()
+  const [open, setOpen] = useState(false)
+  const [documents, setDocuments] = useState<string[]>()
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const controller = new AbortController()
+    void api.get<{ sources: string[] }>(`/bot/questions/${id}/sources`, {
+      signal: controller.signal, timeout: 10000,
+    }).then(({ data }) => {
+      if (!controller.signal.aborted) setDocuments(data.sources)
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true)
+    })
+    return () => controller.abort()
+  }, [api, id, open])
+
+  return <div className="mt-2 text-sm">
+    <Button type="button" size="sm" variant="outline" aria-expanded={open} onClick={() => {
+      setDocuments(undefined)
+      setFailed(false)
+      setOpen(value => !value)
+    }}><FileText aria-hidden="true" />{open ? 'Hide answer documents' : 'View answer documents'}</Button>
+    {open && (failed ? <p role="alert" className="mt-2 text-muted-foreground">Couldn’t load documents. Close this panel and try again.</p>
+      : !documents ? <p role="status" className="mt-2 text-muted-foreground">Loading documents…</p>
+        : documents.length ? <ul className="mt-2 list-disc space-y-1 pl-5">
+          {documents.map((name, index) => <li key={index} className="wrap-anywhere">{name}</li>)}
+        </ul> : <p className="mt-2 text-muted-foreground">No document references are available for this answer.</p>)}
+  </div>
 }

@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { HostedConversation } from '@/components/hosted/conversation'
 import { API_BASE_URL } from '@/lib/api'
 import { hostedAnswer, hostedRequest, type AskHosted, type ConnectHosted, type HostedSession } from '@/lib/hosted'
-import { widgetAccents, type WidgetAccent } from '@/lib/widget'
+import { widgetColor, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
 
-export function WidgetChat({ id, origin, accent }: { id: string; origin: string; accent: WidgetAccent }) {
+export function WidgetChat({ id, origin, accent, icon }: { id: string; origin: string; accent: WidgetAccent; icon: WidgetIcon }) {
   const [opened, setOpened] = useState(false)
   const path = `/widget/${id}` as const
-  const color = widgetAccents[accent].color
+  const color = widgetColor(accent)
   const close = useCallback(() => {
     window.parent.postMessage({ channel: 'folio-widget', type: 'close' }, origin)
   }, [origin])
@@ -22,7 +22,7 @@ export function WidgetChat({ id, origin, accent }: { id: string; origin: string;
     function receive(event: MessageEvent) {
       if (event.source !== window.parent || event.origin !== origin || event.data?.channel !== 'folio-widget') return
       if (event.data.type === 'probe') {
-        window.parent.postMessage({ channel: 'folio-widget', type: 'ready', color }, origin)
+        window.parent.postMessage({ channel: 'folio-widget', type: 'ready', color, ink: widgetInk(color), icon }, origin)
         if (checkedIn) return
         checkedIn = true
         void fetch(`${API_BASE_URL}/hosted${path}/check-in`, {
@@ -51,7 +51,7 @@ export function WidgetChat({ id, origin, accent }: { id: string; origin: string;
       removeEventListener('message', receive)
       removeEventListener('keydown', closeOnEscape)
     }
-  }, [close, color, origin, path])
+  }, [close, color, icon, origin, path])
 
   const connect = useCallback<ConnectHosted>(
     signal => hostedRequest<HostedSession>(`${path}/resolve`, { origin }, signal),
@@ -64,7 +64,7 @@ export function WidgetChat({ id, origin, accent }: { id: string; origin: string;
 
   return (
     <main className="flex h-dvh min-w-0 flex-col">
-      {opened && <HostedConversation connect={connect} ask={ask} accent={accent} embedded onClose={close} />}
+      {opened && <HostedConversation connect={connect} ask={ask} accent={accent} icon={icon} embedded onClose={close} />}
     </main>
   )
 }

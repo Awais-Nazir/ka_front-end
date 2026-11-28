@@ -43,19 +43,77 @@ const guides = {
     docs: 'https://support.squarespace.com/hc/en-us/articles/205815908-Customize-parts-of-your-site-with-code-injection',
     note: 'Code Injection requires a plan that includes it.',
   },
+  webflow: {
+    name: 'Webflow',
+    steps: [
+      'Open Site settings → Custom code.',
+      'Paste the code into Footer code and save.',
+      'Publish to the domain you added in Folio.',
+    ],
+    docs: 'https://help.webflow.com/hc/en-us/articles/33961357265299-Custom-code-in-head-and-body-tags',
+    note: 'Custom code requires a Webflow plan that supports it.',
+  },
+  shopify: {
+    name: 'Shopify',
+    steps: [
+      'Go to Online Store → Themes. Duplicate your theme before editing.',
+      'Open Edit code on the duplicate. In layout/theme.liquid, paste the code just before the closing body tag.',
+      'Save and publish the updated theme. Check the live storefront.',
+    ],
+    docs: 'https://help.shopify.com/en/manual/online-store/extend/theme-code',
+    note: 'This adds chat to your storefront pages. Shopify checkout is configured separately.',
+  },
+  html: {
+    name: 'HTML, CSS, and JavaScript',
+    steps: [
+      'Open your HTML file or the layout shared by your pages.',
+      'Paste the code once just before </body>.',
+      'Publish the updated site.',
+    ],
+  },
+  react: {
+    name: 'React (Vite or Create React App)',
+    steps: [
+      'Open the HTML entry file. In Vite this is usually index.html. In Create React App it is public/index.html.',
+      'Paste the code once just before </body> in that HTML file.',
+      'Build and deploy the React site.',
+    ],
+  },
+  nextApp: {
+    name: 'Next.js (App Router)',
+    steps: [
+      'Open app/layout.tsx or app/layout.jsx. Add the import with your other imports.',
+      'Place the Script component inside the root layout’s body, after the page content.',
+      'Build and deploy the site.',
+    ],
+    docs: 'https://nextjs.org/docs/app/guides/scripts',
+  },
+  nextPages: {
+    name: 'Next.js (Pages Router)',
+    steps: [
+      'Open pages/_app.tsx or pages/_app.jsx. Add the import with your other imports.',
+      'Render the Script component next to the page component in the shared app layout.',
+      'Build and deploy the site.',
+    ],
+    docs: 'https://nextjs.org/docs/pages/guides/scripts',
+  },
 } as const
 
 type Platform = keyof typeof guides
 
-export function InstallGuide({ snippet, host }: { snippet: string; host: string }) {
+export function InstallGuide({ scriptUrl, botId, host }: { scriptUrl: string; botId: string; host: string }) {
   const [platform, setPlatform] = useState<Platform>('other')
   const [feedback, setFeedback] = useState('')
   const [manualCopy, setManualCopy] = useState<'code' | 'editor' | null>(null)
   const codeField = useRef<HTMLTextAreaElement>(null)
   const guide = guides[platform]
+  const next = platform === 'nextApp' || platform === 'nextPages'
+  const snippet = next
+    ? `// Add with your imports\nimport Script from 'next/script'\n\n// Add inside your layout’s JSX\n<Script src="${scriptUrl}" data-folio-bot="${botId}" strategy="afterInteractive" />`
+    : `<script src="${scriptUrl}" data-folio-bot="${botId}" defer></script>`
   const editorInstructions = [
     `Please add the Folio chat button to ${host}.`,
-    'Add the script once to the site-wide footer scripts or shared layout, then publish the site.',
+    ...guide.steps,
     'Open the live website and check that the chat button appears in the bottom-right corner.',
     '',
     snippet,
@@ -75,8 +133,12 @@ export function InstallGuide({ snippet, host }: { snippet: string; host: string 
 
   return <div className="space-y-4">
     <div>
-      <label htmlFor="website-builder" className="block text-sm font-medium">Which website builder do you use?</label>
-      <select id="website-builder" value={platform} onChange={event => setPlatform(event.target.value as Platform)} className={dashboardInput + ' mt-1'}>
+      <label htmlFor="website-builder" className="block text-sm font-medium">How is your website built?</label>
+      <select id="website-builder" value={platform} onChange={event => {
+        setPlatform(event.target.value as Platform)
+        setFeedback('')
+        setManualCopy(null)
+      }} className={dashboardInput + ' mt-1'}>
         {Object.entries(guides).map(([id, { name }]) => <option key={id} value={id}>{name}</option>)}
       </select>
     </div>
@@ -86,7 +148,7 @@ export function InstallGuide({ snippet, host }: { snippet: string; host: string 
     {'note' in guide && <p className="text-sm text-muted-foreground">{guide.note}</p>}
     {'docs' in guide && <a className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" href={guide.docs}
       target="_blank" rel="noreferrer">Open {guide.name} instructions <ArrowUpRight size={14} aria-hidden="true" /></a>}
-    <textarea aria-label="Website install code" ref={codeField} rows={3} readOnly value={snippet}
+    <textarea aria-label="Website install code" ref={codeField} rows={next ? 6 : 3} readOnly value={snippet}
       onFocus={event => event.target.select()}
       className="block w-full resize-y rounded-xl border border-input bg-background p-3 font-mono text-xs leading-relaxed" />
     <div className="flex flex-wrap gap-2">

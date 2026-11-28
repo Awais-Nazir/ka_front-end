@@ -17,7 +17,7 @@ export interface HostedSession extends ChatProfile {
 export interface HostedReply {
   answer: string
   answered: boolean
-  sources: { number: number; name: string; page?: number | null }[]
+  sources?: { number: number; name: string; page?: number | null }[]
 }
 
 export type ConnectHosted = (signal: AbortSignal) => Promise<HostedSession>

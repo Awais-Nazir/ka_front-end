@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { API_BASE_URL } from '@/lib/api'
-import { isWidgetAccent } from '@/lib/widget'
+import { isWidgetAccent, isWidgetIcon } from '@/lib/widget'
 
 const privacyHeaders = {
   'Cache-Control': 'private, no-store',
@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
       signal: AbortSignal.timeout(4000),
     })
     if (!response.ok) return unavailable()
-    const { origin, accent } = await response.json()
+    const { origin, accent, icon } = await response.json()
     const site = new URL(origin)
     const local = site.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(site.hostname)
     if (site.origin !== origin || (site.protocol !== 'https:' && !local) || !isWidgetAccent(accent)) {
@@ -38,6 +38,7 @@ export async function proxy(request: NextRequest) {
     const headers = new Headers(request.headers)
     headers.set('x-folio-widget-origin', site.origin)
     headers.set('x-folio-widget-accent', accent)
+    headers.set('x-folio-widget-icon', isWidgetIcon(icon) ? icon : 'chat')
     const frame = NextResponse.next({ request: { headers } })
     for (const [key, value] of Object.entries(privacyHeaders)) frame.headers.set(key, value)
     frame.headers.set('Content-Security-Policy', `frame-ancestors ${site.origin}`)

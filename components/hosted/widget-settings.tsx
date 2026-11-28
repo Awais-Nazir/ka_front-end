@@ -2,36 +2,42 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Check, CircleHelp, Globe2, MessageCircle, RefreshCw } from 'lucide-react'
+import { ArrowUpRight, Check, CircleHelp, Globe2, RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { dashboardCard, dashboardInput } from '@/components/dashboard/page-header'
 import { handleApiError } from '@/lib/api'
 import { useApiClient } from '@/lib/auth-context'
-import { widgetAccents, type WidgetAccent } from '@/lib/widget'
+import type { ChatProfile } from '@/lib/hosted'
+import { isWidgetIcon, widgetColor, widgetIcons, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
 import { AccentPicker } from './accent-picker'
+import { HostedConversation } from './conversation'
 import { InstallGuide } from './install-guide'
+import { WidgetGlyph } from './widget-glyph'
 
 interface WidgetSettings {
   public_id: string
   origin: string | null
   accent: WidgetAccent
+  icon?: WidgetIcon
   enabled: boolean
   revision: string
   last_seen_at: string | null
 }
 
 export function WebsiteWidget({
-  hasSources, canPublish, paused, appearanceOnly = false,
+  hasSources, canPublish, paused, appearance,
 }: {
   hasSources: boolean
   canPublish: boolean
   paused: boolean
-  appearanceOnly?: boolean
+  appearance?: ChatProfile
 }) {
   const api = useApiClient()
   const [saved, setSaved] = useState<WidgetSettings>()
   const [website, setWebsite] = useState('')
   const [accent, setAccent] = useState<WidgetAccent>('blue')
+  const [icon, setIcon] = useState<WidgetIcon>('chat')
+  const [previewOpen, setPreviewOpen] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -41,6 +47,7 @@ export function WebsiteWidget({
     setSaved(settings)
     setWebsite(settings.origin ?? '')
     setAccent(settings.accent)
+    setIcon(isWidgetIcon(settings.icon) ? settings.icon : 'chat')
   }
 
   const load = useCallback(async (check = false, signal?: AbortSignal) => {
@@ -74,7 +81,7 @@ export function WebsiteWidget({
     setNotice('')
     try {
       const { data } = await api.put<WidgetSettings>('/bot/widget', {
-        website, accent, enabled, revision: saved.revision,
+        website, accent, icon, enabled, revision: saved.revision,
       }, { timeout: 15000 })
       applySettings(data)
       setNotice(status)
@@ -85,7 +92,7 @@ export function WebsiteWidget({
     }
   }
 
-  const title = appearanceOnly ? 'Website bubble color' : 'Website chat bubble'
+  const title = appearance ? 'Website widget' : 'Website chat bubble'
   if (!saved) return <section className={dashboardCard + ' space-y-3'}>
     <h2 className="text-lg font-semibold">{title}</h2>
     {error ? <>
@@ -101,16 +108,42 @@ export function WebsiteWidget({
     </div>}
     {notice && <p role="status" className="text-sm text-primary">{notice}</p>}
   </>
-  if (appearanceOnly) return <section className={dashboardCard + ' space-y-4'}>
+  const color = widgetColor(accent)
+  if (appearance) return <section className={dashboardCard + ' space-y-4'}>
     <h2 className="text-lg font-semibold">{title}</h2>
-    <p className="text-sm text-muted-foreground">This color appears on your website’s chat button and inside the chat panel.</p>
-    <div className="flex flex-wrap items-center gap-4">
-      <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full text-white shadow-md"
-        style={{ backgroundColor: widgetAccents[accent].color }}><MessageCircle size={24} /></span>
-      <AccentPicker label="Bubble color" value={accent} onChange={setAccent} disabled={busy} />
-    </div>
+    <AccentPicker label="Bubble color" value={accent} onChange={setAccent} disabled={busy} />
+    <fieldset disabled={busy}>
+      <legend className="mb-2 text-sm font-medium">Button icon</legend>
+      <div className="flex flex-wrap gap-2">
+        {Object.entries(widgetIcons).map(([key, { label }]) => (
+          <Button key={key} type="button" size="icon" variant={icon === key ? 'secondary' : 'outline'}
+            aria-label={label} aria-pressed={icon === key} title={label}
+            onClick={() => { if (isWidgetIcon(key)) setIcon(key) }}><WidgetGlyph icon={key as WidgetIcon} size={20} /></Button>
+        ))}
+      </div>
+    </fieldset>
     {feedback}
-    <Button type="button" disabled={busy || accent === saved.accent} onClick={() => void save(saved.enabled, 'Website bubble color saved.')}>Save bubble color</Button>
+    <Button type="button" disabled={busy || (accent === saved.accent && icon === (saved.icon ?? 'chat'))}
+      onClick={() => void save(saved.enabled, 'Widget appearance saved.')}>Save widget appearance</Button>
+    <div className="space-y-2 border-t border-border pt-4">
+      <h3 className="font-semibold">Live preview</h3>
+      <p className="text-sm text-muted-foreground">Try the button and chat controls. Test messages here show your fallback and use no allowance.</p>
+      <div className="flex min-w-0 flex-col items-end gap-3 rounded-2xl border bg-muted p-2 sm:p-3">
+        {previewOpen && <div className="flex h-[min(530px,75dvh)] min-h-[340px] w-full max-w-[420px] flex-col overflow-hidden rounded-[20px] border bg-card shadow-md">
+          <HostedConversation sample={{
+            ...appearance, display_name: appearance.display_name.trim() || 'Visitor chat',
+            greeting: appearance.greeting.trim() || 'Hi! How can I help?',
+            fallback_message: appearance.fallback_message.trim() || 'Please contact the business directly.',
+          }} accent={accent} icon={icon} embedded onClose={() => setPreviewOpen(false)} />
+        </div>}
+        <button type="button" className="grid size-14 place-items-center rounded-full border border-border/60 shadow-md"
+          style={{ backgroundColor: color, color: widgetInk(color) }}
+          aria-label={previewOpen ? 'Close widget preview' : 'Open widget preview'} aria-expanded={previewOpen}
+          onClick={() => setPreviewOpen(value => !value)}>
+          {previewOpen ? <X size={23} aria-hidden="true" /> : <WidgetGlyph icon={icon} />}
+        </button>
+      </div>
+    </div>
   </section>
 
   const enabled = saved.enabled
@@ -118,8 +151,8 @@ export function WebsiteWidget({
   const edited = website.trim() !== (saved.origin ?? '')
   const initialSetup = !saved.origin && !!website.trim() && canEnable
   const active = enabled && canEnable
-  const snippet = saved.origin
-    ? `<script src="${new URL('/folio-widget.js', window.location.origin).href}" data-folio-bot="${saved.public_id}" defer></script>`
+  const scriptUrl = saved.origin
+    ? new URL('/folio-widget.js', window.location.origin).href
     : ''
   const host = saved.origin ? new URL(saved.origin).host : ''
   const lastSeen = saved.last_seen_at && new Date(saved.last_seen_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -149,7 +182,7 @@ export function WebsiteWidget({
 
       <section className={dashboardCard + ' space-y-4'}>
         <h2 className="text-lg font-semibold">2. Add the code to your site</h2>
-        {snippet ? <InstallGuide key={host} snippet={snippet} host={host} />
+        {scriptUrl ? <InstallGuide key={host} scriptUrl={scriptUrl} botId={saved.public_id} host={host} />
           : <p className="text-sm text-muted-foreground">Save your website address to get the code and installation steps.</p>}
       </section>
     </div>

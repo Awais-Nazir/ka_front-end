@@ -1,29 +1,34 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { ArrowUp, FileText, MessageCircle, RotateCcw, ShieldCheck, X } from 'lucide-react'
+import { ArrowUp, FileText, RotateCcw, ShieldCheck, X } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { HostedRequestError, type AskHosted, type ConnectHosted, type HostedReply, type HostedSession, type ReplyStage } from '@/lib/hosted'
+import { HostedRequestError, type AskHosted, type ChatProfile, type ConnectHosted, type HostedReply, type HostedSession, type ReplyStage } from '@/lib/hosted'
 import { MAX_QUESTION_LENGTH } from '@/lib/usage'
-import { isWidgetAccent, widgetAccents, type WidgetAccent } from '@/lib/widget'
+import { widgetColor, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
+import { WidgetGlyph } from './widget-glyph'
 
 const progressLabels: Record<ReplyStage, string> = {
   searching: 'Checking the documents…',
   writing: 'Putting the answer together…',
 }
 
+type ConversationMode =
+  | { connect: ConnectHosted; ask: AskHosted; sample?: never }
+  | { sample: ChatProfile; connect?: never; ask?: never }
+
 export function HostedConversation({
-  connect, ask, accent, preview = false, embedded = false, onClose,
-}: {
-  connect: ConnectHosted
-  ask: AskHosted
+  connect, ask, sample, accent, icon, preview = false, embedded = false, onClose,
+}: ConversationMode & {
   accent?: WidgetAccent
+  icon?: WidgetIcon
   preview?: boolean
   embedded?: boolean
   onClose?: () => void
 }) {
-  const [session, setSession] = useState<HostedSession>()
+  const [connectedSession, setSession] = useState<HostedSession>()
+  const session = sample ? { ...sample, session: '' } : connectedSession
   const [messages, setMessages] = useState<{ question: string; reply: HostedReply }[]>([])
   const [draft, setDraft] = useState('')
   const [pendingQuestion, setPendingQuestion] = useState('')
@@ -36,9 +41,10 @@ export function HostedConversation({
   const messagesEnd = useRef<HTMLDivElement>(null)
   const privacyId = useId()
   const theme = accent ?? session?.hosted_accent
-  const color = widgetAccents[isWidgetAccent(theme) ? theme : 'blue'].color
+  const color = widgetColor(theme)
 
   useEffect(() => {
+    if (!connect) return
     const controller = new AbortController()
     void connect(AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]))
       .then(result => { if (!controller.signal.aborted) setSession(result) })
@@ -72,6 +78,12 @@ export function HostedConversation({
     event.preventDefault()
     const question = draft.trim()
     if (!question || !session || inFlight.current) return
+    if (sample) {
+      setDraft('')
+      setMessages(previous => [...previous, { question, reply: { answer: sample.fallback_message, answered: false } }])
+      return
+    }
+    if (!ask) return
 
     const request = new AbortController()
     inFlight.current = request
@@ -101,16 +113,16 @@ export function HostedConversation({
   }
 
   return (
-    <section style={{ '--primary': color } as CSSProperties} className={embedded
+    <section style={{ '--primary': color, '--chat-ink': widgetInk(color) } as CSSProperties} className={embedded
       ? 'flex min-h-0 flex-1 min-w-0 flex-col overflow-y-auto bg-card overscroll-contain'
       : 'flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm'}
       aria-label={preview ? 'Public chat preview' : 'Visitor chat'}>
       <header className="flex shrink-0 items-start gap-3 border-b border-border bg-primary/6 px-4 py-3.5 sm:px-6">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
-          <MessageCircle size={20} aria-hidden="true" />
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-primary text-[var(--chat-ink)]">
+          <WidgetGlyph size={20} icon={icon} />
         </div>
         <div className="min-w-0 flex-1 py-1">
-          {preview
+          {preview || sample
             ? <h3 className="wrap-anywhere font-semibold" dir="auto">{session?.display_name || 'Chat preview'}</h3>
             : <h1 className="wrap-anywhere font-semibold" dir="auto">{session?.display_name || 'Visitor chat'}</h1>}
           {session?.subtitle && <p className="wrap-anywhere text-sm text-muted-foreground" dir="auto">{session.subtitle}</p>}
@@ -136,10 +148,10 @@ export function HostedConversation({
           <p dir="auto" className="mr-5 w-fit max-w-[88%] whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">{session.greeting}</p>
           {messages.map(({ question, reply }, index) => (
             <div key={index} className="space-y-3">
-              <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-tr-sm bg-primary px-4 py-3 text-sm leading-relaxed text-white">{question}</p>
+              <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-tr-sm border border-border/50 bg-primary px-4 py-3 text-sm leading-relaxed text-[var(--chat-ink)]">{question}</p>
               <div className="mr-5 w-fit max-w-[92%] rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">
-                <p dir="auto" className="whitespace-pre-wrap wrap-anywhere">{reply.answer}</p>
-                {reply.sources.length > 0 && <ul className="mt-3 space-y-1 border-t border-border pt-2 text-xs text-muted-foreground" aria-label="Sources">
+                <p dir="auto" className="whitespace-pre-wrap wrap-anywhere">{preview ? reply.answer : reply.answer.replace(/[ \t]*\[Source [0-9]{1,2}\]/g, '')}</p>
+                {preview && !!reply.sources?.length && <ul className="mt-3 space-y-1 border-t border-border pt-2 text-xs text-muted-foreground" aria-label="Sources">
                   {reply.sources.map(source => (
                     <li key={source.number} className="flex items-start gap-2 wrap-anywhere"><FileText size={13} className="mt-0.5 shrink-0" aria-hidden="true" /><span>Source {source.number} · {source.name}{source.page ? ` · page ${source.page}` : ''}</span></li>
                   ))}
@@ -148,7 +160,7 @@ export function HostedConversation({
             </div>
           ))}
           {pendingQuestion && <div className="space-y-3">
-            <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-tr-sm bg-primary px-4 py-3 text-sm text-white">{pendingQuestion}</p>
+            <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-tr-sm border border-border/50 bg-primary px-4 py-3 text-sm text-[var(--chat-ink)]">{pendingQuestion}</p>
             <p className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-2 text-sm text-muted-foreground">
               <span className="size-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" aria-hidden="true"/>{progressLabels[stage]}
             </p>
@@ -178,7 +190,7 @@ export function HostedConversation({
                 placeholder={pendingQuestion ? 'Waiting for an answer…' : 'Ask a question…'} readOnly={!!pendingQuestion}
                 className="max-h-32 min-h-12 min-w-0 flex-1 field-sizing-content resize-none rounded-xl border border-input bg-background px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-ring"
               />
-              <Button aria-label="Send question" type="submit" size="icon" className="size-12 shrink-0 rounded-xl"
+              <Button aria-label="Send question" type="submit" size="icon" className="size-12 shrink-0 rounded-xl border border-border/50 text-[var(--chat-ink)]"
                 disabled={!draft.trim() || !!pendingQuestion}><ArrowUp aria-hidden="true" />
               </Button>
             </div>

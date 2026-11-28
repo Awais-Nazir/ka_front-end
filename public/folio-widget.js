@@ -1,4 +1,10 @@
 (() => {
+  const glyphs = {
+    chat: 'M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.55-3.1A8.5 8.5 0 1 1 20.5 11.5ZM8.5 10h7m-7 3.5H13',
+    messages: 'M13 14H5l-3 3V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2ZM8 18h11l3 3V10a2 2 0 0 0-2-2h-1',
+    help: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM9.1 9a3 3 0 1 1 5.8 1c-.6 1.1-2.9 1.8-2.9 3.5M12 17h.01',
+    headset: 'M3 14v-2a9 9 0 0 1 18 0v2m-18 0a2 2 0 0 1 2-2h1a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2v-2Zm18 0a2 2 0 0 0-2-2h-1a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h1a2 2 0 0 0 2-2v-2Zm-2 4v1a2 2 0 0 1-2 2h-5',
+  }
   const script = document.currentScript
   const id = script?.dataset.folioBot
   if (!id || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)) return
@@ -39,10 +45,8 @@
     icon.setAttribute('aria-hidden', 'true')
     icon.style.verticalAlign = 'middle'
     const outline = document.createElementNS(svgNamespace, 'path')
-    outline.setAttribute('d', 'M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.55-3.1A8.5 8.5 0 1 1 20.5 11.5Z')
-    const lines = document.createElementNS(svgNamespace, 'path')
-    lines.setAttribute('d', 'M8.5 10h7M8.5 13.5H13')
-    icon.append(outline, lines)
+    outline.setAttribute('d', glyphs.chat)
+    icon.append(outline)
     const closeIcon = document.createElement('span')
     closeIcon.textContent = '×'
     closeIcon.hidden = true
@@ -91,6 +95,9 @@
       if (event.data.type === 'loaded') send('probe')
       if (event.data.type === 'ready' && /^#[\da-f]{6}$/i.test(event.data.color)) {
         launcher.style.backgroundColor = event.data.color
+        launcher.style.color = event.data.ink === '#000000' ? '#000000' : '#ffffff'
+        const glyph = event.data.icon
+        outline.setAttribute('d', typeof glyph === 'string' && Object.hasOwn(glyphs, glyph) ? glyphs[glyph] : glyphs.chat)
         launcher.hidden = false
       }
       if (event.data.type === 'close' && !frame.hidden) toggle(false)

@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth-context'
 import { Button } from '@/components/ui/button'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Brand } from '@/components/brand'
-import { useProductInfo } from '@/lib/product-info'
+import { upgradeRequestLink, useProductInfo } from '@/lib/product-info'
 import { ClinicExample } from '@/components/hosted/clinic-example'
 
 const workflow = [
@@ -16,10 +16,10 @@ const workflow = [
 ]
 const questions = [
   ['Do I need a website?', 'You can share a Folio chat link anywhere you send a link. To add the website bubble, paste a short snippet into your site’s code or send it to your web editor.'],
-  ['Which documents can visitors see?', 'Your library starts private. The visitor chatbot uses the ready PDFs you select and confirm as public sources. Visitors may see excerpts and file names.'],
+  ['Which documents can visitors ask about?', 'Your library starts private. The visitor chatbot can answer from the PDFs you select for it. Answers may include information from those documents.'],
   ['What happens when the chat can’t answer?', 'Folio shows the fallback message you set. You can include a public email address, phone number, or another way for visitors to reach you.'],
   ['Can I see what people ask?', 'The Questions inbox shows recent visitor questions and whether the chatbot found a supported answer. Questions are available for up to seven days.'],
-  ['What happens if I use all my daily messages?', 'Chats become available again when your daily allowance resets at midnight in the time zone you choose in Settings. Your link and website button can stay in place.'],
+  ['What happens if I use all my daily messages?', 'Chats become available again when your daily allowance resets at midnight in your workspace time zone. You can check the next reset on the Usage page.'],
 ]
 
 export default function Home() {
@@ -73,6 +73,9 @@ export default function Home() {
           <div><dt>Uploads per day</dt><dd>{info?.max_uploads_per_day ?? 3}</dd></div>
         </dl>
         <p className="text-sm text-muted-foreground">All chats share the same daily message allowance. Upload PDFs with selectable text, up to {info?.max_upload_size_mb ?? 10} MB each.</p>
+        <div className="mt-5 border-t border-border pt-4 text-sm">
+          Need higher limits? <a href={upgradeRequestLink(info?.support_email)} className="font-medium text-primary underline underline-offset-4">Ask about an upgrade</a>
+        </div>
       </section>
       <section className="site-wrap faq" id="questions"><h2>Common questions</h2><Accordion type="single" collapsible>
         {questions.map(([q,a]) => <AccordionItem key={q} value={q}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent>{a}</AccordionContent></AccordionItem>)}

@@ -4,7 +4,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
 button:enabled, [role="button"] { cursor: pointer; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 .site-wrap { width: min(1280px, 89%); margin-inline: auto; }
-.site-header { border-bottom: 1px solid var(--border); background: var(--background); }
+.site-header { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--border); background: var(--background); }
+.site :is(#workflow,#free,#questions,#clinic-example) { scroll-margin-top: 94px; }
 .header-inner { display: flex; height: 77px; align-items: center; gap: 54px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--foreground); font: bold 34px/.95 var(--display); letter-spacing: -2.5px; }
 .site .brand { line-height: 1.15; }
@@ -133,20 +134,25 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
   color: var(--panel-ink);
   background: var(--panel-paper);
 }
-.panel-brand { padding: 29px 24px 26px; }
-.panel-brand .brand { color: var(--panel-ink); font-size: 34px; }
-.panel-brand .brand > span { color: var(--panel-ink); }
-.panel-links { display: grid; gap: 4px; padding: 0 16px 19px; }
-.panel-links :is(a,button) { display: flex; align-items: center; gap: 11px; min-height: 43px; padding: 0 12px; border-radius: 6px; color: var(--panel-ink); font-size: 14px; }
+.workspace-panel { --panel-paper: var(--card); --panel-selected: var(--secondary); --panel-hover: var(--muted); border-inline-end: 1px solid var(--border); }
+.panel-brand { display: flex; align-items: center; justify-content: space-between; padding: 19px 17px 17px; }
+.panel-brand .brand { color: var(--panel-ink); font-size: 30px; line-height: 1.12; }
+.panel-brand .brand > span { color: var(--primary); }
+.panel-links { display: grid; gap: 3px; padding: 0 12px 14px; }
+.panel-links :is(a,button) { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 8px; color: var(--panel-ink); font-size: 14px; }
 .panel-links :is(a,button):hover, .panel-thread:hover { background: var(--panel-hover); color: var(--panel-ink); }
-.panel-links a[aria-current] { box-shadow: inset 2px 0 var(--panel-ink); background: var(--panel-selected); color: var(--panel-ink); }
- .panel-brand { display: flex; align-items: center; justify-content: space-between; }
+.panel-links a[aria-current] { background: var(--panel-selected); color: var(--secondary-foreground); font-weight: 600; }
+.panel-tools { display: flex; gap: 6px; padding-bottom: 10px; }
+.panel-links .panel-compose { flex: 1; border: 1px solid var(--border); background: var(--background); font-weight: 600; text-align: left; }
+.panel-links .panel-search { flex: none; justify-content: center; width: 40px; padding: 0; border: 1px solid var(--border); }
 .panel-toggle { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; color: var(--panel-muted); }
 .panel-toggle:hover { background: var(--panel-hover); color: var(--panel-ink); }
 .workspace-panel[data-compact=true] { width: 64px; }
 .workspace-panel[data-compact=true] :is(.panel-brand,.panel-account,.panel-links) { padding-inline: 10px; }
 .workspace-panel[data-compact=true] :is(.panel-brand,.panel-account,.panel-links a,.panel-links button) { justify-content: center; }
 .workspace-panel[data-compact=true] .panel-account { margin-top: auto; }
+.workspace-panel[data-compact=true] .panel-tools { flex-direction: column; }
+.workspace-panel[data-compact=true] .panel-search { width: 100%; }
 .workspace-panel[data-compact=true] :is(.panel-links span,.panel-avatar,.panel-account > div) { display: none; }
 .panel-history { min-height: 0; flex: 1; display: flex; flex-direction: column; border-top: 1px solid var(--panel-line); padding: 19px 16px 10px; }
 .panel-history-title { display: flex; align-items: center; gap: 8px; margin: 0 9px 12px; font-size: 12px; font-weight: 550; color: var(--panel-muted); }
@@ -160,7 +166,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
 .panel-thread > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .panel-thread time { margin-left: auto; flex: 0 0 44px; text-align: center; white-space: nowrap; font: 10px var(--mono); color: var(--panel-muted); visibility: hidden; }
 .panel-thread[aria-current] { background: var(--panel-selected); color: var(--panel-ink); }
-.panel-thread[aria-current]::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; border-radius: 2px; background: var(--panel-ink); }
 .panel-thread[aria-current] > svg { color: var(--panel-ink); }
 .panel-account { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--panel-line); padding: 16px; }
 .panel-avatar { flex-shrink: 0; display: grid; place-items: center; width: 35px; height: 35px; background: var(--panel-selected); color: var(--panel-ink); border-radius: 50%; font: 600 14px var(--display); }

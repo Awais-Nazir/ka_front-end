@@ -61,7 +61,10 @@ function ClerkAuthProvider({ children }: { children: ReactNode }) {
         if (controller.signal.aborted) return
         if (!token) throw new Error('Your Clerk session has expired. Please sign in again.')
         const response = await fetch(`${API_BASE_URL}/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'X-Folio-Time-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+          },
           signal: controller.signal,
         })
         if (!response.ok) {

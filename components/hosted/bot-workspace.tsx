@@ -10,7 +10,6 @@ import { useDocuments } from '@/lib/documents-context'
 import { handleApiError } from '@/lib/api'
 import { hostedAnswer, HostedRequestError, type AskHosted, type ChatProfile, type ConnectHosted, type HostedSession } from '@/lib/hosted'
 import { notifyUsageChanged } from '@/lib/usage'
-import { isWidgetAccent, widgetAccents } from '@/lib/widget'
 import { AccentPicker } from './accent-picker'
 import { HostedConversation } from './conversation'
 import { ChatbotHeader } from './chatbot-header'
@@ -114,7 +113,6 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
       : sourcesChanged ? 'Save your document changes before publishing.'
         : !hasSources ? 'Choose and save a document before publishing.'
           : ''
-  const previewAccent = isWidgetAccent(form.hosted_accent) ? form.hosted_accent : 'blue'
 
   function update(field: 'display_name' | 'subtitle' | 'greeting' | 'fallback_message', value: string) {
     setForm(current => current && ({ ...current, [field]: value }))
@@ -213,17 +211,7 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
           <Button type="submit" disabled={working || !appearanceChanged}>{working ? 'Saving…' : 'Save appearance'}</Button>
         </fieldset>
       </form>
-      <div className="space-y-5">
-        <div className={panel + ' space-y-3'}>
-          <h2 className="text-lg font-semibold">How visitors will see it</h2>
-          <div className="rounded-xl border bg-background p-4" style={{ borderTop: `4px solid ${widgetAccents[previewAccent].color}` }}>
-            <p className="wrap-anywhere font-semibold">{form.display_name || 'Visitor chat'}</p>
-            <p className="wrap-anywhere text-sm text-muted-foreground">{form.subtitle}</p>
-            <p className="mt-3 wrap-anywhere rounded-xl bg-muted p-3 text-sm" dir="auto">{form.greeting || 'Hi! How can I help?'}</p>
-          </div>
-        </div>
-        <WebsiteWidget hasSources={hasSources} canPublish={saved.can_publish} paused={saved.paused} appearanceOnly />
-      </div>
+      <WebsiteWidget hasSources={hasSources} canPublish={saved.can_publish} paused={saved.paused} appearance={form} />
     </div>
   </div>
 
@@ -235,7 +223,7 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
           <fieldset disabled={working} className="min-w-0 space-y-4">
             <div className="space-y-1">
               <h2 className="text-lg font-semibold">1. Choose documents</h2>
-              <p className="text-sm text-muted-foreground">Visitors can ask about the documents you select here. They may see excerpts and file names.</p>
+              <p className="text-sm text-muted-foreground">Visitors can ask about the documents you select here. Answers may include information from these documents.</p>
             </div>
             {loadingDocuments && !documents.length ? <p className="text-sm text-muted-foreground" role="status">Loading documents…</p>
               : documentsError ? <div className="space-y-2"><p role="alert" className="text-sm text-destructive">{documentsError}</p>

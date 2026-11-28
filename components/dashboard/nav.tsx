@@ -8,6 +8,10 @@ import { Brand } from '@/components/brand'
 import { ChatSearch } from '@/components/chat/chat-search'
 import { SessionsList } from '@/components/chat/sessions-list'
 import { Button } from '@/components/ui/button'
+import {
+  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useAuth } from '@/lib/auth-context'
@@ -21,6 +25,9 @@ export function DashboardNav() {
   const mobile = useIsMobile()
   const [open, setOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  const [confirmSignOut, setConfirmSignOut] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
   const compact = collapsed && !mobile
   const toggleLabel = compact ? "Expand sidebar" : "Collapse sidebar"
   const name = user?.full_name?.trim() || user?.email || 'Account'
@@ -33,6 +40,21 @@ export function DashboardNav() {
     if (pathname !== '/dashboard/chat') router.push('/dashboard/chat')
   }
 
+  async function signOut() {
+    setSigningOut(true)
+    setSignOutError('')
+    try {
+      await logout()
+      setConfirmSignOut(false)
+      setOpen(false)
+      router.replace('/auth/login')
+    } catch {
+      setSignOutError('Couldn’t sign out. Please try again.')
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
   const panel = <aside className="workspace-panel" data-compact={compact} aria-label="Workspace sidebar">
     <div className="panel-brand">
       {!compact && <Brand/>}
@@ -42,12 +64,14 @@ export function DashboardNav() {
       </button>}
     </div>
     <nav className="panel-links" aria-label="Workspace navigation">
-      <button aria-label="New private chat" title="New private chat" onClick={() => { startDraft(); showChat() }}>
-        <SquarePen size={17}/><span>New private chat</span>
-      </button>
-      <ChatSearch onChoose={showChat}>
-        <button aria-label="Find a private chat" title="Find a private chat"><Search size={17}/><span>Find a private chat</span></button>
-      </ChatSearch>
+      <div className="panel-tools">
+        <button className="panel-compose" aria-label="New private chat" title="New private chat" onClick={() => { startDraft(); showChat() }}>
+          <SquarePen size={16}/><span>New private chat</span>
+        </button>
+        <ChatSearch onChoose={showChat}>
+          <button className="panel-search" aria-label="Find a private chat" title="Find a private chat"><Search size={17}/></button>
+        </ChatSearch>
+      </div>
       <Link aria-label="Document library" title="Document library" href="/dashboard/documents"
         onClick={() => setOpen(false)} aria-current={pathname === '/dashboard/documents' ? 'page' : undefined}>
         <BookOpen size={17}/><span>Document library</span>
@@ -69,8 +93,24 @@ export function DashboardNav() {
     <footer className="panel-account">
       <span className="panel-avatar" aria-hidden="true">{initials}</span>
       <div><strong title={name}>{name}</strong>{user?.email && name !== user.email && <small title={user.email}>{user.email}</small>}</div>
-      <Button variant="ghost" size="icon" className="panel-signout" aria-label="Sign out" title="Sign out"
-        onClick={async () => { await logout(); router.replace('/auth/login') }}><LogOut size={16}/></Button>
+      <AlertDialog open={confirmSignOut} onOpenChange={next => {
+        if (!signingOut) { setConfirmSignOut(next); setSignOutError('') }
+      }}>
+        <AlertDialogTrigger asChild>
+          <Button variant="ghost" size="icon" className="panel-signout" aria-label="Sign out" title="Sign out"><LogOut size={16}/></Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out of Folio?</AlertDialogTitle>
+            <AlertDialogDescription>You’ll need to sign in again to open your workspace.</AlertDialogDescription>
+          </AlertDialogHeader>
+          {signOutError && <p className="text-sm text-destructive" role="alert">{signOutError}</p>}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={signingOut}>Stay signed in</AlertDialogCancel>
+            <Button type="button" onClick={() => void signOut()} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </footer>
   </aside>
 

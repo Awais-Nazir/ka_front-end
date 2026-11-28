@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { CalendarClock, FileText, MapPin, MessageCircle, Timer } from 'lucide-react'
+import { CalendarClock, MapPin, MessageCircle, Timer } from 'lucide-react'
 
 const examples = [
   { question: 'When is the clinic open?', answer: 'Cedar Clinic is open Monday through Saturday, 9 am to 6 pm. It is closed on Sundays.', icon: Timer },
@@ -28,7 +28,6 @@ export function ClinicExample() {
         <p className="ml-auto w-fit rounded-xl rounded-tr-sm bg-primary px-4 py-3 text-sm text-white">{selected.question}</p>
         <div className="max-w-[92%] space-y-3 rounded-xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">
           <p>{selected.answer}</p>
-          <p className="flex items-center gap-2 border-t border-border pt-2 text-xs text-muted-foreground"><FileText size={14} aria-hidden="true" />Clinic FAQs.pdf · page 1</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2" aria-label="Sample questions" role="group">

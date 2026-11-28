@@ -1,6 +1,6 @@
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
-import { isWidgetAccent } from '@/lib/widget'
+import { isWidgetAccent, isWidgetIcon } from '@/lib/widget'
 import { WidgetChat } from './widget-chat'
 
 export const metadata = {
@@ -13,6 +13,7 @@ export default async function EmbedPage({ params }: { params: Promise<{ id: stri
   const request = await headers()
   const origin = request.get('x-folio-widget-origin')
   const accent = request.get('x-folio-widget-accent')
+  const icon = request.get('x-folio-widget-icon')
   if (!origin || !isWidgetAccent(accent)) notFound()
-  return <WidgetChat id={id} origin={origin} accent={accent} />
+  return <WidgetChat id={id} origin={origin} accent={accent} icon={isWidgetIcon(icon) ? icon : 'chat'} />
 }
