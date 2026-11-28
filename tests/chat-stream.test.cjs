@@ -39,3 +39,51 @@ test('refreshes expired authentication once', async () => {
   assert.equal(c.refreshed(), 1);
   assert.deepEqual(c.authorization, ['Bearer original', 'Bearer new']);
 });
+
+function hostedClient(response) {
+  const stream = {};
+  vm.runInNewContext(code, {
+    exports: stream, require: () => ({ API_BASE_URL: 'https://test.invalid' }), TextDecoder,
+  });
+  const hosted = {};
+  const script = ts.transpileModule(fs.readFileSync('lib/hosted.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText;
+  vm.runInNewContext(script, {
+    exports: hosted,
+    require: name => name === './chat-stream' ? stream : { API_BASE_URL: 'https://test.invalid' },
+    fetch: async (_url, options) => {
+      assert.equal(options.headers.Accept, 'text/event-stream');
+      return response;
+    },
+  });
+  return hosted.hostedAnswer;
+}
+
+test('hosted answers deliver progress before the final reply and support older JSON servers', async () => {
+  const reply = { answer: '9 am. [Source 1]', answered: true, sources: [] };
+  let writer;
+  const body = new ReadableStream({ start(controller) { writer = controller; } });
+  const read = hostedClient(new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }));
+  let progress;
+  const reachedProgress = new Promise(resolve => { progress = resolve; });
+  const pending = read('/chat', {}, new AbortController().signal, progress);
+  const emit = event => writer.enqueue(new TextEncoder().encode('data: ' + JSON.stringify(event) + '\n\n'));
+  emit({ type: 'progress', stage: 'writing' });
+  assert.equal(await reachedProgress, 'writing');
+  emit({ type: 'reply', reply });
+  writer.close();
+  assert.equal(JSON.stringify(await pending), JSON.stringify(reply));
+
+  const legacy = hostedClient(Response.json(reply));
+  assert.deepEqual(await legacy('/chat', {}, new AbortController().signal, () => {}), reply);
+});
+
+test('hosted stream errors preserve the expired-session code', async () => {
+  const error = { type: 'error', message: 'Expired.', error_code: 'HOSTED_SESSION_EXPIRED' };
+  const body = 'data: ' + JSON.stringify(error) + '\n\n';
+  const read = hostedClient(new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }));
+  await assert.rejects(read('/chat', {}, new AbortController().signal, () => {}), {
+    message: 'Expired.', code: 'HOSTED_SESSION_EXPIRED',
+  });
+});

@@ -14,11 +14,23 @@ export async function readChatStream(
     const token = await options.getToken(true)
     if (token) response = await send(token)
   }
-  if (!response.ok || !response.body) {const error = await response.json().catch(() => ({}));throw new Error(error.message || `Unable to start answer (${response.status}).`)}
-  const reader = response.body.getReader()
+  if (!response.ok || !response.body) {
+    const error = await response.json().catch(() => ({}))
+    throw new Error(error.message || `Unable to start answer (${response.status}).`)
+  }
+  let complete = false
+  await readSse(response.body, (event: { type: string; message?: string }) => {
+    if (event.type === 'error') throw new Error(event.message)
+    if (event.type === 'done') complete = true
+    onEvent(event)
+  })
+  if (!complete) throw new Error('The connection ended before the answer was saved. Reopen this chat before retrying.')
+}
+
+export async function readSse<T>(body: ReadableStream<Uint8Array>, onEvent: (event: T) => void) {
+  const reader = body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
-  let complete = false
   try {
     while (true) {
       const { value, done } = await reader.read()
@@ -29,14 +41,10 @@ export async function readChatStream(
         buffer = buffer.slice(match.index + match[0].length)
         const data = frame.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n')
         if (!data) continue
-        const event = JSON.parse(data)
-        if (event.type === 'error') throw new Error(event.message)
-        if (event.type === 'done') complete = true
-        onEvent(event)
+        onEvent(JSON.parse(data))
       }
       if (done) break
     }
-    if (!complete) throw new Error('The connection ended before the answer was saved. Reopen this chat before retrying.')
   } finally {
     await reader.cancel().catch(() => {})
     reader.releaseLock()

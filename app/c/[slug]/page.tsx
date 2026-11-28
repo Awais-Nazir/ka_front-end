@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { VisitorChat } from './visitor-chat'
 
 export const metadata: Metadata = {
-  title: 'Clinic chat',
+  title: 'Chat · Folio',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 }

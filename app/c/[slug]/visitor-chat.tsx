@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react'
 import { HostedConversation } from '@/components/hosted/conversation'
-import { hostedRequest, type AskHosted, type ConnectHosted, type HostedReply, type HostedSession } from '@/lib/hosted'
+import { hostedAnswer, hostedRequest, type AskHosted, type ConnectHosted, type HostedSession } from '@/lib/hosted'
 
 export function VisitorChat({ slug }: { slug: string }) {
   const connect = useCallback<ConnectHosted>(
@@ -10,7 +10,7 @@ export function VisitorChat({ slug }: { slug: string }) {
     [slug],
   )
   const ask = useCallback<AskHosted>(
-    (session, message, signal) => hostedRequest<HostedReply>('/chat', { slug, session, message }, signal),
+    (session, message, signal, onProgress) => hostedAnswer('/chat', { slug, session, message }, signal, onProgress),
     [slug],
   )
   return <HostedConversation connect={connect} ask={ask} />

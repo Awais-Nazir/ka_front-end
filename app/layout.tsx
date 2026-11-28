@@ -4,8 +4,8 @@ import './editorial.css'
 import { AppProviders } from '@/components/app-providers'
 
 export const metadata: Metadata = {
-  title: 'Folio — Your document workspace',
-  description: 'Ask questions about your documents and trace answers to their source.',
+  title: 'Folio | A chatbot for your business',
+  description: 'Turn your PDFs into a chatbot for your website or shareable link. Choose what to publish and see what visitors ask.',
   icons: { icon: '/folio.svg' },
 }
 

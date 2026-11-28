@@ -7,6 +7,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
 .site-header { border-bottom: 1px solid var(--border); background: var(--background); }
 .header-inner { display: flex; height: 77px; align-items: center; gap: 54px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--foreground); font: bold 34px/.95 var(--display); letter-spacing: -2.5px; }
+.site .brand { line-height: 1.15; }
 .brand > span { display: inline-flex; color: var(--primary); }
 .header-inner nav, .header-actions { display: flex; align-items: center; gap: 30px; font-size: 14px; }
 .header-inner nav a, .header-actions > a:first-child { padding: 10px 0; }
@@ -20,9 +21,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
 }
 .eyebrow { display: flex; align-items: center; gap: 11px; color: var(--primary); }
 .eyebrow-line { width: 23px; height: 2px; background: currentColor; }
-.hero h1 { font: 400 clamp(50px,5.65vw,86px)/1.02 var(--display); letter-spacing: -.065em; margin: 27px 0 22px; }
+.hero h1 { font: 400 clamp(50px,5.65vw,86px)/1.12 var(--display); letter-spacing: -.065em; margin: 27px 0 22px; }
 .hero h1 em { color: var(--primary); font-weight: 400; }
 .hero-copy > p { color: var(--muted-foreground); font-size: clamp(16px,1.25vw,19px); line-height: 1.62; max-width: 440px; }
+.chat-example { scroll-margin-top: 16px; width: 100%; max-width: 580px; justify-self: center; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 29px 0 21px; }
 .hero-button { min-height: 46px; padding-inline: 18px; gap: 13px; }
 .file-types { display: flex; align-items: center; gap: 10px; font-size: 10px; color: var(--muted-foreground); }
@@ -57,6 +59,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
 .step-top span { color: #707669; }
 .workflow-grid h3 { font: 400 clamp(22px,1.9vw,29px)/1.2 var(--display); letter-spacing: -.04em; margin: 13px 0 7px; }
 .workflow-grid p { font-size: 14px; line-height: 1.6; color: var(--muted-foreground); max-width: 330px; }
+.free-plan { padding-block: clamp(36px,5vw,72px); border-bottom: 1px solid var(--border); }
+.free-plan-limits { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-block: 22px 14px; }
+.free-plan-limits > div { display: flex; flex-direction: column-reverse; padding: clamp(11px,2vw,22px); border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.free-plan-limits dt { font-size: 14px; color: var(--muted-foreground); }
+.free-plan-limits dd { margin: 0; font: 400 clamp(30px,4vw,48px)/1.15 var(--display); color: var(--primary); }
 .faq { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8%; padding-block: 70px; }
 .site-footer { border-top: 1px solid var(--border); padding: 25px 0; }
 .site-footer > div, .site-footer a:last-child { display: flex; align-items: center; justify-content: space-between; gap: 6px; }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { HostedConversation } from '@/components/hosted/conversation'
 import { API_BASE_URL } from '@/lib/api'
-import { hostedRequest, type AskHosted, type ConnectHosted, type HostedReply, type HostedSession } from '@/lib/hosted'
+import { hostedAnswer, hostedRequest, type AskHosted, type ConnectHosted, type HostedSession } from '@/lib/hosted'
 import { widgetAccents, type WidgetAccent } from '@/lib/widget'
 
 export function WidgetChat({ id, origin, accent }: { id: string; origin: string; accent: WidgetAccent }) {
@@ -55,13 +55,13 @@ export function WidgetChat({ id, origin, accent }: { id: string; origin: string;
     [origin, path],
   )
   const ask = useCallback<AskHosted>(
-    (session, message, signal) => hostedRequest<HostedReply>(`${path}/chat`, { origin, session, message }, signal),
+    (session, message, signal, onProgress) => hostedAnswer(`${path}/chat`, { origin, session, message }, signal, onProgress),
     [origin, path],
   )
 
   return (
-    <main className="flex h-dvh min-w-0 flex-col" style={{ '--primary': color } as React.CSSProperties}>
-      {opened && <HostedConversation connect={connect} ask={ask} embedded />}
+    <main className="flex h-dvh min-w-0 flex-col">
+      {opened && <HostedConversation connect={connect} ask={ask} accent={accent} embedded />}
     </main>
   )
 }

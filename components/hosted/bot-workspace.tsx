@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button'
 import { useApiClient, useAuth } from '@/lib/auth-context'
 import { useDocuments } from '@/lib/documents-context'
 import { handleApiError } from '@/lib/api'
-import { HostedRequestError, type AskHosted, type ChatProfile, type ConnectHosted, type HostedReply, type HostedSession } from '@/lib/hosted'
+import { hostedAnswer, HostedRequestError, type AskHosted, type ChatProfile, type ConnectHosted, type HostedSession } from '@/lib/hosted'
 import { notifyUsageChanged } from '@/lib/usage'
+import { AccentPicker } from './accent-picker'
 import { HostedConversation } from './conversation'
 import { QuestionsInbox } from './questions-inbox'
 import { WebsiteWidget } from './widget-settings'
@@ -27,7 +28,7 @@ const inputClass = 'w-full rounded-lg border border-input bg-background px-3 py-
 
 export function BotWorkspace() {
   const api = useApiClient()
-  const { user } = useAuth()
+  const { user, getToken } = useAuth()
   const { documents, isLoading: loadingDocuments, fetchDocuments } = useDocuments()
   const [saved, setSaved] = useState<BotSettings>()
   const [form, setForm] = useState<BotSettings>()
@@ -64,17 +65,13 @@ export function BotWorkspace() {
       throw new HostedRequestError(handleApiError(cause).message)
     }
   }, [api])
-  const askPreview = useCallback<AskHosted>(async (session, message, signal) => {
+  const askPreview = useCallback<AskHosted>(async (session, message, signal, onProgress) => {
     try {
-      const { data } = await api.post<HostedReply>('/bot/preview/chat', { session, message }, { signal })
-      return data
-    } catch (cause) {
-      const parsed = handleApiError(cause)
-      throw new HostedRequestError(parsed.message, parsed.code === '409' ? 'HOSTED_SESSION_EXPIRED' : undefined)
+      return await hostedAnswer('/bot/preview/chat', { session, message }, signal, onProgress, getToken)
     } finally {
       notifyUsageChanged()
     }
-  }, [api])
+  }, [getToken])
 
   const ready = documents.filter(document => document.status === 'READY')
   if (!form || !saved) {
@@ -87,13 +84,14 @@ export function BotWorkspace() {
 
   const changed = form.display_name !== saved.display_name || form.greeting !== saved.greeting
     || form.fallback_message !== saved.fallback_message
+    || form.subtitle !== saved.subtitle || form.hosted_accent !== saved.hosted_accent
     || form.source_ids.length !== saved.source_ids.length
     || form.source_ids.some(id => !saved.source_ids.includes(id))
   const newSources = form.source_ids.some(id => !saved.source_ids.includes(id))
   const href = saved.enabled && saved.hosted_slug ? '/c/' + saved.hosted_slug : ''
   const shareLink = href ? new URL(href, window.location.origin).href : ''
 
-  function update(field: 'display_name' | 'greeting' | 'fallback_message', value: string) {
+  function update(field: 'display_name' | 'subtitle' | 'greeting' | 'fallback_message', value: string) {
     setForm(current => current && ({ ...current, [field]: value }))
   }
 
@@ -114,6 +112,7 @@ export function BotWorkspace() {
       const { data } = enabled === undefined
         ? await api.put<BotSettings>('/bot', {
             display_name: form.display_name, greeting: form.greeting, fallback_message: form.fallback_message,
+            subtitle: form.subtitle, hosted_accent: form.hosted_accent,
             source_ids: form.source_ids, confirm_public: confirmed, revision: form.revision,
           }, { timeout: 15000 })
         : await api.put<BotSettings>('/bot/hosted-link', { enabled }, { timeout: 15000 })
@@ -191,16 +190,26 @@ export function BotWorkspace() {
 
           <div className="space-y-3 border-t border-border pt-5">
             <h2 className="text-lg font-semibold">Chat details</h2>
+            <p className="text-sm text-muted-foreground">These details appear on your shareable link and website bubble.</p>
             <label className="block space-y-1 text-sm font-medium">Chat name
               <input className={inputClass} maxLength={100} value={form.display_name} onChange={event => update('display_name', event.target.value)} />
+            </label>
+            <label className="block space-y-1 text-sm font-medium">Subtitle <span className="font-normal text-muted-foreground">(optional)</span>
+              <input className={inputClass} maxLength={100} placeholder="For example, bookings and opening hours"
+                value={form.subtitle ?? ''} onChange={event => update('subtitle', event.target.value)} />
             </label>
             <label className="block space-y-1 text-sm font-medium">Greeting
               <textarea className={inputClass} rows={2} maxLength={300} value={form.greeting} onChange={event => update('greeting', event.target.value)} />
             </label>
             <label className="block space-y-1 text-sm font-medium">When the chat can’t answer
               <textarea className={inputClass} rows={2} maxLength={300} value={form.fallback_message} onChange={event => update('fallback_message', event.target.value)} />
-              <span className="block text-xs font-normal text-muted-foreground">Include a public phone number or another way to contact your clinic.</span>
+              <span className="block text-xs font-normal text-muted-foreground">Include a public phone number or another way to contact your business.</span>
             </label>
+          </div>
+          <div className="space-y-2 border-t border-border pt-5">
+            <AccentPicker label="Shareable link color" value={form.hosted_accent ?? 'blue'}
+              onChange={accent => setForm(current => current && ({ ...current, hosted_accent: accent }))} />
+            <p className="text-xs text-muted-foreground">Your website bubble has a separate color setting.</p>
           </div>
           <Button type="submit" disabled={working || !changed || (newSources && !confirmed)}>Save changes</Button>
         </fieldset>

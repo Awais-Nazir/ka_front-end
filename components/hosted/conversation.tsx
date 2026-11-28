@@ -1,17 +1,24 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { ArrowUp, MessageCircle, RotateCcw } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { HostedRequestError, type AskHosted, type ConnectHosted, type HostedReply, type HostedSession } from '@/lib/hosted'
+import { HostedRequestError, type AskHosted, type ConnectHosted, type HostedReply, type HostedSession, type ReplyStage } from '@/lib/hosted'
 import { MAX_QUESTION_LENGTH } from '@/lib/usage'
+import { isWidgetAccent, widgetAccents, type WidgetAccent } from '@/lib/widget'
+
+const progressLabels: Record<ReplyStage, string> = {
+  searching: 'Looking through the published information…',
+  writing: 'Preparing an answer from the sources…',
+}
 
 export function HostedConversation({
-  connect, ask, preview = false, embedded = false,
+  connect, ask, accent, preview = false, embedded = false,
 }: {
   connect: ConnectHosted
   ask: AskHosted
+  accent?: WidgetAccent
   preview?: boolean
   embedded?: boolean
 }) {
@@ -19,12 +26,15 @@ export function HostedConversation({
   const [messages, setMessages] = useState<{ question: string; reply: HostedReply }[]>([])
   const [draft, setDraft] = useState('')
   const [pendingQuestion, setPendingQuestion] = useState('')
+  const [stage, setStage] = useState<ReplyStage>('searching')
   const [connectionError, setConnectionError] = useState('')
   const [questionError, setQuestionError] = useState('')
   const [needsRestart, setNeedsRestart] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const inFlight = useRef<AbortController | null>(null)
   const messagesEnd = useRef<HTMLDivElement>(null)
+  const theme = accent ?? session?.hosted_accent
+  const color = widgetAccents[isWidgetAccent(theme) ? theme : 'blue'].color
 
   useEffect(() => {
     const controller = new AbortController()
@@ -65,9 +75,13 @@ export function HostedConversation({
     inFlight.current = request
     setDraft('')
     setPendingQuestion(question)
+    setStage('searching')
     setQuestionError('')
     try {
-      const reply = await ask(session.session, question, AbortSignal.any([request.signal, AbortSignal.timeout(80000)]))
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(80000)])
+      const reply = await ask(session.session, question, signal, progress => {
+        if (!signal.aborted) setStage(progress)
+      })
       if (!request.signal.aborted) {
         setMessages(previous => [...previous, { question, reply }])
       }
@@ -85,19 +99,20 @@ export function HostedConversation({
   }
 
   return (
-    <section className={embedded
+    <section style={{ '--primary': color } as CSSProperties} className={embedded
       ? 'flex min-h-0 flex-1 min-w-0 flex-col overflow-y-auto bg-card'
       : 'flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm'}
-      aria-label={preview ? 'Public chat preview' : 'Clinic chat'}>
+      aria-label={preview ? 'Public chat preview' : 'Visitor chat'}>
       <header className="flex items-center gap-3 border-b border-border px-4 py-4 sm:px-6">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <MessageCircle size={20} aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
           {preview
             ? <h3 className="font-semibold break-words">{session?.display_name || 'Chat preview'}</h3>
-            : <h1 className="font-semibold break-words">{session?.display_name || 'Clinic chat'}</h1>}
-          <p className="text-sm text-muted-foreground">{preview ? 'Preview · uses your daily allowance' : 'Appointments and clinic information'}</p>
+            : <h1 className="font-semibold break-words">{session?.display_name || 'Visitor chat'}</h1>}
+          {session?.subtitle && <p className="break-words text-sm text-muted-foreground" dir="auto">{session.subtitle}</p>}
+          {preview && <p className="text-xs text-muted-foreground">Preview uses your daily allowance</p>}
         </div>
         {session && <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="Start a new chat" title="Start a new chat" disabled={!!pendingQuestion} onClick={restart}>
           <RotateCcw aria-hidden="true" />
@@ -118,7 +133,7 @@ export function HostedConversation({
           <p dir="auto" className="mr-5 max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">{session.greeting}</p>
           {messages.map(({ question, reply }, index) => (
             <div key={index} className="space-y-3">
-              <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-secondary px-4 py-3 text-sm leading-relaxed text-secondary-foreground">{question}</p>
+              <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-primary/10 px-4 py-3 text-sm leading-relaxed text-foreground">{question}</p>
               <div className="mr-5 max-w-[92%] rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm leading-relaxed">
                 <p dir="auto" className="whitespace-pre-wrap break-words">{reply.answer}</p>
                 {reply.sources.length > 0 && <ul className="mt-3 space-y-1 border-t border-border pt-2 text-xs text-muted-foreground" aria-label="Sources">
@@ -130,15 +145,15 @@ export function HostedConversation({
             </div>
           ))}
           {pendingQuestion && <div className="space-y-3">
-            <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl bg-secondary px-4 py-3 text-sm text-secondary-foreground">{pendingQuestion}</p>
-            <p className="text-sm text-muted-foreground">Looking through the published information…</p>
+            <p dir="auto" className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-primary/10 px-4 py-3 text-sm text-foreground">{pendingQuestion}</p>
+            <p className="text-sm text-muted-foreground">{progressLabels[stage]}</p>
           </div>}
           <div ref={messagesEnd} />
         </div>
         <form onSubmit={submit} className="space-y-3 border-t border-border bg-card px-4 py-4 sm:px-6">
           {questionError && <p className="text-sm text-destructive" role="alert">{questionError}</p>}
           <p id="chat-privacy-notice" className="text-xs leading-relaxed text-muted-foreground">
-            Please leave out names, phone numbers, and sensitive health details. {preview ? 'Preview messages stay out of the visitor inbox.' : 'The clinic can see recent visitor questions for up to 7 days. Questions and relevant excerpts may be sent to the AI provider, which has its own retention policy.'}
+            Please leave out names, phone numbers, and sensitive information, including health details. {preview ? 'Preview messages stay out of the visitor inbox.' : 'The chatbot owner can see recent visitor questions for up to 7 days. Questions and relevant excerpts may be sent to the AI provider, which has its own retention policy.'}
           </p>
           {needsRestart ? <Button variant="outline" onClick={restart} type="button">Start a new chat</Button> : (
             <div className="flex items-end gap-2">

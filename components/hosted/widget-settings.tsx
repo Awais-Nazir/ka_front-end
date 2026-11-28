@@ -5,7 +5,8 @@ import { Code2, Copy, Globe, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { handleApiError } from '@/lib/api'
 import { useApiClient } from '@/lib/auth-context'
-import { widgetAccents, type WidgetAccent } from '@/lib/widget'
+import type { WidgetAccent } from '@/lib/widget'
+import { AccentPicker } from './accent-picker'
 
 interface WidgetSettings {
   public_id: string
@@ -122,20 +123,7 @@ export function WebsiteWidget({
           />
         </label>
         <p className="text-xs text-muted-foreground">Use the address visitors see, including <code>www</code> if your site uses it. One website address per bot.</p>
-        <fieldset disabled={busy}>
-          <legend className="mb-2 text-sm font-medium">Bubble color</legend>
-          <div className="flex flex-wrap gap-2">
-            {(Object.keys(widgetAccents) as WidgetAccent[]).map(key => (
-              <button
-                key={key} type="button" aria-pressed={accent === key} onClick={() => setAccent(key)}
-                className="flex min-h-10 items-center gap-2 rounded-lg border border-border px-2.5 text-sm aria-pressed:border-primary aria-pressed:bg-secondary"
-              >
-                <span className="size-4 rounded-full" style={{ backgroundColor: widgetAccents[key].color }} aria-hidden="true" />
-                {widgetAccents[key].name}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <AccentPicker label="Bubble color" value={accent} onChange={setAccent} disabled={busy} />
         <Button size="sm" variant="outline" disabled={!edited || busy}>Save website settings</Button>
       </form>
 
