@@ -13,5 +13,5 @@ export function VisitorChat({ slug }: { slug: string }) {
     (session, message, signal, onProgress) => hostedAnswer('/chat', { slug, session, message }, signal, onProgress),
     [slug],
   )
-  return <HostedConversation connect={connect} ask={ask} />
+  return <HostedConversation connect={connect} ask={ask} hosted />
 }

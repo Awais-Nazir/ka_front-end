@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import { VisitorChat } from './visitor-chat'
 
@@ -8,10 +8,12 @@ export const metadata: Metadata = {
   referrer: 'no-referrer',
 }
 
+export const viewport: Viewport = { viewportFit: 'cover', interactiveWidget: 'resizes-content' }
+
 export default async function HostedPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   if (!/^[A-Za-z0-9_-]{43}$/.test(slug)) notFound()
-  return <main className="mx-auto flex min-h-dvh w-full max-w-2xl items-start px-3 py-5 sm:items-center sm:px-8 sm:py-12">
-    <div className="w-full"><VisitorChat slug={slug} /></div>
+  return <main className="folio-chat-page">
+    <VisitorChat slug={slug} />
   </main>
 }

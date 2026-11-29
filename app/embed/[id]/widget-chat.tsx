@@ -1,13 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { HostedConversation } from '@/components/hosted/conversation'
 import { API_BASE_URL } from '@/lib/api'
 import { hostedAnswer, hostedRequest, type AskHosted, type ConnectHosted, type HostedSession } from '@/lib/hosted'
 import { widgetColor, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
 
 export function WidgetChat({ id, origin, accent, icon }: { id: string; origin: string; accent: WidgetAccent; icon: WidgetIcon }) {
-  const [opened, setOpened] = useState(false)
+  const [openCount, setOpenCount] = useState(0)
+  const closeButton = useRef<HTMLButtonElement>(null)
   const path = `/widget/${id}` as const
   const color = widgetColor(accent)
   const close = useCallback(() => {
@@ -34,8 +35,7 @@ export function WidgetChat({ id, origin, accent, icon }: { id: string; origin: s
         }).catch(() => {})
       }
       if (event.data.type === 'open' && checkedIn) {
-        setOpened(true)
-        window.focus()
+        setOpenCount(count => count + 1)
       }
     }
 
@@ -53,6 +53,10 @@ export function WidgetChat({ id, origin, accent, icon }: { id: string; origin: s
     }
   }, [close, color, icon, origin, path])
 
+  useEffect(() => {
+    if (openCount) closeButton.current?.focus()
+  }, [openCount])
+
   const connect = useCallback<ConnectHosted>(
     signal => hostedRequest<HostedSession>(`${path}/resolve`, { origin }, signal),
     [origin, path],
@@ -63,8 +67,8 @@ export function WidgetChat({ id, origin, accent, icon }: { id: string; origin: s
   )
 
   return (
-    <main className="flex h-dvh min-w-0 flex-col">
-      {opened && <HostedConversation connect={connect} ask={ask} accent={accent} icon={icon} embedded onClose={close} />}
+    <main className="folio-chat-frame">
+      {openCount > 0 && <HostedConversation connect={connect} ask={ask} accent={accent} icon={icon} embedded onClose={close} closeRef={closeButton} />}
     </main>
   )
 }

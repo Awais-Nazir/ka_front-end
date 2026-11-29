@@ -29,9 +29,9 @@
     launcher.setAttribute('aria-controls', 'folio-chat-panel')
     launcher.title = 'Open chat'
     Object.assign(launcher.style, {
-      width: '56px', height: '56px', padding: '0', borderRadius: '50%', border: '1px solid #ffffff40',
-      cursor: 'pointer', color: '#fff', backgroundColor: '#314dd5', font: '400 30px/1 system-ui',
-      boxShadow: '0 6px 24px #191e3145', pointerEvents: 'auto', outlineOffset: '3px', verticalAlign: 'top',
+      width: '56px', height: '56px', padding: '0', borderRadius: '50%', border: '1px solid #1b1a1750',
+      cursor: 'pointer', color: '#f6f1e7', backgroundColor: '#1f5c4a', font: '400 30px/1 Arial, sans-serif',
+      boxShadow: '0 4px 16px #1b1a1726', pointerEvents: 'auto', outlineOffset: '3px', verticalAlign: 'top',
     })
     const svgNamespace = 'http://www.w3.org/2000/svg'
     const icon = document.createElementNS(svgNamespace, 'svg')
@@ -55,28 +55,58 @@
     closeIcon.style.verticalAlign = 'middle'
     launcher.append(icon, closeIcon)
 
+    const panel = document.createElement('dialog')
+    panel.id = 'folio-chat-panel'
+    panel.setAttribute('aria-label', 'Folio chat')
+    Object.assign(panel.style, {
+      position: 'fixed', margin: '0', padding: '0', maxWidth: 'none', maxHeight: 'none',
+      border: '0', boxSizing: 'border-box', overflow: 'hidden', colorScheme: 'light',
+      background: '#fcf8ef', pointerEvents: 'auto',
+    })
+
     const frame = document.createElement('iframe')
-    frame.id = 'folio-chat-panel'
-    frame.title = 'Folio chat'
-    frame.hidden = true
+    frame.title = 'Folio chat messages'
     frame.referrerPolicy = 'no-referrer'
     frame.sandbox.add('allow-scripts', 'allow-same-origin', 'allow-forms', 'allow-popups', 'allow-popups-to-escape-sandbox')
     const horizontalInset = 'max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right))'
     const verticalInset = '68px - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom))'
-    Object.assign(frame.style, {
-      position: 'absolute', right: '0', bottom: '68px', width: `min(420px, calc(100vw - ${horizontalInset}))`,
-      height: `min(640px, calc(100vh - ${verticalInset}))`, border: '1px solid #8b8c9455',
-      borderRadius: '20px', background: 'Canvas', colorScheme: 'light dark', boxShadow: '0 18px 55px #191e3140',
-      pointerEvents: 'auto', boxSizing: 'border-box',
-    })
-    if (CSS.supports('height', '100dvh')) frame.style.height = `min(640px, calc(100dvh - ${verticalInset}))`
+    Object.assign(frame.style, { display: 'block', width: '100%', height: '100%', border: '0' })
+    const phone = window.matchMedia('(max-width: 599px)')
+    const viewport = window.visualViewport
+
+    function sizePanel() {
+      if (phone.matches) {
+        Object.assign(panel.style, {
+          inset: '0 auto auto 0',
+          top: viewport ? viewport.offsetTop + 'px' : '0',
+          left: viewport ? viewport.offsetLeft + 'px' : '0',
+          width: viewport ? viewport.width + 'px' : '100%',
+          height: viewport ? viewport.height + 'px' : '100dvh',
+          border: '0', borderRadius: '0', boxShadow: 'none',
+        })
+      } else {
+        Object.assign(panel.style, {
+          inset: 'auto max(16px, env(safe-area-inset-right)) calc(68px + max(16px, env(safe-area-inset-bottom))) auto',
+          width: `min(420px, calc(100vw - ${horizontalInset}))`,
+          height: `min(640px, calc(100${CSS.supports('height', '100dvh') ? 'dvh' : 'vh'} - ${verticalInset}))`,
+          border: '1px solid #d7ccba', borderRadius: '12px', boxShadow: '0 8px 32px #1b1a1726',
+        })
+      }
+    }
+
+    function showPanel() {
+      sizePanel()
+      if (phone.matches) panel.showModal()
+      else panel.show()
+      frame.focus()
+      send('open')
+    }
 
     function send(type) {
       frame.contentWindow?.postMessage({ channel: 'folio-widget', type }, frameUrl.origin)
     }
 
     function toggle(open) {
-      frame.hidden = !open
       const label = open ? 'Close chat' : 'Open chat'
       launcher.setAttribute('aria-expanded', String(open))
       launcher.setAttribute('aria-label', label)
@@ -84,9 +114,9 @@
       icon.style.display = open ? 'none' : 'inline-block'
       closeIcon.hidden = !open
       if (open) {
-        frame.focus()
-        send('open')
+        showPanel()
       } else {
+        panel.close()
         launcher.focus()
       }
     }
@@ -101,14 +131,26 @@
         outline.setAttribute('d', typeof glyph === 'string' && Object.hasOwn(glyphs, glyph) ? glyphs[glyph] : glyphs.chat)
         launcher.hidden = false
       }
-      if (event.data.type === 'close' && !frame.hidden) toggle(false)
+      if (event.data.type === 'close' && panel.open) toggle(false)
     })
-    launcher.addEventListener('click', () => toggle(frame.hidden))
+    panel.addEventListener('cancel', event => {
+      event.preventDefault()
+      toggle(false)
+    })
+    phone.addEventListener('change', () => {
+      if (!panel.open) return
+      panel.close()
+      showPanel()
+    })
+    viewport?.addEventListener('resize', () => { if (panel.open && phone.matches) sizePanel() })
+    viewport?.addEventListener('scroll', () => { if (panel.open && phone.matches) sizePanel() })
+    launcher.addEventListener('click', () => toggle(!panel.open))
     launcher.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !frame.hidden) toggle(false)
+      if (event.key === 'Escape' && panel.open) toggle(false)
     })
     frame.src = frameUrl.href
-    root.append(frame, launcher)
+    panel.append(frame)
+    root.append(panel, launcher)
     document.body.append(container)
   }
 

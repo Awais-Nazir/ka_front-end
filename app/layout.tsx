@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import './editorial.css'
+import './folio-tokens.css'
+import '@/components/hosted/conversation.css'
 import { AppProviders } from '@/components/app-providers'
 import { ThemeProvider } from '@/components/theme-provider'
 
 export const metadata: Metadata = {
-  title: 'Folio | Give visitors the answers they need to book or buy',
+  title: 'Folio | A chatbot for your business PDFs',
   description: 'Answer questions about hours, bookings, services, and policies with a chatbot you can put on your website or share as a link.',
   icons: { icon: '/folio.svg' },
 }
