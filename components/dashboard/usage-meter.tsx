@@ -1,11 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { CalendarClock, FileStack, MessageSquare, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useApiClient } from '@/lib/auth-context'
 import { watchUsageChanges } from '@/lib/usage'
-import { upgradeRequestLink, useProductInfo } from '@/lib/product-info'
 import { dashboardCard } from './page-header'
 
 type Allowance = { used: number; limit: number }
@@ -22,7 +22,6 @@ export type Usage = {
 
 export function UsageMeter() {
   const api = useApiClient()
-  const product = useProductInfo()
   const [usage, setUsage] = useState<Usage | null>(null)
   const [unavailable, setUnavailable] = useState(false)
   const request = useRef(0)
@@ -83,7 +82,7 @@ export function UsageMeter() {
           <p className="text-sm text-muted-foreground">Messages and uploads reset <time dateTime={usage.resets_at}>{reset}</time> ({zone}).</p>
         </div>
       </div>
-      <Button asChild variant={nearLimit ? 'default' : 'outline'}><a href={upgradeRequestLink(product?.support_email)}>Request an upgrade</a></Button>
+      <Button asChild variant={nearLimit ? 'default' : 'outline'}><Link href="/dashboard/upgrade">Request an upgrade</Link></Button>
     </div>
     {nearLimit && <p role="status" className="rounded-xl border border-primary/25 bg-secondary p-4 text-sm text-secondary-foreground">
       {messages.used >= messages.limit

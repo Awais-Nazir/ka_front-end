@@ -16,6 +16,11 @@ NEXT_PUBLIC_AUTH_PROVIDER=clerk
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_REPLACE_ME
 ```
 
+Set `NEXT_PUBLIC_FOLIO_BILLING_WHATSAPP` only when you have a business number
+you want customers to see. Use the international number with its country code.
+The upgrade page offers email and explains how to pay a confirmed quote by
+Raast. Send the recipient details with the quote.
+
 The matching Clerk secret and issuer are backend settings. After Azure passes
 its HTTPS checks, select the verified frontend commit in Vercel's Deployments
 view and promote it to production. Verify the production host with email-code

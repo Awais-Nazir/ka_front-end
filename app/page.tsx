@@ -9,6 +9,7 @@ import { Brand } from '@/components/brand'
 import { upgradeRequestLink, useProductInfo } from '@/lib/product-info'
 import { ClinicExample } from '@/components/hosted/clinic-example'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { folioContactEmail } from '@/components/public-info-page'
 
 const workflow = [
   { icon: FileText, title: 'Add your business information', text: 'Upload a PDF of your hours, services, prices, or policies. Choose what customers can ask about.' },
@@ -87,6 +88,13 @@ export default function Home() {
         </AccordionContent></AccordionItem>
       </Accordion></section>
     </main>
-    <footer className="site-footer"><div className="site-wrap"><Brand/><Link href={start}>{startLabel} <ArrowUpRight size={14} aria-hidden="true"/></Link></div></footer>
+    <footer className="site-footer"><div className="site-wrap flex-wrap gap-y-4"><Brand/>
+      <nav className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm" aria-label="About Folio">
+        <Link href="/terms">Terms</Link>
+        <Link href="/privacy">Privacy</Link>
+        <a href={`mailto:${info?.support_email || folioContactEmail}`}>Contact</a>
+      </nav>
+      <Link href={start}>{startLabel} <ArrowUpRight size={14} aria-hidden="true"/></Link>
+    </div></footer>
   </div>
 }

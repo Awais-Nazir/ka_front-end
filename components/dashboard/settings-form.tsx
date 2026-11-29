@@ -1,11 +1,16 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import Link from 'next/link'
+import {
+  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { handleApiError } from '@/lib/api'
 import { useApiClient, useAuth } from '@/lib/auth-context'
-import { dashboardCard } from './page-header'
+import { clerkEnabled } from '@/lib/auth-mode'
+import { dashboardCard, dashboardInput } from './page-header'
 import { ThemeSwitch } from '@/components/theme-switch'
 
 export function SettingsForm() {
@@ -27,6 +32,7 @@ export function SettingsForm() {
         <dd className="wrap-anywhere font-medium">{user?.full_name || user?.email}</dd>
         {user?.full_name && <dd className="wrap-anywhere text-muted-foreground">{user.email}</dd>}
       </dl>
+      {clerkEnabled && <DeleteAccount />}
     </section>
     <section className={dashboardCard + ' space-y-3'}>
       <h2 className="text-lg font-semibold">Workspace display</h2>
@@ -35,6 +41,67 @@ export function SettingsForm() {
     </section>
     {isAdmin && <PublicChatControls />}
   </div>
+}
+
+function DeleteAccount() {
+  const id = useId()
+  const api = useApiClient()
+  const { logout } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [confirmation, setConfirmation] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit() {
+    if (confirmation !== 'DELETE' || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await api.post('/account/deletion', { confirmation }, { timeout: 15000 })
+    } catch (cause) {
+      setError(handleApiError(cause).message)
+      setBusy(false)
+      return
+    }
+    try {
+      await logout()
+    } catch {
+      window.location.replace('/')
+    }
+  }
+
+  return <AlertDialog open={open} onOpenChange={next => {
+    if (busy) return
+    setOpen(next)
+    setConfirmation('')
+    setError('')
+  }}>
+    <AlertDialogTrigger asChild>
+      <Button variant="ghost" className="mt-1 text-destructive">Delete account</Button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Permanently delete your Folio account?</AlertDialogTitle>
+        <AlertDialogDescription>
+          Your public chats will turn off immediately. Folio will remove your account, uploaded PDFs, and chats. Encrypted backups expire on their normal schedule.
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <form className="space-y-4" onSubmit={event => { event.preventDefault(); void submit() }}>
+        <div className="space-y-2">
+          <label className="block text-sm font-medium" htmlFor={id}>Type DELETE to confirm</label>
+          <input id={id} className={dashboardInput} value={confirmation} onChange={event => setConfirmation(event.target.value)}
+            disabled={busy} autoComplete="off" spellCheck={false} />
+        </div>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <AlertDialogFooter>
+          <AlertDialogCancel type="button" disabled={busy}>Cancel</AlertDialogCancel>
+          <Button type="submit" variant="destructive" disabled={busy || confirmation !== 'DELETE'}>
+            {busy ? 'Requesting deletion…' : 'Permanently delete'}
+          </Button>
+        </AlertDialogFooter>
+      </form>
+    </AlertDialogContent>
+  </AlertDialog>
 }
 
 function PublicChatControls() {

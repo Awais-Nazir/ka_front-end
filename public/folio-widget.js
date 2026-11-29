@@ -9,6 +9,7 @@
   const id = script?.dataset.folioBot
   if (!id || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)) return
   const frameUrl = new URL('/embed/' + id, script.src)
+  frameUrl.searchParams.set('site', window.location.origin)
   if (window.top !== window || document.querySelector('[data-folio-chat]')) return
 
   function install() {

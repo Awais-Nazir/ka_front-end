@@ -26,8 +26,8 @@ A modern, full-featured frontend for an AI-powered knowledge base application bu
 
 ### Prerequisites
 
-- Node.js 18+ 
-- pnpm (or npm/yarn)
+- Node.js 24
+- npm
 
 ### Installation
 
@@ -39,7 +39,7 @@ cd ai-knowledge-assistant-frontend
 
 2. Install dependencies:
 ```bash
-pnpm install
+npm ci
 ```
 
 3. Set up environment variables:
@@ -54,7 +54,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 
 4. Start the development server:
 ```bash
-pnpm dev
+npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -161,18 +161,18 @@ The app can be deployed to any platform that supports Node.js and Next.js.
 
 ### Run Development Server
 ```bash
-pnpm dev
+npm run dev
 ```
 
 ### Build for Production
 ```bash
-pnpm build
-pnpm start
+npm run build
+npm start
 ```
 
 ### Linting
 ```bash
-pnpm lint
+node --test tests/*.test.cjs
 ```
 
 ## Components

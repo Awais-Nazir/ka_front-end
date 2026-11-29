@@ -17,6 +17,7 @@ import { WidgetGlyph } from './widget-glyph'
 interface WidgetSettings {
   public_id: string
   origin: string | null
+  allow_www_alias?: boolean
   accent: WidgetAccent
   hosted_accent?: WidgetAccent
   icon?: WidgetIcon
@@ -36,6 +37,7 @@ export function WebsiteWidget({
   const api = useApiClient()
   const [saved, setSaved] = useState<WidgetSettings>()
   const [website, setWebsite] = useState('')
+  const [allowWwwAlias, setAllowWwwAlias] = useState(false)
   const [accent, setAccent] = useState<WidgetAccent>('blue')
   const [icon, setIcon] = useState<WidgetIcon>('chat')
   const [busy, setBusy] = useState(false)
@@ -46,6 +48,7 @@ export function WebsiteWidget({
   function applySettings(settings: WidgetSettings) {
     setSaved(settings)
     setWebsite(settings.origin ?? '')
+    setAllowWwwAlias(settings.allow_www_alias ?? false)
     setAccent(settings.accent)
     setIcon(isWidgetIcon(settings.icon) ? settings.icon : 'chat')
   }
@@ -81,7 +84,7 @@ export function WebsiteWidget({
     setNotice('')
     try {
       const { data } = await api.put<WidgetSettings>('/bot/widget', {
-        website, accent, icon, enabled, revision: saved.revision,
+        website, accent, icon, enabled, revision: saved.revision, allow_www_alias: allowWwwAlias,
         ...(appearance && { apply_to_chat: true }),
       }, { timeout: 15000 })
       applySettings(data)
@@ -134,7 +137,8 @@ export function WebsiteWidget({
 
   const enabled = saved.enabled
   const canEnable = hasSources && canPublish && !paused
-  const edited = website.trim() !== (saved.origin ?? '')
+  const addressEdited = website.trim() !== (saved.origin ?? '')
+  const edited = addressEdited || allowWwwAlias !== (saved.allow_www_alias ?? false)
   const initialSetup = !saved.origin && !!website.trim() && canEnable
   const active = enabled && canEnable
   const scriptUrl = saved.origin
@@ -154,11 +158,20 @@ export function WebsiteWidget({
           void save(nextEnabled, initialSetup ? 'Website bubble enabled. Add the code below to your site.' : 'Website address saved.')
         }}>
           <label className="block space-y-1 text-sm font-medium">Website address
-            <input value={website} maxLength={2048} onChange={event => { setWebsite(event.target.value); setNotice('') }}
+            <input value={website} maxLength={2048} onChange={event => {
+              setWebsite(event.target.value)
+              setAllowWwwAlias(false)
+              setNotice('')
+            }}
               aria-describedby="website-address-help" placeholder="https://www.example.com" autoCapitalize="none" autoComplete="url"
               spellCheck={false} inputMode="url" disabled={busy} className={dashboardInput + ' mt-1'} />
           </label>
-          {edited && saved.origin && <p className="text-sm text-muted-foreground">
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" disabled={busy || !website.trim()} checked={allowWwwAlias}
+              onChange={event => { setAllowWwwAlias(event.target.checked); setNotice('') }} />
+            <span>My website uses both the address with <code>www</code> and the address without it.</span>
+          </label>
+          {addressEdited && saved.origin && <p className="text-sm text-muted-foreground">
             {website.trim() ? 'Saving a different website address changes where your chat can appear.' : 'Removing the address turns off the website bubble.'}
           </p>}
           <Button disabled={!edited || busy}>{initialSetup ? 'Save and enable bubble' : 'Save website address'}</Button>
@@ -182,7 +195,7 @@ export function WebsiteWidget({
           </span>
           <div className="min-w-0 space-y-1 text-sm" aria-live="polite">
             <p className="font-semibold">{paused ? 'Paused across Folio' : active ? lastSeen ? 'Installation seen' : 'Waiting for your website' : 'Bubble is off'}</p>
-            {lastSeen && <p className="wrap-anywhere text-muted-foreground">Last seen on {host} · <time dateTime={saved.last_seen_at ?? undefined}>{lastSeen}</time></p>}
+            {lastSeen && <p className="wrap-anywhere text-muted-foreground">Last seen{saved.allow_www_alias ? '' : ` on ${host}`} · <time dateTime={saved.last_seen_at ?? undefined}>{lastSeen}</time></p>}
             {active && !lastSeen && <p className="text-muted-foreground">Folio will record a visit when the bubble loads on your site.</p>}
           </div>
         </div>

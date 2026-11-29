@@ -29,19 +29,27 @@ export async function proxy(request: NextRequest) {
       signal: AbortSignal.timeout(4000),
     })
     if (!response.ok) return unavailable()
-    const { origin, accent, icon } = await response.json()
+    const { origin, alternate_origin: alternate, accent, icon } = await response.json()
     const site = new URL(origin)
     const local = site.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(site.hostname)
     if (site.origin !== origin || (site.protocol !== 'https:' && !local) || !isWidgetAccent(accent)) {
       return unavailable()
     }
+    const allowed = [site.origin]
+    if (alternate) {
+      const alias = new URL(alternate)
+      if (alias.origin !== alternate || alias.protocol !== 'https:') return unavailable()
+      allowed.push(alternate)
+    }
+    const parent = request.nextUrl.searchParams.get('site') ?? site.origin
+    if (!allowed.includes(parent)) return unavailable()
     const headers = new Headers(request.headers)
-    headers.set('x-folio-widget-origin', site.origin)
+    headers.set('x-folio-widget-origin', parent)
     headers.set('x-folio-widget-accent', accent)
     headers.set('x-folio-widget-icon', isWidgetIcon(icon) ? icon : 'chat')
     const frame = NextResponse.next({ request: { headers } })
     for (const [key, value] of Object.entries(privacyHeaders)) frame.headers.set(key, value)
-    frame.headers.set('Content-Security-Policy', `frame-ancestors ${site.origin}`)
+    frame.headers.set('Content-Security-Policy', `frame-ancestors ${allowed.join(' ')}`)
     return frame
   } catch {
     return unavailable()
