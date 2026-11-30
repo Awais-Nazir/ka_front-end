@@ -10,7 +10,18 @@
   if (!id || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)) return
   const frameUrl = new URL('/embed/' + id, script.src)
   frameUrl.searchParams.set('site', window.location.origin)
-  if (window.top !== window || document.querySelector('[data-folio-chat]')) return
+  const clinicDemo = location.pathname === '/demo/cedar-clinic' && frameUrl.origin === location.origin
+  let openDemo = clinicDemo && window.top === window && script.dataset.folioOpen === 'true'
+  if (window.top !== window) {
+    // Only the same-origin Folio demo may show the loader inside a page preview.
+    if (!clinicDemo || window.parent !== window.top) return
+    try {
+      if (window.parent.location.origin !== location.origin) return
+    } catch {
+      return
+    }
+  }
+  if (document.querySelector('[data-folio-chat]')) return
 
   function install() {
     if (document.querySelector('[data-folio-chat]')) return
@@ -130,6 +141,10 @@
         const glyph = event.data.icon
         outline.setAttribute('d', typeof glyph === 'string' && Object.hasOwn(glyphs, glyph) ? glyphs[glyph] : glyphs.chat)
         launcher.hidden = false
+        if (openDemo) {
+          openDemo = false
+          toggle(true)
+        }
       }
       if (event.data.type === 'close' && panel.open) toggle(false)
     })

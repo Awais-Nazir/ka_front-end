@@ -1,6 +1,6 @@
 :root { --display: var(--font-sans); --mono: var(--font-mono); --brand-font: Georgia, 'Times New Roman', serif; }
 html { scroll-behavior: smooth; }
-a, button { -webkit-tap-highlight-color: transparent; }
+a, button { -webkit-tap-highlight-color: var(--folio-transparent); }
 button:enabled, [role="button"] { cursor: pointer; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 .site-wrap { width: min(1200px, calc(100% - 3rem)); margin-inline: auto; }
@@ -110,7 +110,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outli
 
 
 .auth-header .brand { line-height: 1.1; }
-.auth-shell { min-height: calc(100dvh - 68px); display: grid; align-items: start; justify-items: center; padding-block: clamp(28px,8vh,84px) 40px; }
+.auth-shell { display: grid; align-items: start; justify-items: center; padding-block: clamp(28px,8vh,84px) 40px; }
 .auth-form { width: min(100%,440px); margin-inline: auto; }
 .auth-form [data-slot=card] { background: transparent; border: none; box-shadow: none; }
 .auth-form [data-slot=card-title] { font: 680 clamp(26px,3vw,35px)/1.2 var(--display); letter-spacing: -.035em; }

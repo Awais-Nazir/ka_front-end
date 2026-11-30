@@ -1,0 +1,25 @@
+.cedar-site {
+  display: grid;
+  align-content: start;
+  min-height: 100dvh;
+  padding: clamp(22px, 6vw, 55px) clamp(18px, 6vw, 52px) 88px;
+  background: var(--folio-paper);
+  color: var(--folio-ink);
+  font: 400 16px/1.6 var(--folio-body);
+}
+
+.cedar-site > div { max-width: 39ch; }
+.cedar-site h1 { margin-block: 10px; font: 570 clamp(30px, 9vw, 62px)/1.1 var(--folio-display); }
+.cedar-site-label { color: var(--folio-muted-ink); font-size: 14px; }
+.cedar-site a { display: inline-flex; min-height: 44px; align-items: center; margin-top: 6px; color: var(--folio-accent); text-decoration: underline; text-underline-offset: 3px; }
+.cedar-site a:focus-visible { outline: 2px solid var(--folio-accent); outline-offset: 2px; }
+
+html:has(.cedar-site[data-preview]), body:has(.cedar-site[data-preview]) { overflow: hidden; }
+.cedar-site[data-preview] { padding-block-end: 12px; }
+
+@media (max-height: 330px) {
+  .cedar-site { padding-block-start: 12px; padding-inline: clamp(12px, 5vw, 22px); }
+  .cedar-site:not([data-preview]) { padding-block-end: 74px; }
+  .cedar-site > div { max-width: min(39ch, calc(100vw - 96px)); }
+  .cedar-site h1 { margin-block: 4px; font-size: clamp(25px, 8vw, 42px); }
+}

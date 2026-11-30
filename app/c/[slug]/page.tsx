@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
+import { channelsDemo } from '@/lib/channels-demo'
 import { VisitorChat } from './visitor-chat'
 
 export const metadata: Metadata = {
@@ -14,6 +15,6 @@ export default async function HostedPage({ params }: { params: Promise<{ slug: s
   const { slug } = await params
   if (!/^[A-Za-z0-9_-]{43}$/.test(slug)) notFound()
   return <main className="folio-chat-page">
-    <VisitorChat slug={slug} />
+    <VisitorChat slug={slug} showDemoQuestions={slug === channelsDemo?.slug} />
   </main>
 }

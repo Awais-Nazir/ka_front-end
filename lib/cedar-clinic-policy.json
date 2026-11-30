@@ -1,0 +1,57 @@
+{
+  "width": 480,
+  "height": 620,
+  "sectionLeft": 33,
+  "sectionWidth": 414,
+  "sectionHeight": 112,
+  "sectionStart": 155,
+  "sectionStep": 127,
+  "pages": [
+    {
+      "title": "Changing an appointment",
+      "sections": [
+        {
+          "id": "notice",
+          "title": "Notice for cancellations and changes",
+          "text": "Give at least 24 hours’ notice to cancel or move a consultation, or 48 hours for a procedure. With less notice, you lose the booking deposit and pay a new deposit if you rebook.",
+          "example": "Can I rebook with 12 hours’ notice?"
+        },
+        {
+          "id": "late",
+          "title": "Arriving late",
+          "text": "There is a 10-minute grace period. After 10 minutes, reception checks if there is still time for the visit. If the clinic cannot see you, the visit counts as a late cancellation.",
+          "example": "What if I’m 15 minutes late?"
+        },
+        {
+          "id": "clinic",
+          "title": "If the clinic moves your appointment",
+          "text": "If the clinic cancels or reschedules, you can transfer your full deposit to a new date or ask for a full refund. The notice period does not apply.",
+          "example": "What if the clinic cancels?"
+        }
+      ]
+    },
+    {
+      "title": "Deposits and refunds",
+      "sections": [
+        {
+          "id": "deposit",
+          "title": "How the deposit is applied",
+          "text": "Your booking deposit goes toward the visit total when you attend. If you move your visit with enough notice, the deposit carries over to the new date. Each deposit covers one booking.",
+          "example": "Does my deposit go toward the bill?"
+        },
+        {
+          "id": "refund",
+          "title": "Refund eligibility and timing",
+          "text": "If you cancel with enough notice, the clinic refunds the deposit to your original payment method. Allow 5 to 7 business days after reception confirms the refund.",
+          "example": "When will my refund arrive?"
+        },
+        {
+          "id": "receipt",
+          "title": "Itemized receipts",
+          "text": "Request an itemized receipt from reception after your visit. Include your booking reference and visit date. The clinic sends it within two business days.",
+          "example": "Can I get an itemized receipt?"
+        }
+      ]
+    }
+  ]
+}

@@ -23,7 +23,7 @@ export function StatusBadge({ status, errorMessage }: StatusBadgeProps) {
     READY: {
       label: 'Ready',
       icon: CheckCircle,
-      className: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100',
+      className: 'bg-[var(--document-ready-background)] text-[color:var(--document-ready-text)]',
     },
     FAILED: {
       label: 'Failed',

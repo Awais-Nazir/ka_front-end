@@ -13,25 +13,10 @@
 }
 
 :root {
-  --folio-paper: #f6f1e7;
-  --folio-surface: #fcf8ef;
-  --folio-ink: #1b1a17;
-  --folio-muted-ink: #615a4e;
-  --folio-rule: #d7ccba;
-  --folio-control: #887d6b;
-  --folio-accent: #1f5c4a;
-  --folio-accent-hover: #184a3b;
-  --folio-accent-soft: #e3eee5;
-  --folio-muted-surface: #efe7d9;
-  --folio-clay: #c65d3b;
-  --folio-clay-ink: #8a3f28;
-  --folio-warning: #745017;
-  --folio-error: #8b3930;
-  --folio-info: #34545b;
   --folio-display: Fraunces, Georgia, Cambria, serif;
   --folio-body: 'Public Sans', Arial, sans-serif;
   --folio-control-radius: 8px;
   --folio-panel-radius: 12px;
-  --folio-shadow: 0 8px 24px #1b1a1710;
+  --folio-shadow: 0 8px 24px var(--folio-shadow-color);
   --folio-transition: 180ms ease-out;
 }

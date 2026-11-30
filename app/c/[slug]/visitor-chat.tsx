@@ -2,9 +2,10 @@
 
 import { useCallback } from 'react'
 import { HostedConversation } from '@/components/hosted/conversation'
+import { cedarClinicPassages } from '@/lib/cedar-clinic-example'
 import { hostedAnswer, hostedRequest, type AskHosted, type ConnectHosted, type HostedSession } from '@/lib/hosted'
 
-export function VisitorChat({ slug }: { slug: string }) {
+export function VisitorChat({ slug, showDemoQuestions }: { slug: string; showDemoQuestions: boolean }) {
   const connect = useCallback<ConnectHosted>(
     signal => hostedRequest<HostedSession>('/resolve', { slug }, signal),
     [slug],
@@ -13,5 +14,5 @@ export function VisitorChat({ slug }: { slug: string }) {
     (session, message, signal, onProgress) => hostedAnswer('/chat', { slug, session, message }, signal, onProgress),
     [slug],
   )
-  return <HostedConversation connect={connect} ask={ask} hosted />
+  return <HostedConversation connect={connect} ask={ask} hosted exampleQuestions={showDemoQuestions ? cedarClinicPassages : undefined} />
 }

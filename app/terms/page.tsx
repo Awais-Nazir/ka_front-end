@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { folioContactEmail, PublicInfoPage } from '@/components/public-info-page'
+import { PublicInfoPage } from '@/components/public-info-page'
+import { folioContactEmail, folioQuestionLink } from '@/lib/folio-contact'
 
 export const metadata: Metadata = { title: 'Terms · Folio' }
 
@@ -21,7 +22,7 @@ export default function TermsPage() {
     </section>
     <section>
       <h2>Questions</h2>
-      <p>Contact <a href={`mailto:${folioContactEmail}`}>{folioContactEmail}</a> about your account or these terms. Read the <Link href="/privacy">privacy notice</Link> for information about how Folio handles data.</p>
+      <p>Contact <a href={folioQuestionLink}>{folioContactEmail}</a> about your account or these terms. Read the <Link href="/privacy">privacy notice</Link> for information about how Folio handles data.</p>
     </section>
   </PublicInfoPage>
 }

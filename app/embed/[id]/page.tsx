@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
+import { channelsDemo } from '@/lib/channels-demo'
 import { isWidgetAccent, isWidgetIcon } from '@/lib/widget'
 import { WidgetChat } from './widget-chat'
 
@@ -15,5 +16,6 @@ export default async function EmbedPage({ params }: { params: Promise<{ id: stri
   const accent = request.get('x-folio-widget-accent')
   const icon = request.get('x-folio-widget-icon')
   if (!origin || !isWidgetAccent(accent)) notFound()
-  return <WidgetChat id={id} origin={origin} accent={accent} icon={isWidgetIcon(icon) ? icon : 'chat'} />
+  return <WidgetChat id={id} origin={origin} accent={accent} icon={isWidgetIcon(icon) ? icon : 'chat'}
+    showDemoQuestions={id === channelsDemo?.widgetId && origin === channelsDemo.origin} />
 }

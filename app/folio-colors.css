@@ -1,0 +1,256 @@
+/* Edit homepage colors and shared UI colors here. :root is light mode.
+   Dark mode overrides only the colors that change. Demo artwork colors stay fixed across modes. */
+:root {
+  /* Shared app controls */
+  --background: #f7f8fa;
+  --foreground: #191c24;
+  --card: #ffffff;
+  --card-foreground: #191c24;
+  --popover: #ffffff;
+  --popover-foreground: #191c24;
+  --primary: #3248c9;
+  --primary-foreground: #ffffff;
+  --secondary: #e9edff;
+  --secondary-foreground: #273da2;
+  --muted: #eff1f4;
+  --muted-foreground: #505665;
+  --accent: #e9ecf0;
+  --accent-foreground: #191c24;
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: #ffffff;
+  --border: #dcdfe6;
+  --input: #b9bec9;
+  --ring: #566ddb;
+
+  /* Folio brand colors */
+  --folio-paper: #f6f1e7;
+  --folio-surface: #fcf8ef;
+  --folio-ink: #1b1a17;
+  --folio-muted-ink: #615a4e;
+  --folio-rule: #d7ccba;
+  --folio-control: #887d6b;
+  --folio-accent: #1f5c4a;
+  --folio-accent-hover: #184a3b;
+  --folio-accent-soft: #e3eee5;
+  --folio-muted-surface: #efe7d9;
+  --folio-clay: #c65d3b;
+  --folio-clay-ink: #8a3f28;
+  --folio-warning: #745017;
+  --folio-error: #8b3930;
+  --folio-info: #34545b;
+  --folio-white: #fff;
+  --folio-transparent: transparent;
+  --folio-shadow-color: #1b1a1710;
+
+  /* Homepage base, navigation, hero, and interactive demo */
+  --home-page-background: #fafbf8;
+  --home-panel-background: var(--folio-white);
+  --home-text: #152420;
+  --home-muted-text: #52635a;
+  --home-border: #d9e3dc;
+  --home-control-border: #7a9183;
+  --home-accent: #165b45;
+  --home-accent-hover: #104533;
+  --home-accent-text: var(--folio-white);
+  --home-tint-background: #e7f1e6;
+  --home-section-background: #f0f5ed;
+  --home-pdf-viewer-background: #e7ebe7;
+  --home-panel-shadow-color: #112e2011;
+
+  /* How it works */
+  --how-card-background: var(--folio-paper);
+  --how-panel-background: var(--folio-surface);
+  --how-text: var(--folio-ink);
+  --how-muted-text: var(--folio-muted-ink);
+  --how-border: var(--folio-rule);
+  --how-accent: var(--folio-accent);
+  --how-illustration-background: var(--folio-accent-soft);
+  --document-ready-background: oklch(96.2% 0.044 156.743);
+  --document-ready-text: oklch(44.8% 0.119 151.328);
+
+  /* Sharing channels */
+  --channel-background: var(--folio-paper);
+  --channel-panel-background: var(--folio-surface);
+  --channel-text: var(--folio-ink);
+  --channel-muted-text: var(--folio-muted-ink);
+  --channel-border: var(--folio-rule);
+  --channel-control-border: var(--folio-control);
+  --channel-accent: var(--folio-accent);
+  --channel-accent-text: var(--folio-white);
+  --channel-tint-background: var(--folio-accent-soft);
+  --channel-link-accent: var(--folio-clay-ink);
+
+  /* Pricing and upgrade dialog */
+  --pricing-background: #f0f5ee;
+  --pricing-text: #10261c;
+  --pricing-muted-text: #4b6256;
+  --pricing-accent: #0f5a3c;
+  --pricing-accent-hover: #0a472e;
+  --pricing-accent-text: #f0f5ee;
+  --pricing-border: rgba(16, 38, 28, .15);
+  --pricing-strong-border: rgba(16, 38, 28, .38);
+  --pricing-control-border: #71877a;
+  --pricing-highlight-background: #e6eee3;
+  --pricing-error-text: #a33128;
+
+  /* FAQ */
+  --faq-background: var(--folio-paper);
+  --faq-text: var(--folio-ink);
+  --faq-muted-text: var(--folio-muted-ink);
+  --faq-accent: var(--folio-accent);
+  --faq-accent-hover: var(--folio-accent-hover);
+  --faq-accent-text: var(--folio-surface);
+  --faq-border: var(--folio-rule);
+
+  /* Landing and auth footers */
+  --footer-background: var(--folio-paper);
+  --footer-text: var(--folio-ink);
+  --footer-muted-text: var(--folio-muted-ink);
+  --footer-border: var(--folio-rule);
+  --footer-accent: var(--folio-accent);
+  --footer-accent-hover: var(--folio-accent-hover);
+  --footer-accent-text: var(--folio-paper);
+
+  /* PDF preview and dialog backdrop */
+  --home-pdf-page-background: var(--folio-white);
+  --home-pdf-page-shadow-color: #15242026;
+  --home-pdf-highlight-border: #3b7952;
+  --home-pdf-highlight-background: #cdebc8;
+  --home-dialog-backdrop: color-mix(in oklab, #000 50%, var(--folio-transparent));
+
+  /* Video player controls */
+  --home-video-background: #101913;
+  --home-video-control-text: #f5faf7;
+  --home-video-controls-background: #12221cf0;
+  --home-video-dot-background: #a0ada5;
+  --home-video-dot-border: #243d31;
+  --home-video-active-dot-background: #5f7568;
+  --home-video-progress-and-focus: #b4eed3;
+  --home-video-control-hover-background: #2d493a;
+  --home-video-control-hover-text: var(--folio-white);
+
+  /* Phone and laptop illustrations */
+  --device-phone-frame-border: #788077;
+  --device-phone-frame-background: #191e1b;
+  --device-phone-shadow-color: #151a1640;
+  --device-laptop-screen-border: #87928a;
+  --device-laptop-screen-background: #171c19;
+  --device-laptop-screen-edge-glint: #b4c1b445;
+  --device-laptop-camera-highlight: #9eaaa2;
+  --device-laptop-camera-midtone: #46564c;
+  --device-laptop-camera-edge: #242c26;
+  --device-laptop-base-top: #c6cdc7;
+  --device-laptop-base-trim: #a8b2a9;
+  --device-laptop-base-face: #7d8980;
+  --device-laptop-base-lower-edge: #56635b;
+  --device-laptop-base-bottom: #3c4941;
+  --device-laptop-shadow-color: #151a1645;
+  --device-laptop-notch-top: #444f47;
+  --device-laptop-notch-bottom: #727f75;
+
+  /* Closing section */
+  --closing-background: var(--folio-accent);
+  --closing-text: var(--folio-paper);
+  --closing-muted-text: #e6eee1;
+  --closing-button-background: var(--folio-paper);
+  --closing-button-hover-background: var(--folio-surface);
+  --closing-button-text: var(--folio-accent);
+  --closing-pdf-top-edge: #b0c9b9;
+  --closing-pdf-passage-highlight: #efd5c7;
+  --closing-question-border: #a4c4b0;
+
+  /* The custom cursor is a self-contained SVG image, so its colors live in the URL. */
+  --channel-launch-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%231f5c4a' stroke='%23fff'/%3E%3Cpath d='M7.5 16.5l9-9m-8 0h8v8' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 12 12;
+}
+
+.dark {
+  /* Shared app controls */
+  --background: #161719;
+  --foreground: #f1f2f4;
+  --card: #202124;
+  --card-foreground: #f1f2f4;
+  --popover: #242528;
+  --popover-foreground: #f1f2f4;
+  --primary: #acbaff;
+  --primary-foreground: #161927;
+  --secondary: #303136;
+  --secondary-foreground: #e3e6f7;
+  --muted: #2a2b2f;
+  --muted-foreground: #b6b8c0;
+  --accent: #303136;
+  --accent-foreground: #f1f2f4;
+  --destructive: #ee9b9b;
+  --destructive-foreground: #291414;
+  --border: #3d3f45;
+  --input: #666971;
+  --ring: #aab7fa;
+
+  /* Homepage base, navigation, hero, and interactive demo */
+  --home-page-background: #161d19;
+  --home-panel-background: #202924;
+  --home-text: #eff6ef;
+  --home-muted-text: #b6c6bd;
+  --home-border: #42544a;
+  --home-control-border: #809789;
+  --home-accent: #a4d5bb;
+  --home-accent-hover: #c0e9d0;
+  --home-accent-text: #152420;
+  --home-tint-background: #283b30;
+  --home-section-background: #1b281f;
+  --home-pdf-viewer-background: #161e19;
+  --home-panel-shadow-color: #0a140e66;
+
+  /* How it works */
+  --how-card-background: #253027;
+  --how-panel-background: #222b24;
+  --how-text: #f5f1e8;
+  --how-muted-text: #d0c7b7;
+  --how-border: #657064;
+  --how-accent: #b1dac3;
+  --how-illustration-background: #2b4134;
+  --document-ready-background: oklch(39.3% 0.095 152.535);
+  --document-ready-text: oklch(96.2% 0.044 156.743);
+
+  /* Sharing channels */
+  --channel-background: #212720;
+  --channel-panel-background: #282f27;
+  --channel-text: #f5f1e8;
+  --channel-muted-text: #d3cabb;
+  --channel-border: #53594a;
+  --channel-control-border: #9b9e8c;
+  --channel-accent: #b4ddc7;
+  --channel-accent-text: #182c23;
+  --channel-tint-background: #304439;
+  --channel-link-accent: #ffc3a8;
+
+  /* Pricing and upgrade dialog */
+  --pricing-background: #0f1a15;
+  --pricing-text: #e4eee8;
+  --pricing-muted-text: #a3b5ab;
+  --pricing-accent: #6fd3a0;
+  --pricing-accent-hover: #8be5b8;
+  --pricing-accent-text: #0f1a15;
+  --pricing-border: rgba(255, 255, 255, .15);
+  --pricing-strong-border: rgba(255, 255, 255, .38);
+  --pricing-control-border: #70877a;
+  --pricing-highlight-background: #17271e;
+  --pricing-error-text: #ffb4a8;
+
+  /* FAQ */
+  --faq-background: #1c251f;
+  --faq-text: var(--home-text);
+  --faq-muted-text: var(--home-muted-text);
+  --faq-accent: var(--home-accent);
+  --faq-accent-hover: var(--home-accent-hover);
+  --faq-accent-text: var(--home-accent-text);
+  --faq-border: var(--home-border);
+
+  /* Landing and auth footers */
+  --footer-background: var(--folio-ink);
+  --footer-text: var(--folio-paper);
+  --footer-muted-text: #e6ddcf;
+  --footer-border: #534c40;
+  --footer-accent: #a4d5bb;
+  --footer-accent-hover: #c0e9d0;
+  --footer-accent-text: var(--folio-ink);
+}

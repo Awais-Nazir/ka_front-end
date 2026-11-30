@@ -5,6 +5,10 @@ export const widgetAccents = {
   charcoal: { name: 'Charcoal', color: '#303740' },
 } as const
 
+export function widgetEmbedCode(scriptUrl: string, botId: string) {
+  return `<script src="${scriptUrl}" data-folio-bot="${botId}" defer></script>`
+}
+
 export type AccentPreset = keyof typeof widgetAccents
 export type WidgetAccent = AccentPreset | `#${string}`
 

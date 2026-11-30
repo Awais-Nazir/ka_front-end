@@ -2,8 +2,6 @@ import type { ReactNode } from 'react'
 import { Brand } from '@/components/brand'
 import { BackLink } from '@/components/dashboard/page-header'
 
-export const folioContactEmail = 'hello@awaisnazir.tech'
-
 export function PublicInfoPage({ title, children }: { title: string; children: ReactNode }) {
   return <div className="site">
     <header className="site-header"><div className="site-wrap header-inner"><Brand /></div></header>

@@ -1,0 +1,87 @@
+.folio-how {
+  padding-block: clamp(38px, 6vw, 82px);
+  color: var(--how-text);
+  font-family: var(--folio-body);
+}
+
+.folio-home .folio-how > h2 { font: 560 clamp(33px, 4.6vw, 54px)/1.18 var(--folio-display); letter-spacing: -.035em; }
+.folio-how-route { position: relative; margin-top: clamp(24px, 4vw, 44px); }
+.folio-how-route > svg { position: absolute; pointer-events: none; stroke: var(--how-accent); fill: none; }
+.folio-how-route > svg line { stroke-width: 1.5; }
+.folio-how-route-wide { inset: 0 auto auto 0; width: calc(54% + 48px); height: 44px; }
+.folio-how-route-narrow { display: none; }
+
+.folio-how-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 24px;
+}
+
+.folio-how-steps > li { display: grid; align-content: start; gap: 11px; min-width: 0; }
+.folio-how-number { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--how-accent); border-radius: 50%; background: var(--home-page-background); color: var(--how-accent); font: 560 30px/1 var(--folio-display); }
+.folio-home .folio-how-steps h3 { text-wrap: initial; font: 570 clamp(23px, 2.65vw, 35px)/1.15 var(--folio-display); letter-spacing: -.02em; }
+.folio-how-steps li > div > p { margin-top: 4px; color: var(--how-muted-text); font-size: 16px; }
+.folio-how-steps figure, .folio-how-signup { margin-top: 18px; }
+
+.folio-how-signup { position: relative; display: grid; gap: 12px; width: min(100%, 280px); padding: 18px; border: 1px solid var(--how-border); border-radius: 12px; background: var(--how-card-background); }
+.folio-how-email { display: flex; align-items: center; gap: 8px; color: var(--how-muted-text); font-size: 16px; }
+.folio-how-email svg { flex: none; color: var(--how-accent); }
+.folio-how-signup .folio-how-cta { height: auto; padding-block: 8px; white-space: normal; text-align: center; }
+.folio-how-cta svg { flex: none; }
+.folio-how-check { position: absolute; inset: -10px 5px auto auto; display: grid; width: 32px; height: 32px; place-items: center; border: 2px solid var(--home-page-background); border-radius: 50%; background: var(--folio-accent); color: var(--folio-white); }
+
+.folio-how-upload { width: min(100%, 300px); }
+.folio-how-upload .folio-how-dropzone { display: grid; justify-items: center; gap: 8px; border-color: var(--how-border); background: var(--how-panel-background); color: var(--how-text); font-size: 16px; }
+.folio-how-file { color: var(--how-accent); }
+.folio-how-progress { width: min(100%, 135px); height: 5px; overflow: hidden; border-radius: 10px; background: var(--how-illustration-background); }
+.folio-how-progress > span { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--how-accent); transform-origin: left; }
+.folio-how-document { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; padding: 9px 0 4px 4px; color: var(--how-text); font-size: 16px; }
+.folio-how-filename { flex-basis: 100%; overflow-wrap: anywhere; }
+.folio-how-private { display: inline-flex; align-items: center; gap: 5px; color: var(--how-muted-text); font-size: 14px; }
+.folio-how-ready { flex: none; }
+
+.folio-how-share { --device-screen-background: var(--how-panel-background); --device-home-indicator: var(--how-border); padding: 13px; border: 1px solid var(--how-border); border-radius: 14px; background: var(--how-illustration-background); }
+.folio-how-share-tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 12px; align-items: end; }
+.folio-how-share .folio-how-phone { width: min(100%, 150px); }
+.folio-how-phone .folio-device-phone-screen { justify-content: center; padding-inline: 7px; }
+.folio-how-link-bubble { padding: 8px; border-radius: 8px 8px 2px 8px; background: var(--how-illustration-background); color: var(--how-accent); font-size: 16px; font-weight: 620; line-height: 1.25; overflow-wrap: anywhere; }
+
+.folio-how-browser { display: flex; width: 100%; min-height: 128px; aspect-ratio: 16 / 10; flex-direction: column; gap: 9px; padding: 7px; border-radius: 5px; background: var(--how-panel-background); }
+.folio-how-browser-bar { display: flex; align-items: center; min-height: 23px; padding-bottom: 5px; border-bottom: 1px solid var(--how-border); color: var(--how-muted-text); }
+.folio-how-site-label { padding-inline: 3px; color: var(--how-text); font-size: 16px; font-weight: 620; line-height: 1.35; }
+.folio-how-chat-bubble { display: grid; width: 40px; height: 40px; flex: none; place-items: center; align-self: flex-end; margin-top: auto; border-radius: 50%; background: var(--folio-accent); color: var(--folio-white); }
+
+.folio-how-both { display: grid; grid-column: 1 / -1; justify-items: center; color: var(--how-accent); }
+.folio-how-both > span { display: grid; width: 36px; height: 34px; place-items: center; border: 1px solid var(--how-border); border-radius: 8px; background: var(--how-panel-background); }
+.folio-how-both svg { display: block; }
+.folio-how-both > svg { width: 100%; height: 28px; stroke: currentColor; stroke-width: 1.2; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-how[data-entered] .folio-how-route > svg line { animation: folio-how-draw 1.45s ease-out both; }
+  .folio-how[data-entered] .folio-how-check { animation: folio-how-appear 300ms .27s ease-out both; }
+  .folio-how[data-entered] .folio-how-file { animation: folio-how-drop 350ms .58s ease-out both; }
+  .folio-how[data-entered] .folio-how-progress > span { animation: folio-how-fill 500ms .92s ease-out both; }
+  .folio-how[data-entered] .folio-how-ready { animation: folio-how-appear 250ms 1.42s ease-out both; }
+  .folio-how[data-entered] .folio-how-link-bubble { animation: folio-how-appear 300ms 1.62s ease-out both; }
+  .folio-how[data-entered] .folio-how-chat-bubble { animation: folio-how-appear 300ms 1.95s ease-out both; }
+}
+@keyframes folio-how-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes folio-how-appear { from { opacity: 0; transform: translateY(5px) scale(.94); } }
+@keyframes folio-how-drop { from { opacity: 0; transform: translateY(-15px); } }
+@keyframes folio-how-fill { from { transform: scaleX(0); } }
+
+@media (max-width: 840px) {
+  .folio-how-route-wide { display: none; }
+  .folio-how-route-narrow { display: block; inset: 22px auto 14px 1px; width: 42px; height: calc(100% - 36px); }
+  .folio-how-steps { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .folio-how-steps > li { grid-template-columns: 44px minmax(0, 1fr); gap: clamp(10px, 3vw, 20px); }
+  .folio-how-steps > li > div { min-width: 0; }
+  .folio-how-steps figure, .folio-how-signup { margin-top: 14px; }
+  .folio-how-share { max-width: 520px; }
+}
+
+@media (max-width: 560px) {
+  .folio-how-share-tiles { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  .folio-how-both { display: none; }
+}

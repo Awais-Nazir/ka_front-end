@@ -4,6 +4,7 @@ import { ReactNode } from 'react'
 import { useAuth } from './auth-context'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
+import { folioQuestionLink } from './folio-contact'
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading, authError, logout } = useAuth()
@@ -31,6 +32,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
         <div className="flex gap-4">
           <button type="button" className="underline" onClick={() => window.location.reload()}>Try again</button>
           <button type="button" className="underline" onClick={() => void logout()}>Sign out</button>
+          <a className="underline" href={folioQuestionLink}>Email Awais</a>
         </div>
       </main>
     )

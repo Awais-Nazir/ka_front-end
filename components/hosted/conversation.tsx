@@ -1,13 +1,15 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type Ref } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { ArrowUp, CircleAlert, FileText, RotateCcw, ShieldCheck, X } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { normalizeDemoQuestion } from '@/lib/cedar-clinic-example'
 import { HostedRequestError, type AskHosted, type ChatProfile, type ConnectHosted, type HostedReply, type HostedSession, type ReplyStage } from '@/lib/hosted'
 import { MAX_QUESTION_LENGTH } from '@/lib/usage'
 import { isWidgetIcon, widgetColor, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
 import { WidgetGlyph } from './widget-glyph'
+import { DemoQuestionChoices, DemoQuestionInput, type DemoQuestion } from './demo-questions'
 
 const progressLabels: Record<ReplyStage, string> = {
   searching: 'Checking the documents…',
@@ -45,7 +47,7 @@ function chatIssue(error: unknown, connecting = false): ChatIssue {
 }
 
 export function HostedConversation({
-  connect, ask, sample, accent, icon, preview = false, embedded = false, hosted = false, onClose, closeRef,
+  connect, ask, sample, accent, icon, preview = false, embedded = false, hosted = false, onClose, closeRef, exampleQuestions,
 }: ConversationMode & {
   accent?: WidgetAccent
   icon?: WidgetIcon
@@ -54,6 +56,7 @@ export function HostedConversation({
   hosted?: boolean
   onClose?: () => void
   closeRef?: Ref<HTMLButtonElement>
+  exampleQuestions?: readonly DemoQuestion[]
 }) {
   const [connected, setConnected] = useState<HostedSession>()
   const session = sample ? { ...sample, session: '' } : connected
@@ -67,6 +70,7 @@ export function HostedConversation({
   const [dataOpen, setDataOpen] = useState(false)
   const inFlight = useRef<AbortController | null>(null)
   const transcript = useRef<HTMLDivElement>(null)
+  const demoInput = useRef<HTMLInputElement>(null)
   const followNewMessages = useRef(true)
   const privacyId = useId()
   const privacyDetailsId = useId()
@@ -77,6 +81,9 @@ export function HostedConversation({
   const glyph = icon ?? (isWidgetIcon(session?.icon) ? session.icon : 'chat')
   const needsReconnect = questionError?.kind === 'reconnect'
   const publicChat = !preview && !sample
+  const remainingExamples = exampleQuestions?.filter(({ example }) =>
+    !messages.some(({ question }) => normalizeDemoQuestion(question) === normalizeDemoQuestion(example)),
+  )
 
   useEffect(() => {
     if (!connect) return
@@ -109,9 +116,8 @@ export function HostedConversation({
     setAttempt(value => value + 1)
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const question = draft.trim()
+  async function sendQuestion(text: string) {
+    const question = text.trim()
     if (!question || !session || inFlight.current || needsReconnect) return
     followNewMessages.current = true
     if (sample) {
@@ -146,6 +152,7 @@ export function HostedConversation({
 
   return (
     <section className={'folio-conversation folio-conversation--' + mode}
+      data-demo-questions={exampleQuestions ? '' : undefined}
       style={{ '--folio-chat-accent': color, '--folio-chat-on-accent': widgetInk(color) } as CSSProperties}
       aria-label={preview || sample ? 'Public chat preview' : 'Visitor chat'}>
       <header className="folio-chat-header">
@@ -216,10 +223,24 @@ export function HostedConversation({
         )}
       </div>
 
-      {session && <form onSubmit={submit} className="folio-chat-compose">
+      {session && <form onSubmit={event => {
+        event.preventDefault()
+        void sendQuestion(draft)
+      }} className="folio-chat-compose">
+        {!!remainingExamples?.length && <div className="folio-chat-examples">
+          <p>Example questions</p>
+          <DemoQuestionChoices questions={remainingExamples} disabled={!!pendingQuestion || needsReconnect}
+            onAsk={(question, restoreFocus) => {
+              if (restoreFocus) demoInput.current?.focus()
+              void sendQuestion(question)
+            }} />
+        </div>}
         <label htmlFor={inputId}>Your question</label>
         <div className="folio-chat-entry">
-          <textarea id={inputId} aria-describedby={privacyId} dir="auto"
+          {remainingExamples ? <DemoQuestionInput id={inputId} inputRef={demoInput} descriptionId={privacyId}
+            draft={draft} onChange={setDraft} onAsk={question => void sendQuestion(question)} questions={remainingExamples}
+            maxLength={MAX_QUESTION_LENGTH} busy={!!pendingQuestion} disabled={needsReconnect} />
+          : <textarea id={inputId} aria-describedby={privacyId} dir="auto"
             rows={1} enterKeyHint="send" maxLength={MAX_QUESTION_LENGTH} value={draft}
             onChange={event => setDraft(event.target.value)}
             onKeyDown={event => {
@@ -228,7 +249,7 @@ export function HostedConversation({
               event.currentTarget.form?.requestSubmit()
             }}
             placeholder={pendingQuestion ? 'Waiting for an answer…' : 'Type a question…'} readOnly={!!pendingQuestion}
-          />
+          />}
           <Button aria-label="Send question" type="submit" className="folio-chat-send"
             disabled={!draft.trim() || !!pendingQuestion || needsReconnect}>
             Send <ArrowUp aria-hidden="true" />

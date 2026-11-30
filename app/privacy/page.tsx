@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { folioContactEmail, PublicInfoPage } from '@/components/public-info-page'
+import { PublicInfoPage } from '@/components/public-info-page'
+import { folioContactEmail, folioQuestionLink } from '@/lib/folio-contact'
 
 export const metadata: Metadata = { title: 'Privacy · Folio' }
 
@@ -20,7 +21,7 @@ export default function PrivacyPage() {
     </section>
     <section>
       <h2>Retention and requests</h2>
-      <p>You can remove documents and private chats from your workspace or request account deletion in Settings. Encrypted recovery copies follow a rolling backup schedule. For a request to access or correct information, or for help with deletion, email <a href={`mailto:${folioContactEmail}`}>{folioContactEmail}</a>. Include the affected account email or chat link and leave out any sensitive details.</p>
+      <p>You can remove documents and private chats from your workspace or request account deletion in Settings. Encrypted recovery copies follow a rolling backup schedule. For a request to access or correct information, or for help with deletion, email <a href={folioQuestionLink}>{folioContactEmail}</a>. Include the affected account email or chat link and leave out any sensitive details.</p>
     </section>
   </PublicInfoPage>
 }

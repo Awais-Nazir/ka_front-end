@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import './folio-colors.css'
 import './editorial.css'
 import './folio-tokens.css'
 import '@/components/hosted/conversation.css'

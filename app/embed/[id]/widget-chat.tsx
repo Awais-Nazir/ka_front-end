@@ -3,10 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { HostedConversation } from '@/components/hosted/conversation'
 import { API_BASE_URL } from '@/lib/api'
+import { cedarClinicPassages } from '@/lib/cedar-clinic-example'
 import { hostedAnswer, hostedRequest, type AskHosted, type ConnectHosted, type HostedSession } from '@/lib/hosted'
 import { widgetColor, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
 
-export function WidgetChat({ id, origin, accent, icon }: { id: string; origin: string; accent: WidgetAccent; icon: WidgetIcon }) {
+export function WidgetChat({ id, origin, accent, icon, showDemoQuestions }: {
+  id: string; origin: string; accent: WidgetAccent; icon: WidgetIcon; showDemoQuestions: boolean
+}) {
   const [openCount, setOpenCount] = useState(0)
   const closeButton = useRef<HTMLButtonElement>(null)
   const path = `/widget/${id}` as const
@@ -40,7 +43,7 @@ export function WidgetChat({ id, origin, accent, icon }: { id: string; origin: s
     }
 
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') close()
+      if (event.key === 'Escape' && !event.defaultPrevented) close()
     }
 
     addEventListener('message', receive)
@@ -68,7 +71,8 @@ export function WidgetChat({ id, origin, accent, icon }: { id: string; origin: s
 
   return (
     <main className="folio-chat-frame">
-      {openCount > 0 && <HostedConversation connect={connect} ask={ask} accent={accent} icon={icon} embedded onClose={close} closeRef={closeButton} />}
+      {openCount > 0 && <HostedConversation connect={connect} ask={ask} accent={accent} icon={icon} embedded onClose={close}
+        closeRef={closeButton} exampleQuestions={showDemoQuestions ? cedarClinicPassages : undefined} />}
     </main>
   )
 }

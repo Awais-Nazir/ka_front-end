@@ -1,0 +1,112 @@
+.folio-site-footer, .folio-compact-footer {
+  background: var(--footer-background);
+  color: var(--footer-text);
+  font-family: var(--folio-body);
+}
+
+.folio-site-footer { padding-block: 64px; }
+
+.folio-footer-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.9fr) minmax(0, .95fr);
+  gap: clamp(24px, 3.33vw, 48px);
+  align-items: start;
+}
+
+.folio-footer-attribution { display: flex; align-items: center; gap: 16px; }
+.folio-footer-attribution p { max-width: 22ch; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+
+.folio-footer-photo {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+
+.folio-footer-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, .7fr);
+  gap: 24px;
+}
+
+.folio-home .folio-footer-nav h2 {
+  padding: 0;
+  margin-bottom: 4px;
+  color: var(--footer-muted-text);
+  font: 650 .875rem/1.5 var(--folio-body);
+  letter-spacing: normal;
+}
+
+:is(.folio-site-footer, .folio-compact-footer) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+:is(.folio-site-footer, .folio-compact-footer) a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+:is(.folio-site-footer, .folio-compact-footer) a:focus-visible {
+  outline: 2px solid var(--footer-accent);
+  outline-offset: 3px;
+}
+
+.folio-site-footer a.folio-footer-email {
+  margin-top: 8px;
+  color: var(--footer-accent);
+  font-weight: 650;
+}
+
+.folio-site-footer .folio-footer-brand .brand {
+  color: inherit;
+  font: 650 2rem/1.1 var(--folio-display);
+  letter-spacing: -.06em;
+}
+.folio-site-footer .folio-footer-brand .brand > span { color: var(--footer-accent); }
+
+.folio-footer-brand p {
+  max-width: 24ch;
+  margin-top: 8px;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.folio-footer-copyright {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--footer-border);
+  color: var(--footer-muted-text);
+  font-size: .875rem;
+}
+
+.folio-compact-footer { border-top: 1px solid var(--footer-border); }
+.folio-compact-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 24px;
+  padding-block: 8px;
+}
+
+@media (max-width: 900px) {
+  .folio-site-footer { padding-block: 40px; }
+  .folio-footer-columns { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .folio-footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  .folio-site-footer a.folio-footer-email {
+    width: 100%;
+    justify-content: center;
+    margin-top: 16px;
+    padding-inline: 16px;
+    border-radius: var(--folio-control-radius);
+    background: var(--footer-accent);
+    color: var(--footer-accent-text);
+  }
+  .folio-site-footer a.folio-footer-email:hover { background: var(--footer-accent-hover); }
+}

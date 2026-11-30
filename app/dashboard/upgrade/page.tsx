@@ -2,10 +2,9 @@
 
 import { BackLink, dashboardCard, dashboardPage, PageHeader } from '@/components/dashboard/page-header'
 import { Button } from '@/components/ui/button'
-import { upgradeRequestLink, useProductInfo } from '@/lib/product-info'
+import { upgradeRequestLink } from '@/lib/folio-contact'
 
 export default function UpgradePage() {
-  const product = useProductInfo()
   const number = process.env.NEXT_PUBLIC_FOLIO_BILLING_WHATSAPP?.trim().replace(/^\+/, '')
   const whatsapp = number && /^[1-9]\d{7,14}$/.test(number)
     ? `https://wa.me/${number}?text=${encodeURIComponent('Hi, I’d like to ask about upgrading my Folio workspace.')}`
@@ -20,7 +19,7 @@ export default function UpgradePage() {
         <p className="text-sm text-muted-foreground">Include the email you use on Folio and roughly how many customer questions you expect.</p>
         <div className="flex flex-wrap gap-2">
           {whatsapp && <Button asChild><a href={whatsapp} target="_blank" rel="noreferrer">Ask on WhatsApp</a></Button>}
-          <Button asChild variant={whatsapp ? 'outline' : 'default'}><a href={upgradeRequestLink(product?.support_email)}>Email Folio</a></Button>
+          <Button asChild variant={whatsapp ? 'outline' : 'default'}><a href={upgradeRequestLink()}>Email Awais</a></Button>
         </div>
       </section>
       <section className={dashboardCard + ' space-y-3'}>

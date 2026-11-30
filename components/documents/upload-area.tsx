@@ -6,6 +6,7 @@ import {toast} from 'sonner'
 import { useDocuments } from '@/lib/documents-context'
 import { Button } from '@/components/ui/button'
 import { Upload } from 'lucide-react'
+import { PdfDropzone } from './pdf-dropzone'
 
 export function UploadArea() {
   const info = useProductInfo()
@@ -62,16 +63,12 @@ export function UploadArea() {
   }
 
   return (
-    <div
+    <PdfDropzone
       onDragEnter={handleDrag}
       onDragLeave={handleDrag}
       onDragOver={handleDrag}
       onDrop={handleDrop}
-      className={`rounded-2xl border border-dashed px-4 py-6 text-center transition-colors motion-reduce:transition-none sm:px-8 sm:py-8 ${
-        isDragActive
-          ? 'border-primary bg-primary/5'
-          : 'border-muted-foreground/25 bg-card'
-      }`}
+      dragging={isDragActive}
     >
       <input
         ref={fileInputRef}
@@ -111,6 +108,6 @@ export function UploadArea() {
         }
       }}>Try the sample PDF</Button>
       </div>
-    </div>
+    </PdfDropzone>
   )
 }
