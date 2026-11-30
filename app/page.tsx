@@ -51,7 +51,7 @@ export default function Home() {
             <Button asChild variant="outline" className="folio-secondary">
               <Link href={start} onClick={closeMenu}>{isAuthenticated ? 'Workspace' : 'Get started'}</Link>
             </Button>
-            <ThemeSwitch />
+            <ThemeSwitch menuClassName="folio-home-theme-menu" />
           </div>
         </nav>
       </div>

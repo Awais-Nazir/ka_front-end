@@ -1,0 +1,148 @@
+:root[data-home-palette='2']:not(.dark) :is(.folio-home, .folio-demo-preview, .folio-pricing-dialog, .folio-home-theme-menu) {
+  /* Rustic Charm source swatches */
+  --palette-cream: #fffcf2;
+  --palette-stone: #ccc5b9;
+  --palette-warm-gray: #403d39;
+  --palette-charcoal: #252422;
+  --palette-orange: #eb5e28;
+
+  /* Use a deeper orange for text and controls on cream. */
+  --palette-rust: color-mix(in srgb, var(--palette-orange) 61%, #511b0b);
+  --palette-orange-tint: color-mix(in srgb, var(--palette-orange) 14%, var(--palette-cream));
+  --palette-stone-tint: color-mix(in srgb, var(--palette-stone) 28%, var(--palette-cream));
+
+  --folio-paper: var(--palette-stone-tint);
+  --folio-surface: var(--palette-cream);
+  --folio-ink: var(--palette-charcoal);
+  --folio-muted-ink: var(--palette-warm-gray);
+  --folio-rule: var(--palette-stone);
+  --folio-control: color-mix(in srgb, var(--palette-warm-gray) 56%, var(--palette-stone));
+  --folio-accent: var(--palette-rust);
+  --folio-accent-hover: color-mix(in srgb, var(--folio-accent) 78%, var(--folio-ink));
+  --folio-accent-soft: var(--palette-orange-tint);
+
+  /* Shared controls, including the homepage's portaled color-mode menu */
+  --popover: var(--folio-surface);
+  --popover-foreground: var(--folio-ink);
+  --muted: var(--folio-paper);
+  --muted-foreground: var(--folio-muted-ink);
+  --accent: var(--folio-accent-soft);
+  --accent-foreground: var(--folio-ink);
+  --primary: var(--folio-accent);
+  --primary-foreground: var(--folio-surface);
+  --border: var(--folio-rule);
+  --input: var(--folio-control);
+  --ring: var(--folio-accent);
+
+  /* Homepage base and PDF preview */
+  --home-page-background: var(--folio-surface);
+  --home-panel-background: var(--folio-surface);
+  --home-text: var(--folio-ink);
+  --home-muted-text: var(--folio-muted-ink);
+  --home-border: var(--folio-rule);
+  --home-control-border: var(--folio-control);
+  --home-accent: var(--folio-accent);
+  --home-accent-hover: var(--folio-accent-hover);
+  --home-accent-text: var(--folio-surface);
+  --home-tint-background: var(--folio-accent-soft);
+  --home-section-background: var(--folio-paper);
+  --home-pdf-viewer-background: var(--palette-stone);
+  --home-panel-shadow-color: color-mix(in srgb, var(--folio-ink) 9%, transparent);
+  --home-pdf-page-shadow-color: color-mix(in srgb, var(--folio-ink) 17%, transparent);
+  --home-pdf-highlight-border: var(--folio-accent);
+  --home-pdf-highlight-background: color-mix(in srgb, var(--palette-orange) 22%, var(--folio-white));
+
+  /* How it works */
+  --how-card-background: var(--folio-paper);
+  --how-panel-background: var(--folio-surface);
+  --how-text: var(--folio-ink);
+  --how-muted-text: var(--folio-muted-ink);
+  --how-border: var(--folio-rule);
+  --how-accent: var(--folio-accent);
+  --how-illustration-background: var(--folio-paper);
+  --document-ready-background: var(--folio-accent-soft);
+  --document-ready-text: var(--folio-ink);
+
+  /* Sharing channels */
+  --channel-background: var(--folio-paper);
+  --channel-panel-background: var(--folio-surface);
+  --channel-text: var(--folio-ink);
+  --channel-muted-text: var(--folio-muted-ink);
+  --channel-border: var(--folio-rule);
+  --channel-control-border: var(--folio-control);
+  --channel-accent: var(--folio-accent);
+  --channel-accent-text: var(--folio-surface);
+  --channel-tint-background: color-mix(in srgb, var(--palette-stone) 55%, var(--folio-surface));
+  --channel-link-accent: var(--folio-accent-hover);
+  --channel-launch-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23252422' stroke='%23fffcf2'/%3E%3Cpath d='M7.5 16.5l9-9m-8 0h8v8' fill='none' stroke='%23fffcf2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 12 12;
+
+  /* Pricing and upgrade dialog */
+  --pricing-background: var(--folio-paper);
+  --pricing-text: var(--folio-ink);
+  --pricing-muted-text: var(--folio-muted-ink);
+  --pricing-accent: var(--folio-accent);
+  --pricing-accent-hover: var(--folio-accent-hover);
+  --pricing-accent-text: var(--folio-surface);
+  --pricing-border: var(--folio-rule);
+  --pricing-strong-border: var(--folio-control);
+  --pricing-control-border: var(--folio-control);
+  --pricing-highlight-background: var(--folio-accent-soft);
+
+  /* FAQ */
+  --faq-background: var(--folio-surface);
+  --faq-text: var(--folio-ink);
+  --faq-muted-text: var(--folio-muted-ink);
+  --faq-accent: var(--folio-accent);
+  --faq-accent-hover: var(--folio-accent-hover);
+  --faq-accent-text: var(--folio-surface);
+  --faq-border: var(--folio-rule);
+
+  /* Homepage footer */
+  --footer-background: var(--folio-paper);
+  --footer-text: var(--folio-ink);
+  --footer-muted-text: var(--folio-muted-ink);
+  --footer-border: var(--folio-rule);
+  --footer-accent: var(--folio-accent);
+  --footer-accent-hover: var(--folio-accent-hover);
+  --footer-accent-text: var(--folio-surface);
+
+  /* Video player */
+  --home-video-background: var(--folio-ink);
+  --home-video-control-text: var(--folio-surface);
+  --home-video-controls-background: var(--folio-ink);
+  --home-video-dot-background: var(--palette-stone);
+  --home-video-dot-border: var(--folio-ink);
+  --home-video-active-dot-background: var(--palette-warm-gray);
+  --home-video-progress-and-focus: var(--palette-orange);
+  --home-video-control-hover-background: var(--palette-warm-gray);
+  --home-video-control-hover-text: var(--folio-surface);
+
+  --device-phone-frame-border: var(--folio-control);
+  --device-phone-frame-background: var(--folio-ink);
+  --device-phone-shadow-color: color-mix(in srgb, var(--folio-ink) 25%, transparent);
+  --device-laptop-screen-border: var(--folio-control);
+  --device-laptop-screen-background: var(--folio-ink);
+  --device-laptop-screen-edge-glint: color-mix(in srgb, var(--palette-stone) 28%, transparent);
+  --device-laptop-camera-highlight: var(--palette-stone);
+  --device-laptop-camera-midtone: var(--folio-control);
+  --device-laptop-camera-edge: var(--palette-warm-gray);
+  --device-laptop-base-top: var(--palette-stone);
+  --device-laptop-base-trim: color-mix(in srgb, var(--palette-stone) 84%, var(--palette-warm-gray));
+  --device-laptop-base-face: var(--folio-control);
+  --device-laptop-base-lower-edge: var(--palette-warm-gray);
+  --device-laptop-base-bottom: var(--folio-ink);
+  --device-laptop-shadow-color: var(--device-phone-shadow-color);
+  --device-laptop-notch-top: var(--palette-warm-gray);
+  --device-laptop-notch-bottom: var(--folio-control);
+
+  /* Closing section */
+  --closing-background: var(--folio-ink);
+  --closing-text: var(--folio-surface);
+  --closing-muted-text: var(--palette-stone);
+  --closing-button-background: var(--folio-surface);
+  --closing-button-hover-background: var(--folio-accent-soft);
+  --closing-button-text: var(--folio-ink);
+  --closing-pdf-top-edge: var(--palette-orange);
+  --closing-pdf-passage-highlight: var(--folio-accent-soft);
+  --closing-question-border: var(--folio-control);
+}

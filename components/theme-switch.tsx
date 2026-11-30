@@ -5,7 +5,7 @@ import { useTheme } from 'next-themes'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
-export function ThemeSwitch({ showLabel = false }: { showLabel?: boolean }) {
+export function ThemeSwitch({ showLabel = false, menuClassName }: { showLabel?: boolean; menuClassName?: string }) {
   const { theme, setTheme } = useTheme()
   return <DropdownMenu>
     <DropdownMenuTrigger asChild>
@@ -16,7 +16,7 @@ export function ThemeSwitch({ showLabel = false }: { showLabel?: boolean }) {
         {showLabel && 'Color mode'}
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end">
+    <DropdownMenuContent align="end" className={menuClassName}>
       <DropdownMenuRadioGroup value={theme} onValueChange={setTheme} aria-label="Color mode">
         <DropdownMenuRadioItem value="light"><Sun size={16} aria-hidden="true" />Light</DropdownMenuRadioItem>
         <DropdownMenuRadioItem value="dark"><Moon size={16} aria-hidden="true" />Dark</DropdownMenuRadioItem>
