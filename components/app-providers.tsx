@@ -8,10 +8,12 @@ import { ClerkRootProvider } from '@/lib/clerk-auth-context'
 import { clerkEnabled } from '@/lib/auth-mode'
 import { DocumentsProvider } from '@/lib/documents-context'
 import { ChatProvider } from '@/lib/chat-context'
+import { cedarClinicChat, cedarClinicSite } from '@/lib/channels-demo'
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  if (pathname === '/c' || pathname.startsWith('/c/') || pathname.startsWith('/embed/')) return children
+  if (pathname === '/c' || pathname.startsWith('/c/') || pathname.startsWith('/embed/') ||
+    pathname === cedarClinicSite || pathname === cedarClinicChat) return children
 
   const content = <DocumentsProvider><ChatProvider>{children}<Toaster /></ChatProvider></DocumentsProvider>
   return <>

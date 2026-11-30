@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Copy, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { channelsDemo } from '@/lib/channels-demo'
+import { cedarClinicChat, cedarClinicSite, channelsDemo } from '@/lib/channels-demo'
 import { widgetInstallGuidePath } from '@/lib/widget-install-guides'
 import originalAnswer from '@/public/demos/channels-original.png'
 import updatedAnswer from '@/public/demos/channels-updated.png'
@@ -33,12 +33,12 @@ const channels = [
   ] },
 ] as const
 
-function CopyDetail({ label, value }: { label: string; value: string }) {
+function CopyDetail({ label, value, isLink = false }: { label: string; value: string; isLink?: boolean }) {
   const [status, setStatus] = useState<'ready' | 'copied' | 'manual'>('ready')
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value)
+      await navigator.clipboard.writeText(isLink ? new URL(value, window.location.origin).href : value)
       setStatus('copied')
     } catch {
       setStatus('manual')
@@ -60,13 +60,15 @@ function CopyDetail({ label, value }: { label: string; value: string }) {
   </div>
 }
 
-function ChannelStage({ id, demo, active }: { id: typeof channels[number]['id']; demo: NonNullable<typeof channelsDemo>; active: boolean }) {
+function ChannelStage({ id, active }: { id: typeof channels[number]['id']; active: boolean }) {
+  const link = channelsDemo?.link ?? cedarClinicChat
+  const site = channelsDemo?.site ?? cedarClinicSite
   return <div className="folio-channel-stage" data-channel={id}>
     {id === 'both' && <a href="/cedar-clinic-policy.pdf" download className="folio-channel-pdf">
       <FileText size={18} aria-hidden="true" /><span>One PDF for both chats</span>
     </a>}
     <div className="folio-channel-devices">
-      {id !== 'website' && <a className="folio-device-phone folio-channel-phone folio-channel-launch" href={demo.link} target="_blank" rel="noreferrer"
+      {id !== 'website' && <a className="folio-device-phone folio-channel-phone folio-channel-launch" href={link} target="_blank" rel="noreferrer"
         aria-label="Open Cedar Clinic shareable link in a new tab">
         <div className="folio-device-phone-screen">
           <strong className="folio-channel-phone-title">Cedar Clinic</strong>
@@ -80,12 +82,12 @@ function ChannelStage({ id, demo, active }: { id: typeof channels[number]['id'];
       </a>}
       {id !== 'link' && <div className="folio-device-laptop folio-channel-browser">
         <div className="folio-device-laptop-screen folio-channel-laptop-screen">
-          <a className="folio-channel-launch" href={`${demo.site}?chat=open`} target="_blank" rel="noreferrer"
+          <a className="folio-channel-launch" href={`${site}?chat=open`} target="_blank" rel="noreferrer"
             aria-label="Open Cedar Clinic website demo in a new tab">
             <span>Cedar Clinic website</span><ArrowUpRight size={17} aria-hidden="true" />
           </a>
           <div className="folio-channel-site-frame">
-            {active && <iframe title="Cedar Clinic website preview" src={`${demo.site}?preview=1`} referrerPolicy="no-referrer" inert aria-hidden="true" tabIndex={-1} />}
+            {active && <iframe title="Cedar Clinic website preview" src={`${site}?preview=1`} referrerPolicy="no-referrer" inert aria-hidden="true" tabIndex={-1} />}
           </div>
         </div>
         <span className="folio-device-laptop-base folio-channel-laptop-base" aria-hidden="true" />
@@ -145,14 +147,12 @@ export function ChannelsShowcase() {
         {channels.map(({ id, title, steps }) => {
           const active = activeChannel === id
           return <TabsContent key={id} value={id} forceMount inert={!active} aria-hidden={!active || undefined} className="folio-channel-panel">
-            {channelsDemo && <ChannelStage id={id} demo={channelsDemo} active={active} />}
+            <ChannelStage id={id} active={active} />
             <div className="folio-channel-guide">
               <h3>{title}</h3>
               <ol>{steps.map(step => <li key={step}>{step}</li>)}</ol>
-              {channelsDemo && <>
-                {id !== 'website' && <CopyDetail label="Demo link" value={channelsDemo.link} />}
-                {id !== 'link' && <CopyDetail label="Demo website code" value={channelsDemo.snippet} />}
-              </>}
+              {id !== 'website' && <CopyDetail label="Demo link" value={channelsDemo?.link ?? cedarClinicChat} isLink />}
+              {id !== 'link' && channelsDemo && <CopyDetail label="Demo website code" value={channelsDemo.snippet} />}
               {id !== 'link' && <Link href={widgetInstallGuidePath} className="folio-channel-install-link">
                 Website installation guide <ArrowRight size={16} aria-hidden="true" />
               </Link>}

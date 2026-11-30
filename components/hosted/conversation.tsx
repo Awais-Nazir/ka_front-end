@@ -17,8 +17,8 @@ const progressLabels: Record<ReplyStage, string> = {
 }
 
 type ConversationMode =
-  | { connect: ConnectHosted; ask: AskHosted; sample?: never }
-  | { sample: ChatProfile; connect?: never; ask?: never }
+  | { connect: ConnectHosted; ask: AskHosted; sample?: never; answerSample?: never }
+  | { sample: ChatProfile; answerSample?: (question: string) => HostedReply; connect?: never; ask?: never }
 
 type ChatIssue = {
   kind: 'offline' | 'reconnect' | 'limit' | 'request'
@@ -47,7 +47,7 @@ function chatIssue(error: unknown, connecting = false): ChatIssue {
 }
 
 export function HostedConversation({
-  connect, ask, sample, accent, icon, preview = false, embedded = false, hosted = false, onClose, closeRef, exampleQuestions,
+  connect, ask, sample, answerSample, accent, icon, preview = false, embedded = false, hosted = false, onClose, closeRef, exampleQuestions,
 }: ConversationMode & {
   accent?: WidgetAccent
   icon?: WidgetIcon
@@ -75,7 +75,7 @@ export function HostedConversation({
   const privacyId = useId()
   const privacyDetailsId = useId()
   const inputId = useId()
-  const Heading = preview || sample ? 'h3' : 'h1'
+  const Heading = preview || (sample && !hosted) ? 'h3' : 'h1'
   const mode = embedded ? 'embedded' : hosted ? 'hosted' : 'preview'
   const color = widgetColor(accent ?? session?.hosted_accent)
   const glyph = icon ?? (isWidgetIcon(session?.icon) ? session.icon : 'chat')
@@ -122,7 +122,8 @@ export function HostedConversation({
     followNewMessages.current = true
     if (sample) {
       setDraft('')
-      setMessages(previous => [...previous, { question, reply: { answer: sample.fallback_message, answered: false } }])
+      const reply = answerSample?.(question) ?? { answer: sample.fallback_message, answered: false }
+      setMessages(previous => [...previous, { question, reply }])
       return
     }
     if (!ask) return
@@ -255,13 +256,15 @@ export function HostedConversation({
             Send <ArrowUp aria-hidden="true" />
           </Button>
         </div>
-        <p id={privacyId}>{preview ? 'Preview questions stay out of the visitor inbox.'
+        <p id={privacyId}>{answerSample ? 'Scripted demo using the sample PDF. Your questions stay in this tab.'
+          : preview ? 'Preview questions stay out of the visitor inbox.'
           : 'Leave out personal and health details. The chat owner can see questions for up to 7 days.'}</p>
       </form>}
 
       <footer className="folio-chat-footer">
         {dataOpen && <div id={privacyDetailsId} className="folio-chat-privacy">
-          Questions and relevant document excerpts may be sent to the answer provider, which has its own retention policy.
+          {answerSample ? 'This demo answers in your browser. Questions are never sent to Folio or an answer provider.'
+            : 'Questions and relevant document excerpts may be sent to the answer provider, which has its own retention policy.'}
         </div>}
         <div className="folio-chat-footer-row">
           {session && <button type="button" aria-expanded={dataOpen} aria-controls={dataOpen ? privacyDetailsId : undefined}

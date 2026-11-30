@@ -17,6 +17,44 @@
 html:has(.cedar-site[data-preview]), body:has(.cedar-site[data-preview]) { overflow: hidden; }
 .cedar-site[data-preview] { padding-block-end: 12px; }
 
+.cedar-chat-launcher, .cedar-chat-panel {
+  position: fixed;
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  border: 1px solid var(--folio-rule);
+  box-shadow: var(--folio-shadow);
+}
+
+.cedar-chat-launcher {
+  display: grid;
+  place-items: center;
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--folio-accent);
+  color: var(--folio-white);
+  cursor: pointer;
+}
+
+.cedar-chat-launcher:hover { background: var(--folio-accent-hover); }
+.cedar-chat-launcher:focus-visible { outline: 2px solid var(--folio-accent); outline-offset: 3px; }
+
+.cedar-chat-panel:not([hidden]) {
+  display: flex;
+  inset-block-end: calc(68px + max(16px, env(safe-area-inset-bottom)));
+  width: min(420px, calc(100% - 32px));
+  height: min(640px, calc(100dvh - 100px));
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.cedar-site[data-preview] .cedar-chat-launcher {
+  inset-inline-end: 10px;
+  inset-block-end: 10px;
+  width: 44px;
+  height: 44px;
+}
+
 @media (max-height: 330px) {
   .cedar-site { padding-block-start: 12px; padding-inline: clamp(12px, 5vw, 22px); }
   .cedar-site:not([data-preview]) { padding-block-end: 74px; }

@@ -1,6 +1,7 @@
 import { widgetEmbedCode } from './widget'
 
 export const cedarClinicSite = '/demo/cedar-clinic'
+export const cedarClinicChat = `${cedarClinicSite}/chat`
 
 const origin = process.env.NEXT_PUBLIC_FOLIO_DEMO_ORIGIN ?? ''
 const slug = process.env.NEXT_PUBLIC_FOLIO_DEMO_SLUG ?? ''
