@@ -65,7 +65,7 @@ export function ChatActions({ chat }: { chat: ChatSession }) {
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" disabled={busy} onClick={() => setAction(null)}>Cancel</Button>
-            <Button type="submit" className={renaming ? undefined : 'bg-red-700 text-white hover:bg-red-800'}
+            <Button type="submit" variant={renaming ? 'default' : 'destructive'}
               disabled={busy || (renaming && !title.trim())}>
               {renaming ? 'Save name' : 'Delete chat'}
             </Button>

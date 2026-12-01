@@ -6,7 +6,7 @@ const appearance = {
   variables: {
     colorPrimary: 'var(--primary)', colorPrimaryForeground: 'var(--primary-foreground)',
     colorBackground: 'var(--card)', colorForeground: 'var(--foreground)',
-    colorMutedForeground: 'var(--muted-foreground)', colorInput: 'var(--card)',
+    colorMutedForeground: 'var(--muted-foreground)', colorInput: 'var(--surface-3)',
     colorInputForeground: 'var(--foreground)', colorBorder: 'var(--border)',
     borderRadius: 'var(--radius)', fontFamily: 'var(--font-sans)',
   },

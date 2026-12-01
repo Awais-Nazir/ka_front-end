@@ -37,7 +37,7 @@ export function MessageInput({ onSend, isLoading }: MessageInputProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="shrink-0 border-t bg-card px-4 py-3 sm:px-6">
+    <form onSubmit={handleSubmit} className="shrink-0 border-t bg-[var(--composer-fill)] px-4 py-3 sm:px-6">
       <div className="max-w-4xl mx-auto">
         <div className="flex gap-3 items-end">
           <textarea
@@ -49,14 +49,14 @@ export function MessageInput({ onSend, isLoading }: MessageInputProps) {
             enterKeyHint="send"
             disabled={isSending || isLoading}
             rows={1}
-            className="min-w-0 max-h-[200px] field-sizing-content flex-1 overflow-y-auto rounded-lg border bg-background px-4 py-3 text-base resize-none focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
+            className="folio-field min-h-12 min-w-0 max-h-[200px] field-sizing-content flex-1 overflow-y-auto rounded-md border px-4 py-3 text-base resize-none"
           />
           <Button
             type="submit"
             size="icon"
             aria-label="Send message"
             disabled={!message.trim() || isSending || isLoading}
-            className="size-11 shrink-0"
+            className="size-12 shrink-0"
           >
             <Send className="w-4 h-4" />
           </Button>

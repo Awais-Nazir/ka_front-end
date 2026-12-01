@@ -40,9 +40,9 @@
     launcher.setAttribute('aria-controls', 'folio-chat-panel')
     launcher.title = 'Open chat'
     Object.assign(launcher.style, {
-      width: '56px', height: '56px', padding: '0', borderRadius: '50%', border: '1px solid #1b1a1750',
-      cursor: 'pointer', color: '#f6f1e7', backgroundColor: '#1f5c4a', font: '400 30px/1 Arial, sans-serif',
-      boxShadow: '0 4px 16px #1b1a1726', pointerEvents: 'auto', outlineOffset: '3px', verticalAlign: 'top',
+      width: '56px', height: '56px', padding: '0', borderRadius: '50%', border: '1px solid white',
+      cursor: 'pointer', font: '400 30px/1 sans-serif',
+      outline: '1px solid black', pointerEvents: 'auto', verticalAlign: 'top',
     })
     const svgNamespace = 'http://www.w3.org/2000/svg'
     const icon = document.createElementNS(svgNamespace, 'svg')
@@ -72,7 +72,7 @@
     Object.assign(panel.style, {
       position: 'fixed', margin: '0', padding: '0', maxWidth: 'none', maxHeight: 'none',
       border: '0', boxSizing: 'border-box', overflow: 'hidden', colorScheme: 'light',
-      background: '#fcf8ef', pointerEvents: 'auto',
+      background: 'Canvas', pointerEvents: 'auto',
     })
 
     const frame = document.createElement('iframe')
@@ -84,6 +84,17 @@
     Object.assign(frame.style, { display: 'block', width: '100%', height: '100%', border: '0' })
     const phone = window.matchMedia('(max-width: 599px)')
     const viewport = window.visualViewport
+    let panelEdge = 'CanvasText'
+    let fill = 'Canvas'
+    let toward = 'black'
+    let hovered = false
+    let pressed = false
+    const isColor = value => typeof value === 'string' && /^#[\da-f]{6}$/i.test(value)
+
+    function paintLauncher() {
+      launcher.style.backgroundColor = pressed ? `color-mix(in srgb, ${fill} 70%, ${toward})`
+        : hovered ? `color-mix(in srgb, ${fill} 85%, ${toward})` : fill
+    }
 
     function sizePanel() {
       if (phone.matches) {
@@ -100,7 +111,7 @@
           inset: 'auto max(16px, env(safe-area-inset-right)) calc(68px + max(16px, env(safe-area-inset-bottom))) auto',
           width: `min(420px, calc(100vw - ${horizontalInset}))`,
           height: `min(640px, calc(100${CSS.supports('height', '100dvh') ? 'dvh' : 'vh'} - ${verticalInset}))`,
-          border: '1px solid #d7ccba', borderRadius: '12px', boxShadow: '0 8px 32px #1b1a1726',
+          border: '1px solid ' + panelEdge, borderRadius: '12px',
         })
       }
     }
@@ -135,9 +146,15 @@
     window.addEventListener('message', (event) => {
       if (event.origin !== frameUrl.origin || event.source !== frame.contentWindow || event.data?.channel !== 'folio-widget') return
       if (event.data.type === 'loaded') send('probe')
-      if (event.data.type === 'ready' && /^#[\da-f]{6}$/i.test(event.data.color)) {
-        launcher.style.backgroundColor = event.data.color
-        launcher.style.color = event.data.ink === '#000000' ? '#000000' : '#ffffff'
+      if (event.data.type === 'ready' && isColor(event.data.color)) {
+        fill = event.data.color
+        if (isColor(event.data.ink)) {
+          launcher.style.color = event.data.ink
+          toward = Number.parseInt(event.data.ink.slice(1), 16) === 0 ? 'white' : 'black'
+        }
+        if (isColor(event.data.panel)) panel.style.backgroundColor = event.data.panel
+        if (isColor(event.data.edge)) panelEdge = event.data.edge
+        paintLauncher()
         const glyph = event.data.icon
         outline.setAttribute('d', typeof glyph === 'string' && Object.hasOwn(glyphs, glyph) ? glyphs[glyph] : glyphs.chat)
         launcher.hidden = false
@@ -160,6 +177,25 @@
     viewport?.addEventListener('resize', () => { if (panel.open && phone.matches) sizePanel() })
     viewport?.addEventListener('scroll', () => { if (panel.open && phone.matches) sizePanel() })
     launcher.addEventListener('click', () => toggle(!panel.open))
+    launcher.addEventListener('pointerenter', event => {
+      hovered = event.pointerType === 'mouse'
+      paintLauncher()
+    })
+    launcher.addEventListener('pointerleave', () => { hovered = false; pressed = false; paintLauncher() })
+    launcher.addEventListener('pointerdown', () => { pressed = true; paintLauncher() })
+    for (const event of ['pointerup', 'pointercancel']) {
+      launcher.addEventListener(event, () => { pressed = false; paintLauncher() })
+    }
+    launcher.addEventListener('focus', () => {
+      launcher.style.outlineWidth = '2px'
+      launcher.style.outlineOffset = '2px'
+      launcher.style.boxShadow = '0 0 0 2px white'
+    })
+    launcher.addEventListener('blur', () => {
+      launcher.style.outlineWidth = '1px'
+      launcher.style.outlineOffset = '0'
+      launcher.style.boxShadow = 'none'
+    })
     launcher.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && panel.open) toggle(false)
     })

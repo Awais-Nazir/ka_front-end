@@ -8,9 +8,9 @@
   bottom: calc(100% + 5px);
   padding: 4px;
   border: 1px solid var(--question-line, var(--folio-control));
-  border-radius: 8px;
-  background: var(--question-surface, var(--folio-surface));
-  box-shadow: var(--question-shadow, var(--folio-shadow));
+  border-radius: var(--folio-panel-radius);
+  background: var(--surface-4);
+  box-shadow: var(--folio-shadow);
 }
 
 .folio-demo-suggestions [role='option'] {
@@ -18,7 +18,7 @@
   align-items: center;
   min-height: 44px;
   padding: 6px 10px;
-  border-radius: 5px;
+  border-radius: var(--folio-control-radius);
   color: var(--question-ink, var(--folio-ink));
   font-size: var(--question-suggestion-size, 14px);
   line-height: 1.4;

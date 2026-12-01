@@ -69,7 +69,9 @@ export function QuestionsInbox() {
         <div className="min-w-0 flex-1 space-y-1">
           <p dir="auto" className="whitespace-pre-wrap wrap-anywhere text-sm font-medium">{question.question}</p>
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">{question.answered ? 'Answered' : 'No answer found'}</span>
+            <span className="folio-status" data-tone={question.answered ? 'success' : 'warning'}>
+              <span aria-hidden="true">{question.answered ? '✓' : '!'}</span>{question.answered ? 'Answered' : 'No answer found'}
+            </span>
             <time dateTime={question.created_at}>{new Date(question.created_at).toLocaleString()}</time>
           </p>
           {question.answered && <AnswerDocuments id={question.id} />}

@@ -13,22 +13,22 @@ export function StatusBadge({ status, errorMessage }: StatusBadgeProps) {
     PENDING: {
       label: 'Pending',
       icon: Clock,
-      className: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100',
+      tone: 'info',
     },
     PROCESSING: {
       label: 'Processing',
       icon: Loader,
-      className: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100',
+      tone: 'warning',
     },
     READY: {
       label: 'Ready',
       icon: CheckCircle,
-      className: 'bg-[var(--document-ready-background)] text-[color:var(--document-ready-text)]',
+      tone: 'success',
     },
     FAILED: {
       label: 'Failed',
       icon: AlertCircle,
-      className: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100',
+      tone: 'error',
     },
   }
 
@@ -37,12 +37,12 @@ export function StatusBadge({ status, errorMessage }: StatusBadgeProps) {
 
   return (
     <div className="flex items-center gap-2">
-      <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm ${config.className}`}>
+      <div className="folio-status text-sm" data-tone={config.tone}>
         <Icon aria-hidden="true" className={`size-4 ${status === 'PROCESSING' ? 'motion-safe:animate-spin' : ''}`} />
         <span>{config.label}</span>
       </div>
       {errorMessage && (
-        <span className="text-xs text-red-600 dark:text-red-400" title={errorMessage}>
+        <span className="text-xs text-destructive" title={errorMessage}>
           {errorMessage.slice(0, 30)}...
         </span>
       )}

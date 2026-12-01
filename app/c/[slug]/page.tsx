@@ -14,7 +14,7 @@ export const viewport: Viewport = { viewportFit: 'cover', interactiveWidget: 're
 export default async function HostedPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   if (!/^[A-Za-z0-9_-]{43}$/.test(slug)) notFound()
-  return <main className="folio-chat-page">
+  return <main className="folio-chat-page" data-theme="visitor">
     <VisitorChat slug={slug} showDemoQuestions={slug === channelsDemo?.slug} />
   </main>
 }

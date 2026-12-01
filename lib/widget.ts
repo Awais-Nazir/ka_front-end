@@ -1,8 +1,10 @@
+import { folioSrgb } from './folio-brand'
+
 export const widgetAccents = {
-  blue: { name: 'Blue', color: '#314dd5' },
-  teal: { name: 'Teal', color: '#08756b' },
-  violet: { name: 'Violet', color: '#6e3db2' },
-  charcoal: { name: 'Charcoal', color: '#303740' },
+  blue: { name: 'Blue', color: folioSrgb.blue },
+  teal: { name: 'Teal', color: folioSrgb.teal },
+  violet: { name: 'Violet', color: folioSrgb.violet },
+  charcoal: { name: 'Charcoal', color: folioSrgb.charcoal },
 } as const
 
 export function widgetEmbedCode(scriptUrl: string, botId: string) {
@@ -17,17 +19,55 @@ export function isWidgetAccent(value: unknown): value is WidgetAccent {
 }
 
 export function widgetColor(accent?: unknown) {
-  if (!isWidgetAccent(accent)) return widgetAccents.blue.color
+  if (!isWidgetAccent(accent)) return folioSrgb.action
   return accent.startsWith('#') ? accent : widgetAccents[accent as AccentPreset].color
 }
 
-export function widgetInk(color: string) {
-  const channels = [1, 3, 5].map(index => {
-    const value = Number.parseInt(color.slice(index, index + 2), 16) / 255
+function channels(color: string) {
+  return [1, 3, 5].map(index => Number.parseInt(color.slice(index, index + 2), 16))
+}
+
+function luminance(color: string) {
+  const linear = channels(color).map(channel => {
+    const value = channel / 255
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
   })
-  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
-  return luminance > 0.179 ? '#000000' : '#ffffff'
+  return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722
+}
+
+export function widgetContrast(a: string, b: string) {
+  const first = luminance(a)
+  const second = luminance(b)
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+}
+
+export function widgetInk(color: string) {
+  return widgetContrast(color, folioSrgb.black) >= widgetContrast(color, folioSrgb.white)
+    ? folioSrgb.black : folioSrgb.white
+}
+
+/** Adapt the rendered fill while retaining the exact stored preference. */
+export function widgetAppearance(accent: unknown) {
+  const requested = widgetColor(accent)
+  const background = folioSrgb.panel
+  let fill: string = requested
+  if (widgetContrast(fill, background) < 3) {
+    const rgb = channels(requested)
+    // Find the lightest darkening that clears the boundary threshold.
+    let low = 0
+    let high = 256
+    while (high - low > 1) {
+      const mid = Math.floor((high + low) / 2)
+      const candidate = '#' + rgb.map(value => Math.floor(value * mid / 256).toString(16).padStart(2, '0')).join('')
+      if (widgetContrast(candidate, background) >= 3) {
+        low = mid
+        fill = candidate
+      } else {
+        high = mid
+      }
+    }
+  }
+  return { fill, ink: widgetInk(fill) }
 }
 
 export const widgetIcons = {

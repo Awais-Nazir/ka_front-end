@@ -30,10 +30,10 @@ export function ChatMessage({ message }: MessageProps) {
       <div className={cn('min-w-0 max-w-2xl', !isUser && 'w-full')}>
         <div
           className={cn(
-            'rounded-lg px-4 py-3 break-words',
+            'rounded-xl border px-4 py-3 break-words',
             isUser
-              ? 'whitespace-pre-wrap bg-primary text-primary-foreground'
-              : 'chat-markdown bg-muted/50 text-foreground'
+              ? 'rounded-se-sm whitespace-pre-wrap border-primary bg-primary text-primary-foreground'
+              : 'chat-markdown rounded-ss-sm bg-[var(--assistant-fill)] text-foreground'
           )}
         >
           {isUser ? message.content : (
@@ -41,7 +41,7 @@ export function ChatMessage({ message }: MessageProps) {
               a: ({ href, children }) => {
                 const index = /^#source-(\d+)$/.exec(href || '')
                 const citation = index ? message.citations?.[Number(index[1]) - 1] : null
-                return citation ? <Popover><PopoverTrigger asChild><button className="text-primary underline" aria-label={`Read source ${index![1]}: ${citation.document_name}`}>{children}</button></PopoverTrigger><PopoverContent className="max-w-[85vw] text-sm"><strong>{citation.document_name}</strong>{citation.page_number && <span> · page {citation.page_number}</span>}<p className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap">{citation.content_preview}</p></PopoverContent></Popover> : <a href={href} rel="noreferrer">{children}</a>
+                return citation ? <Popover><PopoverTrigger asChild><button className="text-[color:var(--source-ink)] underline hover:bg-[var(--source-fill)]" aria-label={`Read source ${index![1]}: ${citation.document_name}`}>{children}</button></PopoverTrigger><PopoverContent className="max-w-[85vw] text-sm"><strong>{citation.document_name}</strong>{citation.page_number && <span> · page {citation.page_number}</span>}<p className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap">{citation.content_preview}</p></PopoverContent></Popover> : <a href={href} rel="noreferrer">{children}</a>
               },
               table: ({ children }) => <div className="overflow-x-auto"><table>{children}</table></div>,
             }}>
@@ -55,7 +55,7 @@ export function ChatMessage({ message }: MessageProps) {
           <div className="mt-3 flex flex-wrap gap-2">
             {message.citations.map((citation: Citation, idx: number) => (
               <Popover key={idx}><PopoverTrigger asChild><button
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-xs font-medium transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--source-ink)] bg-control px-2.5 py-1.5 text-sm font-semibold text-[color:var(--source-ink)] transition-colors hover:bg-[var(--source-fill)] active:bg-secondary"
                 aria-label={`Read citation from ${citation.document_name}`}
               >
                 <FileText size={13}/>

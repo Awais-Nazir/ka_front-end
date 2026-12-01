@@ -4,7 +4,7 @@ import { useId, useRef, useState } from 'react'
 import { Globe2, Link2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { ChatProfile } from '@/lib/hosted'
-import { widgetColor, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
+import { widgetAppearance, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
 import { HostedConversation } from './conversation'
 import { WidgetGlyph } from './widget-glyph'
 
@@ -15,7 +15,7 @@ export function AppearancePreview({ profile, accent, icon, host }: {
   const [open, setOpen] = useState(true)
   const launch = useRef<HTMLButtonElement>(null)
   const panelId = useId()
-  const color = widgetColor(accent)
+  const { fill, ink } = widgetAppearance(accent)
   const sample = {
     ...profile,
     display_name: profile.display_name.trim() || 'Visitor chat',
@@ -49,11 +49,11 @@ export function AppearancePreview({ profile, accent, icon, host }: {
           <div className="h-2 w-4/5 max-w-sm rounded-full bg-muted" />
           <div className="h-2 w-2/3 max-w-xs rounded-full bg-muted" />
         </div>
-        {open && <div id={panelId} className="absolute inset-x-3 top-3 bottom-20 ml-auto flex max-w-[420px] flex-col overflow-hidden rounded-[20px] border bg-card shadow-lg sm:right-4">
+        {open && <div id={panelId} className="absolute inset-x-3 top-3 bottom-20 ml-auto flex max-w-[420px] flex-col overflow-hidden rounded-xl border bg-popover shadow-md sm:right-4">
           <HostedConversation sample={sample} accent={accent} icon={icon} embedded onClose={close} />
         </div>}
-        <button ref={launch} type="button" className="absolute right-3 bottom-3 grid size-14 place-items-center rounded-full border border-border/60 shadow-md transition-shadow hover:shadow-lg motion-reduce:transition-none sm:right-4 sm:bottom-4"
-          style={{ backgroundColor: color, color: widgetInk(color) }} aria-expanded={open}
+        <button ref={launch} type="button" className="folio-widget-preview-launcher absolute right-3 bottom-3 grid size-14 place-items-center rounded-full border sm:right-4 sm:bottom-4"
+          style={{ backgroundColor: fill, color: ink }} aria-expanded={open}
           aria-controls={open ? panelId : undefined} aria-label={open ? 'Close widget preview' : 'Open widget preview'}
           onClick={() => setOpen(value => !value)}>
           {open ? <X size={23} aria-hidden="true" /> : <WidgetGlyph icon={icon} />}

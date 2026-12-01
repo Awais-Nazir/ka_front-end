@@ -5,7 +5,8 @@ import { HostedConversation } from '@/components/hosted/conversation'
 import { API_BASE_URL } from '@/lib/api'
 import { cedarClinicPassages } from '@/lib/cedar-clinic-example'
 import { hostedAnswer, hostedRequest, type AskHosted, type ConnectHosted, type HostedSession } from '@/lib/hosted'
-import { widgetColor, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
+import { widgetAppearance, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
+import { folioSrgb } from '@/lib/folio-brand'
 
 export function WidgetChat({ id, origin, accent, icon, showDemoQuestions }: {
   id: string; origin: string; accent: WidgetAccent; icon: WidgetIcon; showDemoQuestions: boolean
@@ -13,7 +14,7 @@ export function WidgetChat({ id, origin, accent, icon, showDemoQuestions }: {
   const [openCount, setOpenCount] = useState(0)
   const closeButton = useRef<HTMLButtonElement>(null)
   const path = `/widget/${id}` as const
-  const color = widgetColor(accent)
+  const { fill, ink } = widgetAppearance(accent)
   const close = useCallback(() => {
     window.parent.postMessage({ channel: 'folio-widget', type: 'close' }, origin)
   }, [origin])
@@ -26,7 +27,7 @@ export function WidgetChat({ id, origin, accent, icon, showDemoQuestions }: {
     function receive(event: MessageEvent) {
       if (event.source !== window.parent || event.origin !== origin || event.data?.channel !== 'folio-widget') return
       if (event.data.type === 'probe') {
-        window.parent.postMessage({ channel: 'folio-widget', type: 'ready', color, ink: widgetInk(color), icon }, origin)
+        window.parent.postMessage({ channel: 'folio-widget', type: 'ready', color: fill, ink, panel: folioSrgb.panel, edge: folioSrgb.edge, icon }, origin)
         if (checkedIn) return
         checkedIn = true
         void fetch(`${API_BASE_URL}/hosted${path}/check-in`, {
@@ -54,7 +55,7 @@ export function WidgetChat({ id, origin, accent, icon, showDemoQuestions }: {
       removeEventListener('message', receive)
       removeEventListener('keydown', closeOnEscape)
     }
-  }, [close, color, icon, origin, path])
+  }, [close, fill, ink, icon, origin, path])
 
   useEffect(() => {
     if (openCount) closeButton.current?.focus()
@@ -70,7 +71,7 @@ export function WidgetChat({ id, origin, accent, icon, showDemoQuestions }: {
   )
 
   return (
-    <main className="folio-chat-frame">
+    <main className="folio-chat-frame" data-theme="visitor">
       {openCount > 0 && <HostedConversation connect={connect} ask={ask} accent={accent} icon={icon} embedded onClose={close}
         closeRef={closeButton} exampleQuestions={showDemoQuestions ? cedarClinicPassages : undefined} />}
     </main>

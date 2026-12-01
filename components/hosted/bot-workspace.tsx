@@ -270,7 +270,7 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
         </div>
       </div>
       {published && <>
-        <input ref={linkField} className={inputClass + ' font-mono text-sm'} aria-label="Public chat URL" readOnly value={shareLink} onFocus={event => event.target.select()} />
+        <input ref={linkField} className={inputClass} aria-label="Public chat URL" readOnly value={shareLink} onFocus={event => event.target.select()} />
         <div className="flex flex-wrap gap-2">
           <Button onClick={copyLink}><Copy aria-hidden="true" />Copy link</Button>
           <Button asChild variant="outline"><a href={href} target="_blank" rel="noreferrer">Open chat <ArrowUpRight aria-hidden="true" /></a></Button>

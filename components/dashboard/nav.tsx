@@ -55,7 +55,7 @@ export function DashboardNav() {
     }
   }
 
-  const panel = <aside className="workspace-panel" data-compact={compact} aria-label="Workspace sidebar">
+  const panel = <aside className="workspace-panel" data-theme="sand" data-compact={compact} aria-label="Workspace sidebar">
     <div className="panel-brand">
       {!compact && <Brand/>}
       {!mobile && <button className="panel-toggle" aria-label={toggleLabel} title={toggleLabel}
@@ -115,7 +115,7 @@ export function DashboardNav() {
   </aside>
 
   if (!mobile) return panel
-  return <header className="panel-mobile-bar">
+  return <header className="panel-mobile-bar" data-theme="sage">
     <Brand/>
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild><Button variant="ghost" className="h-11 gap-2"><Menu/>Workspace</Button></SheetTrigger>

@@ -129,7 +129,7 @@ export function DocumentsTable() {
           <div className="flex gap-4 justify-end">
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-red-700 text-white hover:bg-red-800"
+              variant="destructive"
               onClick={() => deleteDocId && handleDelete(deleteDocId)}
             >
               Delete document

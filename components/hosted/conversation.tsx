@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { normalizeDemoQuestion } from '@/lib/cedar-clinic-example'
 import { HostedRequestError, type AskHosted, type ChatProfile, type ConnectHosted, type HostedReply, type HostedSession, type ReplyStage } from '@/lib/hosted'
 import { MAX_QUESTION_LENGTH } from '@/lib/usage'
-import { isWidgetIcon, widgetColor, widgetInk, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
+import { isWidgetIcon, widgetAppearance, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
 import { WidgetGlyph } from './widget-glyph'
 import { DemoQuestionChoices, DemoQuestionInput, type DemoQuestion } from './demo-questions'
 
@@ -77,7 +77,7 @@ export function HostedConversation({
   const inputId = useId()
   const Heading = preview || (sample && !hosted) ? 'h3' : 'h1'
   const mode = embedded ? 'embedded' : hosted ? 'hosted' : 'preview'
-  const color = widgetColor(accent ?? session?.hosted_accent)
+  const { fill, ink } = widgetAppearance(accent ?? session?.hosted_accent)
   const glyph = icon ?? (isWidgetIcon(session?.icon) ? session.icon : 'chat')
   const needsReconnect = questionError?.kind === 'reconnect'
   const publicChat = !preview && !sample
@@ -153,8 +153,9 @@ export function HostedConversation({
 
   return (
     <section className={'folio-conversation folio-conversation--' + mode}
+      data-theme={preview ? 'paper' : 'visitor'}
       data-demo-questions={exampleQuestions ? '' : undefined}
-      style={{ '--folio-chat-accent': color, '--folio-chat-on-accent': widgetInk(color) } as CSSProperties}
+      style={{ '--folio-chat-accent': fill, '--folio-chat-on-accent': ink } as CSSProperties}
       aria-label={preview || sample ? 'Public chat preview' : 'Visitor chat'}>
       <header className="folio-chat-header">
         <div className="folio-chat-avatar"><WidgetGlyph size={22} icon={glyph} /></div>
@@ -252,6 +253,7 @@ export function HostedConversation({
             placeholder={pendingQuestion ? 'Waiting for an answer…' : 'Type a question…'} readOnly={!!pendingQuestion}
           />}
           <Button aria-label="Send question" type="submit" className="folio-chat-send"
+            aria-describedby={privacyId}
             disabled={!draft.trim() || !!pendingQuestion || needsReconnect}>
             Send <ArrowUp aria-hidden="true" />
           </Button>
