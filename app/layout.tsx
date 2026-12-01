@@ -10,7 +10,7 @@ import { AppProviders } from '@/components/app-providers'
 import { ThemeProvider } from '@/components/theme-provider'
 
 // 1 = Folio Green (folio-colors.css), 2 = Rustic Charm, 3 = Monochrome Beach.
-const HOME_PALETTE: 1 | 2 | 3 = 2
+const HOME_PALETTE: 1 | 2 | 3 = 1
 
 export const metadata: Metadata = {
   title: 'Folio | A chatbot for your business PDFs',
