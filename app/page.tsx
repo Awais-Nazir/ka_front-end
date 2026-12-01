@@ -1,14 +1,18 @@
+import type { Metadata } from 'next'
 import { FolioHome } from '@/components/marketing/folio-home'
 import { JsonLd } from '@/components/marketing/json-ld'
 import { folioDescription, folioTitle } from '@/lib/folio-brand'
 import { folioPageMetadata, folioUrl, publicPaths } from '@/lib/folio-seo'
 import './home.css'
 
-export const metadata = folioPageMetadata({
-  path: publicPaths.home,
-  title: folioTitle,
-  description: folioDescription,
-})
+export const metadata: Metadata = {
+  ...folioPageMetadata({
+    path: publicPaths.home,
+    title: folioTitle,
+    description: folioDescription,
+  }),
+  verification: { google: 'UFJZ46MKkE3Kyb9FY_SpQDnIrtVhWbS8BtaS6bbY_Aw' },
+}
 
 export default function Home() {
   return <>
