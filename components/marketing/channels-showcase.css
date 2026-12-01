@@ -130,6 +130,8 @@
 
 @media (max-width: 980px) {
   .folio-channel-panel:has(.folio-channel-stage[data-channel='both']) { grid-template-columns: minmax(0, 1fr); }
+  .folio-channel-panel[data-state='inactive'] { display: none; }
+  .folio-channel-controls { margin-top: var(--space-6); }
 }
 
 @media (max-width: 680px) {
