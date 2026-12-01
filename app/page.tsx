@@ -11,7 +11,10 @@ export const metadata: Metadata = {
     title: folioTitle,
     description: folioDescription,
   }),
-  verification: { google: 'UFJZ46MKkE3Kyb9FY_SpQDnIrtVhWbS8BtaS6bbY_Aw' },
+  verification: {
+    google: 'UFJZ46MKkE3Kyb9FY_SpQDnIrtVhWbS8BtaS6bbY_Aw',
+    other: { 'msvalidate.01': 'A1E20BF0857BC5E7B290D90D2CF1C3A1' },
+  },
 }
 
 export default function Home() {
