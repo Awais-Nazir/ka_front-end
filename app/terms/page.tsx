@@ -1,9 +1,13 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PublicInfoPage } from '@/components/public-info-page'
 import { folioContactEmail, folioQuestionLink } from '@/lib/folio-contact'
+import { folioPageMetadata, publicPaths } from '@/lib/folio-seo'
 
-export const metadata: Metadata = { title: 'Terms · Folio' }
+export const metadata = folioPageMetadata({
+  path: publicPaths.terms,
+  title: 'Terms of Use | Folio',
+  description: 'Terms for using Folio, choosing public sources, and sharing a chatbot with customers.',
+})
 
 export default function TermsPage() {
   return <PublicInfoPage title="Terms of use">

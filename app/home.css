@@ -63,6 +63,12 @@
 }
 .folio-hero h1 span { display: block; }
 .folio-hero h1 span + span { color: var(--home-accent); }
+.folio-hero-description {
+  max-inline-size: 36ch;
+  margin-block-start: 12px;
+  color: var(--home-muted-text);
+  font-size: clamp(1rem, 2vw, 1.1875rem);
+}
 .folio-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 16px; margin-top: clamp(20px, 3vw, 36px); }
 
 .folio-hero-backdrop {

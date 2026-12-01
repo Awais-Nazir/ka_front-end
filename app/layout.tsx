@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import { folioDescription, folioTitle } from '@/lib/folio-brand'
+import { folioOrigin } from '@/lib/folio-seo'
 import './globals.css'
 import './folio-colors.css'
 import './editorial.css'
@@ -21,12 +22,7 @@ const hanken = localFont({
 export const metadata: Metadata = {
   title: folioTitle,
   description: folioDescription,
-  metadataBase: new URL('https://folio.awaisnazir.tech'),
-  openGraph: {
-    title: folioTitle,
-    description: folioDescription,
-    images: [{ url: '/folio-og.webp', width: 1200, height: 630, alt: folioTitle }],
-  },
+  metadataBase: new URL(folioOrigin),
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

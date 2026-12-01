@@ -1,7 +1,8 @@
 import { DashboardNav } from '@/components/dashboard/nav'
 import { ProtectedRoute } from '@/lib/protected-route'
+import { privatePageRobots } from '@/lib/folio-seo'
 
-export const metadata = { title: 'Workspace · Folio' }
+export const metadata = { title: 'Workspace · Folio', robots: privatePageRobots }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (

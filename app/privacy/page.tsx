@@ -1,8 +1,12 @@
-import type { Metadata } from 'next'
 import { PublicInfoPage } from '@/components/public-info-page'
 import { folioContactEmail, folioQuestionLink } from '@/lib/folio-contact'
+import { folioPageMetadata, publicPaths } from '@/lib/folio-seo'
 
-export const metadata: Metadata = { title: 'Privacy · Folio' }
+export const metadata = folioPageMetadata({
+  path: publicPaths.privacy,
+  title: 'Privacy | Folio',
+  description: 'How Folio handles workspace accounts, uploaded documents, and questions from visitors.',
+})
 
 export default function PrivacyPage() {
   return <PublicInfoPage title="Privacy">

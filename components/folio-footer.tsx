@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Brand } from '@/components/brand'
 import { folioQuestionLink } from '@/lib/folio-contact'
+import { publicPaths } from '@/lib/folio-seo'
 import builderPhoto from '@/public/awais-nazir.webp'
 import './folio-footer.css'
 
@@ -18,6 +19,7 @@ export function HomeFooter({ start, isAuthenticated }: { start: string; isAuthen
         { label: 'How it works', href: '#how-it-works' },
         { label: 'Free plan', href: '#free' },
         { label: 'FAQ', href: '#faq' },
+        { label: 'Guides', href: publicPaths.guides },
       ],
     },
     {

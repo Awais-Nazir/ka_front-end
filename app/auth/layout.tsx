@@ -2,6 +2,9 @@ import { Brand } from '@/components/brand'
 import { BackLink } from '@/components/dashboard/page-header'
 import { CompactFooter } from '@/components/folio-footer'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { privatePageRobots } from '@/lib/folio-seo'
+
+export const metadata = { robots: privatePageRobots }
 
 export default function AuthLayout({children}: {children: React.ReactNode}) {
   return <div className="flex min-h-dvh flex-col">

@@ -1,12 +1,17 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PublicInfoPage } from '@/components/public-info-page'
+import { folioPageMetadata, publicPaths } from '@/lib/folio-seo'
 import { widgetInstallGuides } from '@/lib/widget-install-guides'
 
-export const metadata: Metadata = { title: 'Install the website widget · Folio' }
+export const metadata = folioPageMetadata({
+  path: publicPaths.widgetInstall,
+  title: 'Install the Folio Chat Widget on Your Website | Folio',
+  description: 'Get the Folio embed code for your site builder, add the chat button to your site, and verify it after publishing.',
+})
 
 export default function WidgetInstallPage() {
   return <PublicInfoPage title="Install the website widget">
+    <p>Need to create your chatbot first? Follow the <Link href={publicPaths.pdfGuide}>PDF chatbot setup guide</Link>.</p>
     <section>
       <h2>Get your website code</h2>
       <ol className="list-decimal space-y-2 pl-5">
