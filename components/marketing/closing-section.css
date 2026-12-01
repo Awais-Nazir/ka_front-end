@@ -18,8 +18,8 @@
 .folio-closing h2#final-title {
   max-width: 16ch;
   padding-block: .06em;
-  font: 570 clamp(2.5rem, 5vw, 4.65rem)/1.12 var(--folio-display);
-  letter-spacing: -.047em;
+  font: var(--weight-display) var(--type-section)/var(--leading-display) var(--folio-display);
+  letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 
@@ -79,7 +79,7 @@
 .folio-closing-paper mark {
   display: inline-block;
   background: var(--closing-pdf-passage-highlight);
-  color: var(--folio-ink);
+  color: var(--folio-ink-dark);
   padding-inline: 2px;
 }
 

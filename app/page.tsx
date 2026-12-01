@@ -29,7 +29,7 @@ export default function Home() {
 
   return <div className="folio-home">
     <a href="#home-main" className="folio-skip">Skip to content</a>
-    <header className="folio-home-nav">
+    <header className="folio-home-nav" data-theme="paper">
       <div className="folio-wrap folio-nav-row" onKeyDown={event => {
         if (event.key !== 'Escape' || !menuOpen) return
         closeMenu()
@@ -57,7 +57,7 @@ export default function Home() {
       </div>
     </header>
     <main id="home-main" tabIndex={-1}>
-      <section className="folio-wrap folio-hero" aria-labelledby="home-title">
+      <section className="folio-wrap folio-hero" data-theme="paper" aria-labelledby="home-title">
         <h1 id="home-title">
           <span>Your customers ask.</span>{' '}
           <span>Your PDFs answer.</span>
@@ -70,13 +70,13 @@ export default function Home() {
 
       <HowItWorks start={start} />
 
-      <section className="folio-band" id="walkthrough" aria-label="Folio demo videos">
+      <section className="folio-band" data-theme="paper" id="walkthrough" aria-label="Folio demo videos">
         <div className="folio-wrap folio-section folio-walkthrough">
           <DemoRecordings />
         </div>
       </section>
 
-      <div className="folio-wrap folio-section folio-live-demo">
+      <div className="folio-wrap folio-section folio-live-demo" data-theme="forest">
         <ProductDemo />
       </div>
 

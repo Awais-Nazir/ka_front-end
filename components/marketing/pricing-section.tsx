@@ -104,7 +104,7 @@ export function PricingSection() {
     else introTrigger.current?.focus()
   }
 
-  return <section id="free" className="folio-pricing" aria-labelledby="folio-pricing-title">
+  return <section id="free" className="folio-pricing" data-theme="sage" aria-labelledby="folio-pricing-title">
     <Dialog open={open} onOpenChange={setOpen}>
       <div className="folio-pricing-layout mx-auto grid items-start gap-8 py-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:py-24">
         <div className="folio-pricing-intro">

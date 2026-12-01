@@ -1,27 +1,19 @@
-@font-face {
-  font-family: 'Folio Geist';
-  src: url('/fonts/geist-variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 .folio-home, .folio-demo-preview {
-  --home-shadow: 0 10px 34px var(--home-panel-shadow-color);
-  --home-motion: 180ms cubic-bezier(.2,.7,.2,1);
+  --home-motion: var(--folio-transition);
   background: var(--home-page-background);
   color: var(--home-text);
-  font: 400 16px/1.6 'Folio Geist', var(--folio-body);
+  font: var(--weight-body) var(--type-body)/var(--leading-body) var(--folio-body);
 }
 
 .folio-home { --home-nav-row-height: 72px; }
 
 .folio-wrap { width: min(1240px, calc(100% - 56px)); margin-inline: auto; }
 .folio-home h1, .folio-home h2, .folio-home h3 { text-wrap: balance; }
-.folio-home h2 { padding-block: 3px; font-size: clamp(30px, 4vw, 54px); line-height: 1.24; letter-spacing: -.052em; font-weight: 630; }
-.folio-home :is(a, button, video, [tabindex]):focus-visible { outline: 2px solid var(--home-accent); outline-offset: 3px; }
+.folio-home h2 { padding-block: 3px; font: var(--weight-display) var(--type-section)/var(--leading-display) var(--folio-display); letter-spacing: var(--tracking-display); }
+.folio-home :is(a, button, video, [tabindex]):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .folio-home :is(#demo, #how-it-works, #walkthrough, #sharing, #free, #faq, #get-started, #home-main) { scroll-margin-top: 84px; }
-.folio-home .folio-skip { position: fixed; top: 8px; left: 8px; z-index: 40; transform: translateY(-160%); background: var(--home-panel-background); padding: 8px 14px; }
-.folio-home .folio-skip:focus { transform: none; }
+.folio-home .folio-skip { position: fixed; top: 8px; left: -100vw; z-index: 40; background: var(--home-panel-background); padding: 8px 14px; }
+.folio-home .folio-skip:focus { left: 8px; }
 
 .folio-home-nav { position: sticky; top: 0; z-index: 25; border-bottom: 1px solid var(--home-border); background: var(--home-page-background); }
 .folio-nav-row, .folio-nav-row nav, .folio-nav-links, .folio-nav-account { display: flex; align-items: center; }
@@ -29,7 +21,7 @@
 .folio-nav-row nav { flex: 1; justify-content: space-between; gap: 16px; }
 .folio-nav-links { gap: 24px; }
 .folio-nav-account { gap: 14px; }
-.folio-home .brand { min-height: 44px; color: var(--home-text); font: 740 29px/1.2 'Folio Geist', var(--folio-body); letter-spacing: -.065em; }
+.folio-home .brand { min-height: 44px; color: var(--home-text); font: var(--weight-display) 2rem/1.14 var(--folio-display); letter-spacing: var(--tracking-display); }
 .folio-home .brand > span { color: var(--home-accent); }
 .folio-nav-row nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
 .folio-nav-row nav a:not([data-slot]):hover { color: var(--home-accent); text-decoration: underline; text-underline-offset: .22em; }
@@ -41,11 +33,11 @@
   transition: background-color var(--home-motion), color var(--home-motion), border-color var(--home-motion), transform var(--home-motion);
 }
 .folio-home .folio-primary { min-height: 50px; padding-inline: 16px; background: var(--home-accent); color: var(--home-accent-text); font-size: 15px; }
-.folio-home .folio-primary:hover { background: var(--home-accent-hover); transform: translateY(-2px); }
-.folio-home .folio-primary:active { transform: translateY(0); }
-.folio-home .folio-secondary { background: var(--home-panel-background); border-color: var(--home-control-border); color: var(--home-text); }
+.folio-home .folio-primary:hover:enabled, .folio-home a.folio-primary:hover { background: var(--home-accent-hover); }
+.folio-home .folio-primary:active:enabled, .folio-home a.folio-primary:active { background: var(--action-pressed); }
+.folio-home .folio-secondary { background: var(--surface-3); border-color: var(--home-control-border); color: var(--home-text); }
 .folio-home .folio-secondary:hover, .folio-home .folio-watch:hover, .folio-nav-account > button:hover { background: var(--home-tint-background); color: var(--home-accent); }
-.folio-home .folio-watch { color: var(--home-accent); font-size: 15px; }
+.folio-home .folio-watch { color: var(--home-accent); font-size: 15px; text-decoration: underline; text-underline-offset: .2em; }
 .folio-watch svg { min-width: 19px; min-height: 19px; }
 
 .folio-hero {
@@ -60,10 +52,10 @@
 .folio-hero h1 {
   padding-block: .08em;
   font-family: var(--folio-display);
-  font-size: clamp(42px, min(7.5vw, 15svh), 108px);
-  font-weight: 560;
-  line-height: 1.23;
-  letter-spacing: -.055em;
+  font-size: var(--type-display);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
 }
 .folio-hero h1 span { display: block; }
 .folio-hero h1 span + span { color: var(--home-accent); }
@@ -80,78 +72,85 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.folio-live-demo { max-width: 1060px; padding-bottom: 0; }
+.folio-live-demo.folio-section {
+  width: 100%;
+  max-width: none;
+  padding: clamp(var(--space-6), 5vw, var(--space-16)) max(var(--space-4), calc((100% - 1120px) / 2));
+  background: var(--bg);
+  color: var(--text);
+}
 .folio-demo {
-  --question-line: var(--home-control-border);
-  --question-surface: var(--home-panel-background);
-  --question-shadow: var(--home-shadow);
-  --question-ink: var(--home-text);
-  --question-soft: var(--home-tint-background);
-  --question-accent: var(--home-accent);
-  --question-suggestion-size: 13px;
   position: relative;
   min-width: 0;
-  padding: 20px;
-  border: 1px solid var(--home-border);
-  border-radius: 18px;
-  background: var(--home-section-background);
 }
 .folio-demo-intro { margin: 0 0 20px; }
-.folio-home .folio-demo-intro h2 { font-size: clamp(25px, 4vw, 36px); }
+.folio-home .folio-demo-intro h2 { font-size: var(--type-h2); }
 .folio-demo-intro p { margin-top: 6px; color: var(--home-muted-text); }
-.folio-demo-intro strong { color: var(--home-text); font-weight: 620; }
+.folio-demo-intro strong { color: var(--home-text); font-weight: var(--weight-strong); }
 .folio-demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .folio-demo-document, .folio-demo-conversation {
   min-width: 0;
-  border: 1px solid var(--home-border);
-  border-radius: 12px;
-  background: var(--home-panel-background);
+  border: 1px solid var(--surface-1);
+  border-radius: var(--folio-panel-radius);
+  background: var(--surface-1);
+  color: var(--text);
   overflow: hidden;
-  box-shadow: var(--home-shadow);
 }
 .folio-demo-file, .folio-demo-chat-heading { display: flex; align-items: center; gap: 10px; padding: 14px; border-bottom: 1px solid var(--home-border); }
-.folio-demo-file { flex-wrap: wrap; }
+.folio-demo-file { flex-wrap: wrap; background: var(--utility-fill); border-color: var(--border); }
 .folio-demo-file strong, .folio-demo-chat-heading strong { display: block; font-size: 15px; line-height: 1.3; }
 .folio-demo-file strong + span, .folio-demo-chat-heading strong + span { display: block; margin-top: 2px; color: var(--home-muted-text); font-size: 13px; }
 .folio-demo-file-icon, .folio-demo-chat-heading > span { display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 8px; background: var(--home-tint-background); color: var(--home-accent); }
 .folio-policy-viewer { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.folio-policy-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding-inline: 8px; border-bottom: 1px solid var(--home-border); background: var(--home-panel-background); color: var(--home-muted-text); font-size: 13px; }
+.folio-policy-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding-inline: 8px; border-bottom: 1px solid var(--border); background: var(--surface-3); color: var(--home-muted-text); font-size: var(--type-small); }
 .folio-policy-toolbar button { min-height: 44px; min-width: 44px; color: var(--home-text); }
 .folio-policy-toolbar button:hover { background: var(--home-tint-background); color: var(--home-accent); }
 .folio-policy-toolbar .folio-policy-zoom { margin-inline-start: auto; }
 .folio-policy-desk { padding: clamp(10px, 2vw, 20px); overflow: auto; background: var(--home-pdf-viewer-background); }
 .folio-policy-desk[data-zoom='true'] .folio-policy-paper { width: max(135%, 480px); }
-.folio-policy-paper { position: relative; width: 100%; margin: 0; background: var(--home-pdf-page-background); box-shadow: 0 2px 8px var(--home-pdf-page-shadow-color); }
+.folio-policy-paper { position: relative; width: 100%; margin: 0; background: var(--home-pdf-page-background); }
 .folio-policy-paper img { display: block; width: 100%; height: auto; }
 .folio-policy-highlight { position: absolute; border-radius: 3px; border-inline-start: 2px solid var(--home-pdf-highlight-border); background: var(--home-pdf-highlight-background); mix-blend-mode: multiply; pointer-events: none; }
 .folio-demo-conversation { display: flex; flex-direction: column; }
-.folio-demo-chat-heading { background: var(--home-tint-background); }
-.folio-demo-chat-heading > span { background: var(--home-accent); color: var(--home-accent-text); }
-.folio-demo :is(.folio-demo-reset, .folio-demo-preview-button, .folio-demo-source-link) { min-height: 44px; color: var(--home-accent); }
-.folio-demo-reset { width: 44px; margin-inline-start: auto; }
-.folio-demo-preview-button { margin-inline-start: auto; }
-.folio-demo :is(.folio-demo-reset, .folio-demo-preview-button, .folio-demo-source-link):hover { background: var(--home-tint-background); }
-.folio-demo-messages { min-height: 130px; max-height: 285px; display: grid; align-content: start; overflow-y: auto; scrollbar-gutter: stable; gap: 12px; padding: 14px; }
+.folio-demo-chat-heading { background: var(--folio-green-pressed); color: var(--neutral-0); }
+.folio-demo-chat-heading strong + span { color: var(--neutral-1); }
+.folio-demo-chat-heading > span { background: var(--neutral-1); color: var(--folio-green-pressed); }
+.folio-demo .folio-demo-reset {
+  width: var(--control-height);
+  margin-inline-start: auto;
+  border: 1px solid var(--neutral-1);
+  background: var(--folio-green-hover);
+  color: var(--neutral-0);
+}
+.folio-demo .folio-demo-reset:hover:enabled { background: var(--folio-green); }
+.folio-demo .folio-demo-reset:active:enabled { background: var(--folio-green-pressed); }
+.folio-demo .folio-demo-reset:disabled { background: var(--folio-night-disabled); color: var(--folio-night-disabled-ink); border-style: dashed; }
+.folio-home .folio-demo-reset:focus-visible { outline-color: var(--neutral-1); }
+.folio-demo .folio-demo-preview-button { margin-inline-start: auto; color: var(--action); }
+.folio-demo-messages { min-height: 12rem; max-height: 22rem; display: grid; align-content: start; overflow-y: auto; scrollbar-gutter: stable; gap: var(--space-3); padding: var(--space-4); }
 @media (min-width: 641px) {
   .folio-demo-messages { flex: 1 1 0; max-height: none; contain: size; }
 }
 .folio-demo-messages:focus-visible { outline-offset: -2px; }
 .folio-demo-turn { display: grid; gap: 8px; }
-.folio-demo-question, .folio-demo-answer { width: fit-content; max-width: 100%; padding: 9px 11px; border-radius: 8px; font-size: 15px; overflow-wrap: anywhere; line-height: 1.5; }
-.folio-demo-question { justify-self: end; background: var(--home-accent); color: var(--home-accent-text); }
-.folio-demo-answer { background: var(--home-section-background); color: var(--home-text); }
+.folio-demo-question, .folio-demo-answer { width: fit-content; max-width: 100%; padding: var(--space-2) var(--space-3); border-radius: var(--folio-panel-radius); font-size: var(--type-body); overflow-wrap: anywhere; line-height: 1.5; }
+.folio-demo-question { justify-self: end; border-start-end-radius: var(--folio-tight-radius); background: var(--action); color: var(--accent-contrast); }
+.folio-demo-answer { border-start-start-radius: var(--folio-tight-radius); border: 1px solid var(--border); background: var(--assistant-fill); color: var(--text); }
 .folio-demo-answer > p + p { margin-top: 8px; }
-.folio-demo .folio-demo-source-link { padding-inline: 0; margin-top: 3px; text-decoration: underline; text-underline-offset: 3px; }
-.folio-demo-compose { padding: 12px 14px; border-top: 1px solid var(--home-border); }
+.folio-demo .folio-demo-source-link { color: var(--source-ink); padding-inline: var(--space-1); margin-top: 3px; text-decoration: underline; text-underline-offset: 3px; }
+.folio-demo .folio-demo-source-link:hover { background: var(--source-fill); }
+.folio-demo-compose { padding: var(--space-3); border-top: 1px solid var(--border); background: var(--composer-fill); }
 .folio-demo-prompt { margin-bottom: 6px; color: var(--home-muted-text); font-size: 13px; }
 .folio-demo-compose .folio-demo-actions { margin-bottom: 10px; }
-.folio-demo-compose .folio-demo-actions button { border-color: var(--home-control-border); border-radius: 8px; background: var(--home-panel-background); color: var(--home-text); font-size: 12px; line-height: 1.35; }
+.folio-demo-compose .folio-demo-actions button { border-color: var(--border); border-radius: var(--folio-control-radius); background: var(--surface-3); color: var(--text); font-size: var(--type-small); line-height: 1.35; }
 .folio-demo-compose .folio-demo-actions button:hover { border-color: var(--home-accent); background: var(--home-tint-background); color: var(--home-accent); }
+.folio-demo-compose .folio-demo-actions button:active { background: var(--selection-pressed); }
 .folio-demo-form { position: relative; display: flex; align-items: center; gap: 8px; }
-.folio-demo-form input { min-width: 0; min-height: 48px; flex: 1; border-color: var(--home-control-border); background: var(--home-panel-background); color: var(--home-text); font-size: 16px; }
+.folio-demo-form input { min-width: 0; min-height: var(--composer-height); flex: 1; border-color: var(--border); background: var(--surface-3); color: var(--text); font-size: var(--type-body); }
 .folio-demo-form input::placeholder { color: var(--home-muted-text); }
 .folio-demo-form input:focus-visible { outline: 2px solid var(--home-accent); outline-offset: 2px; box-shadow: none; }
 .folio-demo-form .folio-primary { min-height: 48px; }
+.folio-demo-form .folio-primary:disabled { background: var(--disabled); color: var(--disabled-ink); border: 1px dashed var(--border); }
 [data-slot='dialog-overlay']:has(+ :is(.folio-demo-preview, .folio-pricing-dialog)) {
   background: var(--home-dialog-backdrop);
 }
@@ -184,7 +183,6 @@
   border: 1px solid var(--home-border);
   border-radius: 14px;
   background: var(--home-video-background);
-  box-shadow: var(--home-shadow);
   touch-action: pan-y pinch-zoom;
 }
 .folio-recordings video {
@@ -225,10 +223,13 @@
   height: 44px;
   flex: none;
   padding: 0;
-  border: 0;
-  background: var(--folio-transparent);
+  border: 1px solid var(--home-video-control-text);
+  border-radius: var(--folio-pill-radius);
+  background: var(--home-video-controls-background);
   box-shadow: none;
 }
+.folio-recordings [data-slot='tabs-trigger']:hover { background: var(--home-video-control-hover-background); }
+.folio-recordings [data-slot='tabs-trigger']:active { background: var(--folio-ink-dark); }
 .folio-recording-dot {
   position: relative;
   width: 8px;
@@ -249,8 +250,15 @@
   transition: transform 230ms linear;
 }
 .folio-recording-actions { display: flex; justify-self: end; border-radius: 999px; }
-.folio-recording-actions [data-slot='button'] { width: 44px; height: 44px; border-radius: 999px; color: inherit; }
+.folio-recording-actions [data-slot='button'] {
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 1px solid var(--home-video-control-text);
+  border-radius: var(--folio-pill-radius);
+  color: inherit;
+}
 .folio-recording-actions [data-slot='button']:hover { background: var(--home-video-control-hover-background); color: var(--home-video-control-hover-text); }
+.folio-recording-actions [data-slot='button']:active { background: var(--folio-ink-dark); }
 .folio-home .folio-recording-overlay button:focus-visible { outline: 2px solid var(--home-video-progress-and-focus); outline-offset: -4px; }
 .folio-recording-caption { text-align: center; color: var(--home-muted-text); font-size: 14px; }
 .folio-recording-caption strong { display: block; margin-bottom: 2px; color: var(--home-text); font-size: 16px; }
@@ -263,13 +271,12 @@
   .folio-home { --home-nav-row-height: 64px; }
   .folio-nav-row { justify-content: space-between; }
   .folio-home .folio-menu-toggle { display: inline-flex; min-height: 44px; color: var(--home-accent); }
-  .folio-nav-row nav { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; align-items: stretch; padding: 10px 16px 16px; background: var(--home-page-background); border-bottom: 1px solid var(--home-border); box-shadow: var(--home-shadow); }
+  .folio-nav-row nav { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; align-items: stretch; padding: 10px 16px 16px; background: var(--surface-4); border-bottom: 1px solid var(--border); box-shadow: var(--folio-shadow); }
   .folio-nav-row nav[data-open='true'] { display: flex; }
   .folio-nav-links { flex-direction: column; align-items: stretch; gap: 0; }
   .folio-nav-account { flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--home-border); }
-  .folio-hero h1 { font-size: clamp(32px, 10vw, 60px); }
+  .folio-hero h1 { font-size: clamp(2rem, 9.6vw, 3.75rem); }
   .folio-hero-actions { gap: 8px 10px; }
-  .folio-demo { padding: 12px; border-radius: 12px; }
   .folio-demo-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .folio-demo-preview-button { margin-inline-start: 0; }
 }

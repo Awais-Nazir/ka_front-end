@@ -26,7 +26,7 @@ function PolicyExample() {
 }
 
 export function ClosingCTA({ start, startLabel }: { start: string; startLabel: string }) {
-  return <section id="get-started" className="folio-closing" aria-labelledby="final-title">
+  return <section id="get-started" className="folio-closing" data-theme="deep-green" aria-labelledby="final-title">
     <div className="folio-wrap folio-closing-layout">
       <div>
         <h2 id="final-title">Your first chatbot starts with a PDF.</h2>

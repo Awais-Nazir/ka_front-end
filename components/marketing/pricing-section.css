@@ -10,6 +10,7 @@
   --pricing-sticky-top: calc(var(--home-nav-row-height, 72px) + 1px);
   border-block: 1px solid var(--pricing-border);
 }
+.folio-pricing-dialog { background: var(--surface-4); }
 
 .folio-pricing-layout {
   width: min(1240px, calc(100% - 2rem));
@@ -18,10 +19,8 @@
 
 .folio-pricing .folio-pricing-intro h2 {
   max-inline-size: 14ch;
-  font-size: clamp(2rem, 4.5vw, 4rem);
-  line-height: 1.05;
-  letter-spacing: -.04em;
-  font-weight: 700;
+  font: var(--weight-display) var(--type-section)/var(--leading-display) var(--folio-display);
+  letter-spacing: var(--tracking-display);
 }
 
 .folio-pricing-intro p {
@@ -66,7 +65,7 @@
 
 .folio-pricing .folio-pricing-secondary {
   border-color: var(--pricing-control-border);
-  background: var(--folio-transparent);
+  background: var(--surface-3);
   color: var(--pricing-accent);
 }
 

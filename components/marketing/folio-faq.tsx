@@ -66,7 +66,7 @@ const structuredData = {
 }
 
 export function FolioFAQ() {
-  return <section className="folio-faq" id="faq" aria-labelledby="faq-title">
+  return <section className="folio-faq" data-theme="paper" id="faq" aria-labelledby="faq-title">
     <script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
     }} />

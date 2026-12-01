@@ -109,7 +109,7 @@ export function ProductDemo() {
       <p><strong>This demo uses scripted replies and a fictional clinic policy.</strong> Live Folio generates answers from the PDFs you share.</p>
     </header>
 
-    <div className="folio-demo-grid">
+    <div className="folio-demo-grid" data-theme="visitor">
       <div className="folio-demo-conversation">
         <div className="folio-demo-chat-heading">
           <span><MessageCircle size={19} aria-hidden="true" /></span>
@@ -149,7 +149,7 @@ export function ProductDemo() {
           <form onSubmit={submit} className="folio-demo-form">
             <DemoQuestionInput label="Your question" inputRef={composer} descriptionId={instructionsId}
               draft={draft} onChange={setDraft} onAsk={ask} questions={remaining} maxLength={500} />
-            <Button type="submit" className="folio-primary" disabled={!draft.trim()}>
+            <Button type="submit" className="folio-primary" aria-describedby={instructionsId} disabled={!draft.trim()}>
               Send <ArrowUp aria-hidden="true" />
             </Button>
           </form>

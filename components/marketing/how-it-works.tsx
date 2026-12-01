@@ -84,7 +84,7 @@ export function HowItWorks({ start }: { start: string }) {
     return () => observer.disconnect()
   }, [])
 
-  return <section ref={section} className="folio-wrap folio-how" id="how-it-works" aria-labelledby="how-it-works-title" data-entered={entered || undefined}>
+  return <section ref={section} className="folio-wrap folio-how" data-theme="sage" id="how-it-works" aria-labelledby="how-it-works-title" data-entered={entered || undefined}>
     <h2 id="how-it-works-title">Live in three steps.</h2>
     <div className="folio-how-route">
       <svg className="folio-how-route-wide" aria-hidden="true">

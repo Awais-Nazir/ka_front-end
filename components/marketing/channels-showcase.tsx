@@ -100,7 +100,7 @@ function OwnerDemos() {
   const [updated, setUpdated] = useState(false)
   const [paused, setPaused] = useState(false)
 
-  return <div className="folio-channel-controls">
+  return <div className="folio-channel-controls" data-theme="paper">
     <h3>You stay in control</h3>
     <div className="folio-channel-control-grid">
       <section aria-labelledby="channel-update-title">
@@ -134,7 +134,7 @@ function OwnerDemos() {
 export function ChannelsShowcase() {
   const [activeChannel, setActiveChannel] = useState('link')
 
-  return <section className="folio-wrap folio-section folio-channels" id="sharing" aria-labelledby="sharing-title">
+  return <section className="folio-wrap folio-section folio-channels" data-theme="sand" id="sharing" aria-labelledby="sharing-title">
     <header>
       <h2 id="sharing-title">Meet customers where they already ask.</h2>
       <p>Both use the same PDFs you choose to share.</p>

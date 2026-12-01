@@ -133,8 +133,7 @@ export function DemoRecordings() {
       </TabsContent>)}
       <div className="folio-recording-overlay">
         <TabsList aria-label="Choose a demo recording">
-          {recordings.map(({ id, title }) => <TabsTrigger key={id} value={id} title={title}>
-            <span className="sr-only">{title}</span>
+          {recordings.map(({ id, title }) => <TabsTrigger key={id} value={id} title={title} aria-label={title}>
             <span className="folio-recording-dot" aria-hidden="true">
               {id === selected && <span style={{ transform: 'scaleX(' + progress + ')' }} />}
             </span>

@@ -1,6 +1,7 @@
 """Regenerate the demo PDF and its browser previews with ReportLab, Pillow and Poppler."""
 
 import json
+import re
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,7 +18,19 @@ public = root / "public"
 document = public / "cedar-clinic-policy.pdf"
 width, height = policy["width"], policy["height"]
 left, right = 42, width - 42
-accent, ink, muted, rule = map(HexColor, ("#155540", "#152420", "#52635a", "#d8e1da"))
+palette = (root / "app/folio-colors.css").read_text(encoding="utf-8")
+
+
+def color(token):
+    value = re.search(rf"--{token}:\s*(#[a-f0-9]{{6}});", palette)
+    if not value:
+        raise ValueError(f"Missing color token: {token}")
+    return HexColor(value.group(1))
+
+
+accent, ink, muted, rule = map(
+    color, ("folio-green", "folio-ink-dark", "folio-ink-soft", "folio-edge-dark")
+)
 canvas = Canvas(str(document), pagesize=(width, height), invariant=1)
 canvas.setTitle("Cedar Clinic Appointment and Payment Policy")
 

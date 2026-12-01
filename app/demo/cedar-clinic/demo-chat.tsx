@@ -6,13 +6,14 @@ import { HostedConversation } from '@/components/hosted/conversation'
 import { WidgetGlyph } from '@/components/hosted/widget-glyph'
 import { cedarClinicPassages, normalizeDemoQuestion } from '@/lib/cedar-clinic-example'
 import type { ChatProfile, HostedReply } from '@/lib/hosted'
+import { folioSrgb } from '@/lib/folio-brand'
 
 const profile: ChatProfile = {
   display_name: 'Cedar Clinic',
   subtitle: 'Appointments and payments',
   greeting: 'Hi! Ask about our appointment and payment policy.',
   fallback_message: 'This demo uses preset questions. Your live Folio chatbot can answer questions like this if the answer is in a PDF you’ve shared.',
-  hosted_accent: '#1f5c4a',
+  hosted_accent: folioSrgb.action,
   icon: 'chat',
 }
 

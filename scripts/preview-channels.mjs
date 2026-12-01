@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
+import { folioSrgb } from '../lib/folio-brand.ts'
 
 const previewPort = 3160
 const apiPort = 3164
@@ -14,7 +15,7 @@ const profile = {
   subtitle: 'Appointments and payments',
   greeting: 'Hi! Ask about our appointment and payment policy.',
   fallback_message: 'The sample policy doesn’t cover that. Try asking about cancellations, deposits, or refunds.',
-  hosted_accent: '#1f5c4a',
+  hosted_accent: folioSrgb.action,
   icon: 'chat',
   session: 'cedar-clinic-review',
 }

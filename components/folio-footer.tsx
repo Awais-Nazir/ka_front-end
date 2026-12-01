@@ -29,7 +29,7 @@ export function HomeFooter({ start, isAuthenticated }: { start: string; isAuthen
     { title: 'Legal', links: legalLinks },
   ]
 
-  return <footer className="folio-site-footer" id="site-footer">
+  return <footer className="folio-site-footer" data-theme="forest" id="site-footer">
     <div className="folio-wrap">
       <div className="folio-footer-columns">
         <div className="folio-footer-person">
@@ -60,7 +60,7 @@ export function HomeFooter({ start, isAuthenticated }: { start: string; isAuthen
 }
 
 export function CompactFooter() {
-  return <footer className="folio-compact-footer">
+  return <footer className="folio-compact-footer" data-theme="sand">
     <nav className="site-wrap" aria-label="Footer">
       <a href={folioQuestionLink}>Email Awais</a>
       {legalLinks.map(({ label, href }) => <Link key={href} href={href}>{label}</Link>)}
