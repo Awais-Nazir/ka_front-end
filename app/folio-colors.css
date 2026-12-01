@@ -1,256 +1,313 @@
-/* Edit homepage colors and shared UI colors here. :root is light mode.
-   Dark mode overrides only the colors that change. Demo artwork colors stay fixed across modes. */
+/* Physical palette. Components use scoped roles from this file. */
 :root {
-  /* Shared app controls */
-  --background: #f7f8fa;
-  --foreground: #191c24;
-  --card: #ffffff;
-  --card-foreground: #191c24;
-  --popover: #ffffff;
-  --popover-foreground: #191c24;
-  --primary: #3248c9;
-  --primary-foreground: #ffffff;
-  --secondary: #e9edff;
-  --secondary-foreground: #273da2;
-  --muted: #eff1f4;
-  --muted-foreground: #505665;
-  --accent: #e9ecf0;
-  --accent-foreground: #191c24;
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: #ffffff;
-  --border: #dcdfe6;
-  --input: #b9bec9;
-  --ring: #566ddb;
-
-  /* Folio brand colors */
-  --folio-paper: #f6f1e7;
-  --folio-surface: #fcf8ef;
-  --folio-ink: #1b1a17;
-  --folio-muted-ink: #615a4e;
-  --folio-rule: #d7ccba;
-  --folio-control: #887d6b;
-  --folio-accent: #1f5c4a;
-  --folio-accent-hover: #184a3b;
-  --folio-accent-soft: #e3eee5;
-  --folio-muted-surface: #efe7d9;
-  --folio-clay: #c65d3b;
-  --folio-clay-ink: #8a3f28;
-  --folio-warning: #745017;
-  --folio-error: #8b3930;
-  --folio-info: #34545b;
-  --folio-white: #fff;
+  --neutral-0: #ffffff;
+  --neutral-1: #fffbf4;
+  --neutral-2: #f6f1e7;
+  --neutral-3: #eadfcb;
+  --neutral-4: #d0c3ae;
+  --neutral-5: #aa9f8b;
+  --neutral-6: #827767;
+  --neutral-7: #605749;
+  --neutral-8: #3c362e;
+  --neutral-9: #1d1c18;
+  --folio-ink-dark: #14201b;
+  --folio-ink-soft: #4b5d51;
+  --folio-edge-dark: #58685d;
+  --folio-forest: #192b23;
+  --folio-green: #1f5c4a;
+  --folio-green-hover: #184638;
+  --folio-green-pressed: #12352b;
+  --folio-sage: #d3e1d4;
+  --folio-sage-soft: #dce8dd;
+  --folio-sage-pressed: #ccddcf;
+  --folio-sage-bright: #eff6ec;
+  --folio-sage-ring: #b9d8c3;
+  --folio-wheat: #e8d7bf;
+  --folio-wheat-pale: #f1e3cb;
+  --folio-overlay: #fff8eb;
+  --folio-stone: #ddd5c7;
+  --folio-stone-ink: #423d34;
+  --folio-clay-light: #f4dfd1;
+  --folio-clay-dark: #8c3f2b;
+  --folio-clay-on-dark: #ffcab3;
+  --folio-night: #17241e;
+  --folio-night-sand: #393329;
+  --folio-night-sage: #2b4135;
+  --folio-night-panel: #22382d;
+  --folio-night-region: #304b3d;
+  --folio-night-control: #182c23;
+  --folio-night-overlay: #354c3f;
+  --folio-night-muted: #dbe6d9;
+  --folio-night-border: #aac8b5;
+  --folio-night-hover: #2c483a;
+  --folio-night-pressed: #436353;
+  --folio-night-inverse: #183e32;
+  --folio-night-assistant: #3b3f2d;
+  --folio-night-compose: #342e24;
+  --folio-night-disabled: #294d40;
+  --folio-night-disabled-ink: #f1e7d4;
+  --green-section: #245044;
+  --green-overlay: #284c3e;
+  --green-control: #15372c;
+  --success-light-bg: #e1eee3;
+  --success-light-edge: #386b51;
+  --success-light-ink: #235d46;
+  --warning-light-bg: #f8eac9;
+  --warning-light-edge: #865d21;
+  --warning-light-ink: #6e460e;
+  --error-light-bg: #fbe4e4;
+  --error-light-edge: #963c44;
+  --error-light-ink: #822f36;
+  --info-light-bg: #e1eef5;
+  --info-light-edge: #3c6c89;
+  --info-light-ink: #244f6e;
+  --success-dark-bg: #162d24;
+  --success-dark-edge: #b9e0c6;
+  --success-dark-ink: #d8f1e0;
+  --warning-dark-bg: #392a16;
+  --warning-dark-edge: #f5cc83;
+  --warning-dark-ink: #ffe9b9;
+  --error-dark-bg: #3e2228;
+  --error-dark-edge: #ffb4b9;
+  --error-dark-ink: #ffdade;
+  --info-dark-bg: #192c3a;
+  --info-dark-edge: #a7d7f1;
+  --info-dark-ink: #d8effc;
+  --danger: #822f36;
+  --danger-hover: #6c2229;
+  --danger-pressed: #521b22;
+  --danger-contrast: var(--neutral-0);
   --folio-transparent: transparent;
-  --folio-shadow-color: #1b1a1710;
-
-  /* Homepage base, navigation, hero, and interactive demo */
-  --home-page-background: #fafbf8;
-  --home-panel-background: var(--folio-white);
-  --home-text: #152420;
-  --home-muted-text: #52635a;
-  --home-border: #d9e3dc;
-  --home-control-border: #7a9183;
-  --home-accent: #165b45;
-  --home-accent-hover: #104533;
-  --home-accent-text: var(--folio-white);
-  --home-tint-background: #e7f1e6;
-  --home-section-background: #f0f5ed;
-  --home-pdf-viewer-background: #e7ebe7;
-  --home-panel-shadow-color: #112e2011;
-
-  /* How it works */
-  --how-card-background: var(--folio-paper);
-  --how-panel-background: var(--folio-surface);
-  --how-text: var(--folio-ink);
-  --how-muted-text: var(--folio-muted-ink);
-  --how-border: var(--folio-rule);
-  --how-accent: var(--folio-accent);
-  --how-illustration-background: var(--folio-accent-soft);
-  --document-ready-background: oklch(96.2% 0.044 156.743);
-  --document-ready-text: oklch(44.8% 0.119 151.328);
-
-  /* Sharing channels */
-  --channel-background: var(--folio-paper);
-  --channel-panel-background: var(--folio-surface);
-  --channel-text: var(--folio-ink);
-  --channel-muted-text: var(--folio-muted-ink);
-  --channel-border: var(--folio-rule);
-  --channel-control-border: var(--folio-control);
-  --channel-accent: var(--folio-accent);
-  --channel-accent-text: var(--folio-white);
-  --channel-tint-background: var(--folio-accent-soft);
-  --channel-link-accent: var(--folio-clay-ink);
-
-  /* Pricing and upgrade dialog */
-  --pricing-background: #f0f5ee;
-  --pricing-text: #10261c;
-  --pricing-muted-text: #4b6256;
-  --pricing-accent: #0f5a3c;
-  --pricing-accent-hover: #0a472e;
-  --pricing-accent-text: #f0f5ee;
-  --pricing-border: rgba(16, 38, 28, .15);
-  --pricing-strong-border: rgba(16, 38, 28, .38);
-  --pricing-control-border: #71877a;
-  --pricing-highlight-background: #e6eee3;
-  --pricing-error-text: #a33128;
-
-  /* FAQ */
-  --faq-background: var(--folio-paper);
-  --faq-text: var(--folio-ink);
-  --faq-muted-text: var(--folio-muted-ink);
-  --faq-accent: var(--folio-accent);
-  --faq-accent-hover: var(--folio-accent-hover);
-  --faq-accent-text: var(--folio-surface);
-  --faq-border: var(--folio-rule);
-
-  /* Landing and auth footers */
-  --footer-background: var(--folio-paper);
-  --footer-text: var(--folio-ink);
-  --footer-muted-text: var(--folio-muted-ink);
-  --footer-border: var(--folio-rule);
-  --footer-accent: var(--folio-accent);
-  --footer-accent-hover: var(--folio-accent-hover);
-  --footer-accent-text: var(--folio-paper);
-
-  /* PDF preview and dialog backdrop */
-  --home-pdf-page-background: var(--folio-white);
-  --home-pdf-page-shadow-color: #15242026;
-  --home-pdf-highlight-border: #3b7952;
-  --home-pdf-highlight-background: #cdebc8;
-  --home-dialog-backdrop: color-mix(in oklab, #000 50%, var(--folio-transparent));
-
-  /* Video player controls */
-  --home-video-background: #101913;
-  --home-video-control-text: #f5faf7;
-  --home-video-controls-background: #12221cf0;
-  --home-video-dot-background: #a0ada5;
-  --home-video-dot-border: #243d31;
-  --home-video-active-dot-background: #5f7568;
-  --home-video-progress-and-focus: #b4eed3;
-  --home-video-control-hover-background: #2d493a;
-  --home-video-control-hover-text: var(--folio-white);
-
-  /* Phone and laptop illustrations */
-  --device-phone-frame-border: #788077;
-  --device-phone-frame-background: #191e1b;
-  --device-phone-shadow-color: #151a1640;
-  --device-laptop-screen-border: #87928a;
-  --device-laptop-screen-background: #171c19;
-  --device-laptop-screen-edge-glint: #b4c1b445;
-  --device-laptop-camera-highlight: #9eaaa2;
-  --device-laptop-camera-midtone: #46564c;
-  --device-laptop-camera-edge: #242c26;
-  --device-laptop-base-top: #c6cdc7;
-  --device-laptop-base-trim: #a8b2a9;
-  --device-laptop-base-face: #7d8980;
-  --device-laptop-base-lower-edge: #56635b;
-  --device-laptop-base-bottom: #3c4941;
-  --device-laptop-shadow-color: #151a1645;
-  --device-laptop-notch-top: #444f47;
-  --device-laptop-notch-bottom: #727f75;
-
-  /* Closing section */
-  --closing-background: var(--folio-accent);
-  --closing-text: var(--folio-paper);
-  --closing-muted-text: #e6eee1;
-  --closing-button-background: var(--folio-paper);
-  --closing-button-hover-background: var(--folio-surface);
-  --closing-button-text: var(--folio-accent);
-  --closing-pdf-top-edge: #b0c9b9;
-  --closing-pdf-passage-highlight: #efd5c7;
-  --closing-question-border: #a4c4b0;
-
-  /* The custom cursor is a self-contained SVG image, so its colors live in the URL. */
-  --channel-launch-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%231f5c4a' stroke='%23fff'/%3E%3Cpath d='M7.5 16.5l9-9m-8 0h8v8' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 12 12;
+  --overlay-scrim: color-mix(in srgb, var(--neutral-9) 52%, transparent);
+  --overlay-shadow-color: color-mix(in srgb, var(--neutral-9) 16%, transparent);
 }
 
-.dark {
-  /* Shared app controls */
-  --background: #161719;
-  --foreground: #f1f2f4;
-  --card: #202124;
-  --card-foreground: #f1f2f4;
-  --popover: #242528;
-  --popover-foreground: #f1f2f4;
-  --primary: #acbaff;
-  --primary-foreground: #161927;
-  --secondary: #303136;
-  --secondary-foreground: #e3e6f7;
-  --muted: #2a2b2f;
-  --muted-foreground: #b6b8c0;
-  --accent: #303136;
-  --accent-foreground: #f1f2f4;
-  --destructive: #ee9b9b;
-  --destructive-foreground: #291414;
-  --border: #3d3f45;
-  --input: #666971;
-  --ring: #aab7fa;
+/* Every theme has the same role contract. Explicit paper scopes are also used
+   for the fixed-light visitor experience and the document exhibit. */
+:root, [data-theme] {
+  --bg: var(--neutral-2);
+  --surface-1: var(--neutral-1);
+  --surface-2: var(--neutral-3);
+  --surface-3: var(--neutral-0);
+  --surface-4: var(--folio-overlay);
+  --text: var(--folio-ink-dark);
+  --text-muted: var(--folio-ink-soft);
+  --border: var(--folio-edge-dark);
+  --divider: color-mix(in srgb, var(--border) 44%, transparent);
+  --action: var(--folio-green);
+  --accent-contrast: var(--neutral-0);
+  --action-hover: var(--folio-green-hover);
+  --action-pressed: var(--folio-green-pressed);
+  --selection: var(--folio-sage-soft);
+  --selection-pressed: var(--folio-sage-pressed);
+  --focus-ring: var(--folio-green-hover);
+  --disabled: var(--folio-stone);
+  --disabled-ink: var(--folio-stone-ink);
+  --source-ink: var(--folio-clay-dark);
+  --source-fill: var(--folio-clay-light);
+  --assistant-fill: var(--folio-wheat);
+  --composer-fill: var(--folio-wheat-pale);
+  --utility-fill: var(--folio-sage-soft);
+  --success-bg: var(--success-light-bg);
+  --success-edge: var(--success-light-edge);
+  --success-ink: var(--success-light-ink);
+  --warning-bg: var(--warning-light-bg);
+  --warning-edge: var(--warning-light-edge);
+  --warning-ink: var(--warning-light-ink);
+  --error-bg: var(--error-light-bg);
+  --error-edge: var(--error-light-edge);
+  --error-ink: var(--error-light-ink);
+  --info-bg: var(--info-light-bg);
+  --info-edge: var(--info-light-edge);
+  --info-ink: var(--info-light-ink);
+  color-scheme: light;
+}
 
-  /* Homepage base, navigation, hero, and interactive demo */
-  --home-page-background: #161d19;
-  --home-panel-background: #202924;
-  --home-text: #eff6ef;
-  --home-muted-text: #b6c6bd;
-  --home-border: #42544a;
-  --home-control-border: #809789;
-  --home-accent: #a4d5bb;
-  --home-accent-hover: #c0e9d0;
-  --home-accent-text: #152420;
-  --home-tint-background: #283b30;
-  --home-section-background: #1b281f;
-  --home-pdf-viewer-background: #161e19;
-  --home-panel-shadow-color: #0a140e66;
+[data-theme='sand'] { --bg: var(--neutral-3); }
+[data-theme='sage'] { --bg: var(--folio-sage); }
 
-  /* How it works */
-  --how-card-background: #253027;
-  --how-panel-background: #222b24;
-  --how-text: #f5f1e8;
-  --how-muted-text: #d0c7b7;
-  --how-border: #657064;
-  --how-accent: #b1dac3;
-  --how-illustration-background: #2b4134;
-  --document-ready-background: oklch(39.3% 0.095 152.535);
-  --document-ready-text: oklch(96.2% 0.044 156.743);
+:root.dark, .dark [data-theme='paper'], .dark [data-theme='sand'], .dark [data-theme='sage'],
+[data-theme='forest'], [data-theme='deep-green'] {
+  --bg: var(--folio-night);
+  --surface-1: var(--folio-night-panel);
+  --surface-2: var(--folio-night-region);
+  --surface-3: var(--folio-night-control);
+  --surface-4: var(--folio-night-overlay);
+  --text: var(--folio-overlay);
+  --text-muted: var(--folio-night-muted);
+  --border: var(--folio-night-border);
+  --action: var(--folio-sage-soft);
+  --accent-contrast: var(--folio-ink-dark);
+  --action-hover: var(--folio-sage-bright);
+  --action-pressed: var(--folio-sage-pressed);
+  --selection: var(--folio-night-hover);
+  --selection-pressed: var(--folio-night-pressed);
+  --focus-ring: var(--folio-overlay);
+  --disabled: var(--folio-night-disabled);
+  --disabled-ink: var(--folio-night-disabled-ink);
+  --source-ink: var(--folio-clay-on-dark);
+  --source-fill: var(--folio-night-compose);
+  --assistant-fill: var(--folio-night-assistant);
+  --composer-fill: var(--folio-night-compose);
+  --utility-fill: var(--folio-night-region);
+  --success-bg: var(--success-dark-bg);
+  --success-edge: var(--success-dark-edge);
+  --success-ink: var(--success-dark-ink);
+  --warning-bg: var(--warning-dark-bg);
+  --warning-edge: var(--warning-dark-edge);
+  --warning-ink: var(--warning-dark-ink);
+  --error-bg: var(--error-dark-bg);
+  --error-edge: var(--error-dark-edge);
+  --error-ink: var(--error-dark-ink);
+  --info-bg: var(--info-dark-bg);
+  --info-edge: var(--info-dark-edge);
+  --info-ink: var(--info-dark-ink);
+  color-scheme: dark;
+}
+.dark [data-theme='sand'] { --bg: var(--folio-night-sand); }
+.dark [data-theme='sage'] { --bg: var(--folio-night-sage); }
+[data-theme='forest'] { --bg: var(--folio-forest); }
+.dark [data-theme='forest'] { --bg: var(--folio-ink-dark); }
+[data-theme='deep-green'] {
+  --bg: var(--folio-green);
+  --surface-1: var(--folio-night-inverse);
+  --surface-2: var(--green-section);
+  --surface-3: var(--green-control);
+  --surface-4: var(--green-overlay);
+}
 
-  /* Sharing channels */
-  --channel-background: #212720;
-  --channel-panel-background: #282f27;
-  --channel-text: #f5f1e8;
-  --channel-muted-text: #d3cabb;
-  --channel-border: #53594a;
-  --channel-control-border: #9b9e8c;
-  --channel-accent: #b4ddc7;
-  --channel-accent-text: #182c23;
-  --channel-tint-background: #304439;
-  --channel-link-accent: #ffc3a8;
-
-  /* Pricing and upgrade dialog */
-  --pricing-background: #0f1a15;
-  --pricing-text: #e4eee8;
-  --pricing-muted-text: #a3b5ab;
-  --pricing-accent: #6fd3a0;
-  --pricing-accent-hover: #8be5b8;
-  --pricing-accent-text: #0f1a15;
-  --pricing-border: rgba(255, 255, 255, .15);
-  --pricing-strong-border: rgba(255, 255, 255, .38);
-  --pricing-control-border: #70877a;
-  --pricing-highlight-background: #17271e;
-  --pricing-error-text: #ffb4a8;
-
-  /* FAQ */
-  --faq-background: #1c251f;
-  --faq-text: var(--home-text);
-  --faq-muted-text: var(--home-muted-text);
-  --faq-accent: var(--home-accent);
-  --faq-accent-hover: var(--home-accent-hover);
-  --faq-accent-text: var(--home-accent-text);
-  --faq-border: var(--home-border);
-
-  /* Landing and auth footers */
-  --footer-background: var(--folio-ink);
-  --footer-text: var(--folio-paper);
-  --footer-muted-text: #e6ddcf;
-  --footer-border: #534c40;
-  --footer-accent: #a4d5bb;
-  --footer-accent-hover: #c0e9d0;
-  --footer-accent-text: var(--folio-ink);
+/* Tailwind, Clerk, and existing component aliases resolve at the theme boundary. */
+:root, [data-theme] {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface-1);
+  --card-foreground: var(--text);
+  --popover: var(--surface-4);
+  --popover-foreground: var(--text);
+  --primary: var(--action);
+  --primary-foreground: var(--accent-contrast);
+  --secondary: var(--selection);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--selection);
+  --accent-foreground: var(--text);
+  --destructive: var(--error-ink);
+  --destructive-foreground: var(--danger-contrast);
+  --input: var(--border);
+  --ring: var(--focus-ring);
+  --chart-1: var(--action);
+  --chart-2: var(--source-ink);
+  --chart-3: var(--info-ink);
+  --chart-4: var(--warning-ink);
+  --chart-5: var(--error-ink);
+  --sidebar: var(--bg);
+  --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--action);
+  --sidebar-primary-foreground: var(--accent-contrast);
+  --sidebar-accent: var(--selection);
+  --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--focus-ring);
+  --folio-paper: var(--bg);
+  --folio-surface: var(--surface-1);
+  --folio-ink: var(--text);
+  --folio-muted-ink: var(--text-muted);
+  --folio-rule: var(--divider);
+  --folio-control: var(--border);
+  --folio-accent: var(--action);
+  --folio-accent-hover: var(--action-hover);
+  --folio-accent-soft: var(--selection);
+  --folio-muted-surface: var(--surface-2);
+  --folio-clay: var(--folio-clay-light);
+  --folio-clay-ink: var(--source-ink);
+  --folio-warning: var(--warning-ink);
+  --folio-error: var(--error-ink);
+  --folio-info: var(--info-ink);
+  --folio-white: var(--neutral-0);
+  --home-page-background: var(--bg);
+  --home-panel-background: var(--surface-1);
+  --home-text: var(--text);
+  --home-muted-text: var(--text-muted);
+  --home-border: var(--divider);
+  --home-control-border: var(--border);
+  --home-accent: var(--action);
+  --home-accent-hover: var(--action-hover);
+  --home-accent-text: var(--accent-contrast);
+  --home-tint-background: var(--selection);
+  --home-section-background: var(--bg);
+  --home-pdf-viewer-background: var(--surface-2);
+  --home-pdf-page-background: var(--neutral-0);
+  --home-pdf-highlight-border: var(--folio-clay-dark);
+  --home-pdf-highlight-background: var(--folio-clay-light);
+  --home-dialog-backdrop: var(--overlay-scrim);
+  --home-video-background: var(--folio-ink-dark);
+  --home-video-control-text: var(--neutral-1);
+  --home-video-controls-background: var(--folio-green-pressed);
+  --home-video-dot-background: var(--folio-sage-ring);
+  --home-video-dot-border: var(--folio-ink-dark);
+  --home-video-active-dot-background: var(--folio-night-hover);
+  --home-video-progress-and-focus: var(--folio-sage-bright);
+  --home-video-control-hover-background: var(--folio-green-hover);
+  --home-video-control-hover-text: var(--neutral-0);
+  --how-card-background: var(--surface-1);
+  --how-panel-background: var(--surface-3);
+  --how-text: var(--text);
+  --how-muted-text: var(--text-muted);
+  --how-border: var(--border);
+  --how-accent: var(--action);
+  --how-illustration-background: var(--selection);
+  --document-ready-background: var(--success-bg);
+  --document-ready-text: var(--success-ink);
+  --channel-background: var(--bg);
+  --channel-panel-background: var(--surface-1);
+  --channel-text: var(--text);
+  --channel-muted-text: var(--text-muted);
+  --channel-border: var(--border);
+  --channel-control-border: var(--border);
+  --channel-accent: var(--action);
+  --channel-accent-text: var(--accent-contrast);
+  --channel-tint-background: var(--selection);
+  --channel-link-accent: var(--source-ink);
+  --pricing-background: var(--bg);
+  --pricing-text: var(--text);
+  --pricing-muted-text: var(--text-muted);
+  --pricing-accent: var(--action);
+  --pricing-accent-hover: var(--action-hover);
+  --pricing-accent-text: var(--accent-contrast);
+  --pricing-border: var(--divider);
+  --pricing-strong-border: var(--border);
+  --pricing-control-border: var(--border);
+  --pricing-highlight-background: var(--surface-1);
+  --pricing-error-text: var(--error-ink);
+  --faq-background: var(--bg);
+  --faq-text: var(--text);
+  --faq-muted-text: var(--text-muted);
+  --faq-accent: var(--action);
+  --faq-accent-hover: var(--action-hover);
+  --faq-accent-text: var(--accent-contrast);
+  --faq-border: var(--divider);
+  --footer-background: var(--bg);
+  --footer-text: var(--text);
+  --footer-muted-text: var(--text-muted);
+  --footer-border: var(--divider);
+  --footer-accent: var(--action);
+  --footer-accent-hover: var(--action-hover);
+  --footer-accent-text: var(--accent-contrast);
+  --closing-background: var(--bg);
+  --closing-text: var(--text);
+  --closing-muted-text: var(--text-muted);
+  --closing-button-background: var(--action);
+  --closing-button-hover-background: var(--action-hover);
+  --closing-button-text: var(--accent-contrast);
+  --closing-pdf-top-edge: var(--folio-sage-ring);
+  --closing-pdf-passage-highlight: var(--folio-clay-light);
+  --closing-question-border: var(--border);
+  --device-phone-frame-border: var(--border);
+  --device-phone-frame-background: var(--folio-ink-dark);
+  --device-laptop-screen-border: var(--border);
+  --device-laptop-screen-background: var(--folio-ink-dark);
+  --device-laptop-camera-highlight: var(--folio-sage-ring);
+  --device-laptop-base-face: var(--neutral-6);
+  --device-laptop-notch-top: var(--neutral-7);
 }

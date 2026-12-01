@@ -1,22 +1,56 @@
 @font-face {
-  font-family: Fraunces;
-  src: url('/fonts/fraunces-latin.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Folio Code';
+  src: url('/fonts/ibm-plex-mono.woff2') format('woff2');
+  font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Public Sans';
-  src: url('/fonts/public-sans-latin.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Folio Arabic';
+  src: url('/fonts/noto-naskh-arabic.woff2') format('woff2');
+  font-weight: 400;
   font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 
 :root {
-  --folio-display: Fraunces, Georgia, Cambria, serif;
-  --folio-body: 'Public Sans', Arial, sans-serif;
-  --folio-control-radius: 8px;
-  --folio-panel-radius: 12px;
-  --folio-shadow: 0 8px 24px var(--folio-shadow-color);
-  --folio-transition: 180ms ease-out;
+  --folio-display: var(--folio-newsreader), 'Folio Arabic', Georgia, serif;
+  --folio-body: var(--folio-hanken), 'Folio Arabic', 'Segoe UI', sans-serif;
+  --folio-code: 'Folio Code', ui-monospace, Consolas, monospace;
+  --type-display: clamp(2.25rem, 7vw, 5.375rem);
+  --type-h1: clamp(1.875rem, 4vw, 2.75rem);
+  --type-h2: clamp(1.5rem, 3vw, 2.25rem);
+  --type-section: clamp(2rem, 4.4vw, 3.5rem);
+  --type-h3: 1.25rem;
+  --type-h4: 1.125rem;
+  --type-body: 1rem;
+  --type-small: .875rem;
+  --type-caption: .75rem;
+  --type-code: .8125rem;
+  --weight-display: 500;
+  --weight-body: 400;
+  --weight-label: 600;
+  --weight-strong: 700;
+  --leading-display: 1.12;
+  --leading-body: 1.6;
+  --tracking-display: -.02em;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --control-height: 2.75rem;
+  --composer-height: 3rem;
+  --folio-tight-radius: .25rem;
+  --folio-control-radius: .5rem;
+  --folio-panel-radius: .75rem;
+  --folio-overlay-radius: 1rem;
+  --folio-pill-radius: 9999px;
+  --radius: var(--folio-control-radius);
+  --folio-shadow: 0 1px 2px var(--overlay-shadow-color);
+  --folio-transition: 160ms ease-out;
 }
