@@ -46,3 +46,9 @@ Use tabular figures for usage and pricing. Use sentence case for new labels and 
 | Chat replies, chips and sources | Use wheat for assistant replies, the rendered visitor accent for questions, opaque suggestion chips and a clay accent plus an underline for sources. |
 
 `lib/folio-brand.ts` holds sRGB values needed by browser-independent assets and the widget handshake. The backend has corresponding inline-email and default-accent values in `app/core/brand_tokens.py`. Keep these boundaries aligned with the CSS palette.
+
+## Motion
+
+Use `--folio-motion-duration` for control feedback, `--folio-motion-detail-duration` for an illustrated action, and `--folio-motion-reveal-duration` for a decorative entrance. Give pressing its own feedback through a fill, underline or the one-pixel press token. Keep keyboard focus visible independently of motion. Decorative icon nudges run on devices with a fine hover pointer.
+
+The public landing page observes illustrated details marked with `data-motion-on-view`. Keep their resting styles visible in the original markup. Place the attribute on the detail that needs to be seen, so a tall mobile section can reveal each illustration separately. The observer runs each reveal once and respects reduced motion. Under reduced motion, controls still change state, the illustration is already complete and anchor navigation is immediate.

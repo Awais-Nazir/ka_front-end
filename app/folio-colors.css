@@ -226,6 +226,9 @@
   --folio-info: var(--info-ink);
   --folio-white: var(--neutral-0);
   --home-page-background: var(--bg);
+  --home-illustration-fill: color-mix(in srgb, var(--action) 7%, var(--bg));
+  --home-illustration-stroke: color-mix(in srgb, var(--action) 28%, var(--bg));
+  --home-illustration-mark: color-mix(in srgb, var(--action) 20%, var(--bg));
   --home-panel-background: var(--surface-1);
   --home-text: var(--text);
   --home-muted-text: var(--text-muted);
@@ -302,6 +305,7 @@
   --closing-button-text: var(--accent-contrast);
   --closing-pdf-top-edge: var(--folio-sage-ring);
   --closing-pdf-passage-highlight: var(--folio-clay-light);
+  --closing-pdf-passage-start: color-mix(in srgb, var(--closing-pdf-passage-highlight) 80%, var(--surface-1));
   --closing-question-border: var(--border);
   --device-phone-frame-border: var(--border);
   --device-phone-frame-background: var(--folio-ink-dark);

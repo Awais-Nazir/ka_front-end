@@ -55,9 +55,11 @@
   line-height: 1.45;
   cursor: pointer;
   list-style: none;
+  transition: color var(--folio-transition), background-color var(--folio-transition);
 }
 .folio-faq-questions summary::-webkit-details-marker { display: none; }
-.folio-faq-questions summary:hover { color: var(--faq-accent); }
+.folio-faq-questions summary:hover { color: var(--faq-accent); background: var(--selection); }
+.folio-faq-questions summary:is(:active, [data-touch-pressed]) { background: var(--selection-pressed); }
 .folio-faq-questions summary svg {
   flex: none;
   width: 18px;

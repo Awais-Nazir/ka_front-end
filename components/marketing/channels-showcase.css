@@ -40,6 +40,9 @@
 
 .folio-channels .folio-channel-switch button:hover { background: var(--channel-tint-background); }
 .folio-channels .folio-channel-switch button[data-state='active'] { background: var(--channel-accent); color: var(--channel-accent-text); }
+.folio-channels .folio-channel-switch button[data-state='active']:hover { background: var(--action-hover); }
+.folio-channels .folio-channel-switch button:is(:active, [data-touch-pressed]) { background: var(--selection-pressed); }
+.folio-channels .folio-channel-switch button[data-state='active']:is(:active, [data-touch-pressed]) { background: var(--action-pressed); }
 .folio-home .folio-channels :is(a, button):focus-visible { outline-color: var(--channel-accent); }
 
 .folio-channel-panels { display: grid; }
@@ -55,10 +58,8 @@
 .folio-channel-panel[data-state='inactive'] { visibility: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .folio-channel-panel[data-state='active'] { animation: folio-channel-in 200ms ease-out; }
+  .folio-channel-panel[data-state='active'] { animation: folio-content-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease); }
 }
-
-@keyframes folio-channel-in { from { opacity: .6; transform: translateY(4px); } }
 
 .folio-channel-stage {
   display: grid;
@@ -110,6 +111,7 @@
   font-size: 14px;
 }
 .folio-channels :is(.folio-channel-copy, .folio-channel-control-grid) button:hover { background: var(--channel-tint-background); color: var(--channel-text); }
+.folio-channels :is(.folio-channel-copy, .folio-channel-control-grid) button:is(:active, [data-touch-pressed]) { background: var(--selection-pressed); }
 
 .folio-channel-controls {
   margin-top: clamp(34px, 5vw, 58px);

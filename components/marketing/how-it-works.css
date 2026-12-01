@@ -61,18 +61,26 @@
 .folio-how-both > svg { width: 100%; height: 28px; stroke: currentColor; stroke-width: 1.2; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .folio-how[data-entered] .folio-how-route > svg line { animation: folio-how-draw 1.45s ease-out both; }
-  .folio-how[data-entered] .folio-how-check { animation: folio-how-appear 300ms .27s ease-out both; }
-  .folio-how[data-entered] .folio-how-file { animation: folio-how-drop 350ms .58s ease-out both; }
-  .folio-how[data-entered] .folio-how-progress > span { animation: folio-how-fill 500ms .92s ease-out both; }
-  .folio-how[data-entered] .folio-how-ready { animation: folio-how-appear 250ms 1.42s ease-out both; }
-  .folio-how[data-entered] .folio-how-link-bubble { animation: folio-how-appear 300ms 1.62s ease-out both; }
-  .folio-how[data-entered] .folio-how-chat-bubble { animation: folio-how-appear 300ms 1.95s ease-out both; }
+  .folio-how-signup[data-motion-active] .folio-how-check,
+  .folio-how-chat-bubble[data-motion-active] {
+    animation: folio-how-confirm var(--folio-motion-detail-duration) var(--folio-motion-ease) both;
+  }
+  .folio-how-upload[data-motion-active] .folio-how-file {
+    animation: folio-how-drop var(--folio-motion-detail-duration) var(--folio-motion-ease) both;
+  }
+  .folio-how-upload[data-motion-active] .folio-how-progress > span {
+    animation: folio-how-fill var(--folio-motion-detail-duration) var(--folio-motion-ease) var(--folio-motion-stagger) both;
+  }
+  .folio-how-upload[data-motion-active] .folio-how-ready {
+    animation: folio-content-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease) var(--folio-motion-detail-duration) both;
+  }
+  .folio-how-link-bubble[data-motion-active] {
+    animation: folio-content-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease) both;
+  }
 }
-@keyframes folio-how-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
-@keyframes folio-how-appear { from { opacity: 0; transform: translateY(5px) scale(.94); } }
-@keyframes folio-how-drop { from { opacity: 0; transform: translateY(-15px); } }
-@keyframes folio-how-fill { from { transform: scaleX(0); } }
+@keyframes folio-how-confirm { from { scale: .8; } }
+@keyframes folio-how-drop { from { translate: 0 calc(-1 * var(--folio-motion-travel)); } }
+@keyframes folio-how-fill { from { scale: .15 1; } }
 
 @media (max-width: 840px) {
   .folio-how-route-wide { display: none; }

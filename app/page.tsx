@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CirclePlay, Menu, X } from 'lucide-react'
 import { Brand } from '@/components/brand'
@@ -21,13 +21,65 @@ export default function Home() {
   const { isAuthenticated } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
+  const main = useRef<HTMLElement>(null)
+  const touchPress = useRef<Element>(null)
   const navigationId = useId()
   const start = isAuthenticated ? '/dashboard/chatbot' : '/auth/register'
   const startLabel = isAuthenticated ? 'Open workspace' : 'Create a free chatbot'
 
+  useEffect(() => {
+    const content = main.current
+    if (!content || !('IntersectionObserver' in window)) return
+
+    const preference = window.matchMedia('(prefers-reduced-motion: no-preference)')
+    const illustrations = content.querySelectorAll('[data-motion-on-view]')
+    const seen = new WeakSet<Element>()
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!preference.matches || !entry.isIntersecting || entry.intersectionRatio < .35) continue
+        seen.add(entry.target)
+        entry.target.setAttribute('data-motion-active', '')
+        observer.unobserve(entry.target)
+      }
+    }, { threshold: .35, rootMargin: '0px 0px -32px 0px' })
+
+    function syncMotionPreference() {
+      observer.disconnect()
+      for (const illustration of illustrations) {
+        if (!preference.matches) {
+          illustration.removeAttribute('data-motion-active')
+        } else if (!seen.has(illustration)) {
+          observer.observe(illustration)
+        }
+      }
+    }
+
+    syncMotionPreference()
+    preference.addEventListener('change', syncMotionPreference)
+    return () => {
+      observer.disconnect()
+      preference.removeEventListener('change', syncMotionPreference)
+    }
+  }, [])
+
   function closeMenu() { setMenuOpen(false) }
 
-  return <div className="folio-home">
+  function releaseTouchPress(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'touch' || !event.isPrimary) return
+    touchPress.current?.removeAttribute('data-touch-pressed')
+    touchPress.current = null
+  }
+
+  function showTouchPress(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'touch' || !event.isPrimary || !(event.target instanceof Element)) return
+    releaseTouchPress(event)
+    const control = event.target.closest('a[href], button, summary')
+    if (!control || !event.currentTarget.contains(control) || control.matches(':disabled, [aria-disabled="true"]')) return
+    touchPress.current = control
+    control.setAttribute('data-touch-pressed', '')
+  }
+
+  return <div className="folio-home" onPointerDown={showTouchPress} onPointerUp={releaseTouchPress} onPointerCancel={releaseTouchPress}>
     <a href="#home-main" className="folio-skip">Skip to content</a>
     <header className="folio-home-nav" data-theme="paper">
       <div className="folio-wrap folio-nav-row" onKeyDown={event => {
@@ -56,8 +108,16 @@ export default function Home() {
         </nav>
       </div>
     </header>
-    <main id="home-main" tabIndex={-1}>
+    <main id="home-main" tabIndex={-1} ref={main}>
       <section className="folio-wrap folio-hero" data-theme="paper" aria-labelledby="home-title">
+        <div className="folio-hero-backdrop" aria-hidden="true">
+          <div className="folio-hero-documents">
+            <span className="folio-hero-sheet" />
+            <span className="folio-hero-sheet" />
+            <div className="folio-hero-sheet folio-hero-sheet-front"><span /><span /><span /><span /></div>
+          </div>
+          <div className="folio-hero-reply"><span /><span /></div>
+        </div>
         <h1 id="home-title">
           <span>Your customers ask.</span>{' '}
           <span>Your PDFs answer.</span>

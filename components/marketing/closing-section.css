@@ -83,6 +83,18 @@
   padding-inline: 2px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .folio-closing-paper mark[data-motion-active] {
+    animation: folio-closing-highlight var(--folio-motion-reveal-duration) ease-out both;
+  }
+  .folio-closing-answer[data-motion-active] {
+    animation: folio-content-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease) var(--folio-motion-stagger) both;
+  }
+}
+@keyframes folio-closing-highlight {
+  from { background: var(--closing-pdf-passage-start); }
+}
+
 .folio-closing-conversation {
   display: grid;
   justify-items: end;

@@ -52,5 +52,13 @@
   --folio-pill-radius: 9999px;
   --radius: var(--folio-control-radius);
   --folio-shadow: 0 1px 2px var(--overlay-shadow-color);
-  --folio-transition: 160ms ease-out;
+  --folio-motion-duration: 160ms;
+  --folio-motion-detail-duration: 260ms;
+  --folio-motion-reveal-duration: 460ms;
+  --folio-motion-stagger: 100ms;
+  --folio-motion-press: 1px;
+  --folio-motion-nudge: 3px;
+  --folio-motion-travel: 8px;
+  --folio-motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --folio-transition: var(--folio-motion-duration) ease-out;
 }
