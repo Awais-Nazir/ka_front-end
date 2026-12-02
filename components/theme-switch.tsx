@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 export function ThemeSwitch({ showLabel = false, menuClassName }: { showLabel?: boolean; menuClassName?: string }) {
-  const { theme, setTheme } = useTheme()
+  const { forcedTheme, theme, setTheme } = useTheme()
+  if (forcedTheme) return null
+
   return <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <Button type="button" variant="ghost" size={showLabel ? 'default' : 'icon'}

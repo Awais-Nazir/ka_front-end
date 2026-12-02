@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en" className={`${newsreader.variable} ${hanken.variable}`} suppressHydrationWarning>
     <body className="font-sans antialiased">
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange storageKey="folio-color-mode">
+      <ThemeProvider attribute="class" forcedTheme="light" defaultTheme="system" enableSystem disableTransitionOnChange storageKey="folio-color-mode">
         <AppProviders>{children}</AppProviders>
       </ThemeProvider>
     </body>
