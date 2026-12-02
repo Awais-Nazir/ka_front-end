@@ -23,6 +23,7 @@ export function DemoRecordings() {
   const [playback, setPlayback] = useState<'auto' | 'play' | 'pause'>('auto')
   const [playing, setPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [nearViewport, setNearViewport] = useState(false)
   const [inView, setInView] = useState(false)
   const [documentVisible, setDocumentVisible] = useState(false)
   const [allowMotion, setAllowMotion] = useState(false)
@@ -52,7 +53,14 @@ export function DemoRecordings() {
     document.addEventListener('fullscreenchange', updateFullscreen)
     const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= .35), { threshold: .35 })
     observer.observe(element)
+    const posterObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setNearViewport(true)
+      posterObserver.disconnect()
+    }, { rootMargin: '480px' })
+    posterObserver.observe(element)
     return () => {
+      posterObserver.disconnect()
       observer.disconnect()
       motion.removeEventListener('change', updateMotion)
       document.removeEventListener('visibilitychange', updateVisibility)
@@ -115,8 +123,8 @@ export function DemoRecordings() {
     <div className="folio-recording-stage" ref={stage} onPointerDown={startSwipe} onPointerUp={endSwipe}
       onPointerCancel={() => { touchStart.current = null }}>
       {recordings.map(({ id, title }) => <TabsContent key={id} value={id}>
-        <video ref={id === selected ? setPlayer : undefined} muted playsInline preload="none"
-          poster={'/demos/' + id + '.webp'} aria-label={title} aria-describedby={captionId}
+        <video ref={id === selected ? setPlayer : undefined} muted playsInline width={1200} height={800} preload="none"
+          poster={`/demos/${id}${nearViewport ? '' : '-preview'}.webp`} aria-label={title} aria-describedby={captionId}
           onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
           onTimeUpdate={event => {
             const { currentTime, duration } = event.currentTarget
