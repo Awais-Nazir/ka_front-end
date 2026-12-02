@@ -10,7 +10,7 @@ import './device-frames.css'
 import './how-it-works.css'
 
 function SignupStep({ start }: { start: string }) {
-  return <div className="folio-how-signup" data-motion-on-view>
+  return <div className="folio-how-signup">
     <span className="folio-how-email"><Mail size={19} aria-hidden="true" />Email sign-up</span>
     <Button asChild className="folio-primary folio-how-cta">
       <Link href={start}>Create a free chatbot <ArrowRight aria-hidden="true" /></Link>
@@ -20,7 +20,7 @@ function SignupStep({ start }: { start: string }) {
 }
 
 function UploadIllustration() {
-  return <figure className="folio-how-upload" data-motion-on-view role="img"
+  return <figure className="folio-how-upload" role="img"
     aria-label="A PDF drops into the upload area and becomes ready. The file is still private.">
     <div inert aria-hidden="true">
       <PdfDropzone className="folio-how-dropzone px-3 py-3 sm:px-3 sm:py-3">
@@ -43,7 +43,7 @@ function ShareIllustration() {
     <div aria-hidden="true" className="folio-how-share-tiles">
       <div className="folio-device-phone folio-how-phone">
         <div className="folio-device-phone-screen">
-          <div className="folio-how-link-bubble" data-motion-on-view>folio.<wbr />awaisnazir.<wbr />tech<wbr />/c/…</div>
+          <div className="folio-how-link-bubble">folio.<wbr />awaisnazir.<wbr />tech<wbr />/c/…</div>
         </div>
       </div>
       <div className="folio-device-laptop">
@@ -51,7 +51,7 @@ function ShareIllustration() {
           <div className="folio-how-browser">
             <span className="folio-how-browser-bar"><PanelTop size={17} /></span>
             <span className="folio-how-site-label">Your existing website</span>
-            <span className="folio-how-chat-bubble" data-motion-on-view><WidgetGlyph size={22} /></span>
+            <span className="folio-how-chat-bubble"><WidgetGlyph size={22} /></span>
           </div>
         </div>
         <span className="folio-device-laptop-base" />

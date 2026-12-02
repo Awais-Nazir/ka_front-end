@@ -20,6 +20,22 @@ function PolicyViewer({ page, highlighted, onPageChange, allowZoom = false }: {
   allowZoom?: boolean
 }) {
   const [zoom, setZoom] = useState(false)
+  const desk = useRef<HTMLDivElement>(null)
+  const source = highlighted.find(passage => passage.page === page)?.id
+  useEffect(() => {
+    const viewport = desk.current
+    const marker = viewport?.querySelector('[data-policy-highlight]')
+    if (!source || !viewport || !marker) return
+    const bounds = viewport.getBoundingClientRect()
+    const rect = marker.getBoundingClientRect()
+    if (rect.top >= bounds.top && rect.bottom <= bounds.bottom) return
+    // Scroll only the PDF pane. The question and reading position stay in place.
+    viewport.scrollTo({
+      top: viewport.scrollTop + rect.top - bounds.top - (viewport.clientHeight - rect.height) / 2,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+  }, [source, zoom])
+
   const pageTitle = cedarClinicPolicy.pages[page - 1].title
   const passages = cedarClinicPassages.filter(passage => passage.page === page)
   const { width, height, sectionLeft, sectionWidth, sectionHeight, sectionStart, sectionStep } = cedarClinicPolicy
@@ -36,7 +52,7 @@ function PolicyViewer({ page, highlighted, onPageChange, allowZoom = false }: {
         {zoom ? 'Fit width' : 'Zoom in'}
       </Button>}
     </div>
-    <div key={page} className="folio-policy-desk" data-zoom={zoom || undefined} tabIndex={allowZoom ? 0 : undefined}
+    <div key={page} ref={desk} className="folio-policy-desk" data-zoom={zoom || undefined} tabIndex={allowZoom ? 0 : undefined}
       role="region" aria-label={`PDF page ${page}. ${pageTitle}`}>
       <figure className="folio-policy-paper">
         <Image src={`/demos/cedar-clinic-policy-${page}.webp`} width={width * 2} height={height * 2}

@@ -16,11 +16,11 @@ function PolicyExample() {
     <div className="folio-closing-paper">
       <div className="folio-closing-filename"><FileText aria-hidden="true" />Cedar Clinic policy.pdf</div>
       <p className="folio-closing-passage">{deposit.title}</p>
-      <p>{beforeHighlight}{highlight && <mark data-motion-on-view>{highlight}</mark>}{afterHighlight}</p>
+      <p>{beforeHighlight}{highlight && <mark>{highlight}</mark>}{afterHighlight}</p>
     </div>
     <div className="folio-closing-conversation">
       <p className="folio-closing-question">{deposit.example}</p>
-      <p className="folio-closing-answer" data-motion-on-view><MessageCircle aria-hidden="true" /><span>Yes. It goes toward your bill when you attend.</span></p>
+      <p className="folio-closing-answer"><MessageCircle aria-hidden="true" /><span>Yes. It goes toward your bill when you attend.</span></p>
     </div>
   </figure>
 }

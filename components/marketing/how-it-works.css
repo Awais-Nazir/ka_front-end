@@ -61,26 +61,14 @@
 .folio-how-both > svg { width: 100%; height: 28px; stroke: currentColor; stroke-width: 1.2; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .folio-how-signup[data-motion-active] .folio-how-check,
-  .folio-how-chat-bubble[data-motion-active] {
-    animation: folio-how-confirm var(--folio-motion-detail-duration) var(--folio-motion-ease) both;
+  .folio-how-route[data-motion-active] > svg {
+    transform-origin: top left;
+    animation: folio-draw-rule var(--folio-motion-reveal-duration) var(--folio-motion-ease) var(--folio-motion-reveal-duration) backwards;
   }
-  .folio-how-upload[data-motion-active] .folio-how-file {
-    animation: folio-how-drop var(--folio-motion-detail-duration) var(--folio-motion-ease) both;
-  }
-  .folio-how-upload[data-motion-active] .folio-how-progress > span {
-    animation: folio-how-fill var(--folio-motion-detail-duration) var(--folio-motion-ease) var(--folio-motion-stagger) both;
-  }
-  .folio-how-upload[data-motion-active] .folio-how-ready {
-    animation: folio-content-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease) var(--folio-motion-detail-duration) both;
-  }
-  .folio-how-link-bubble[data-motion-active] {
-    animation: folio-content-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease) both;
-  }
+  .folio-how-route-wide { --route-start: scaleX(0); }
+  .folio-how-route-narrow { --route-start: scaleY(0); }
 }
-@keyframes folio-how-confirm { from { scale: .8; } }
-@keyframes folio-how-drop { from { translate: 0 calc(-1 * var(--folio-motion-travel)); } }
-@keyframes folio-how-fill { from { scale: .15 1; } }
+@keyframes folio-draw-rule { from { transform: var(--route-start); } }
 
 @media (max-width: 840px) {
   .folio-how-route-wide { display: none; }

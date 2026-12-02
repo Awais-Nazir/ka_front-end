@@ -32,25 +32,21 @@ export function FolioHome() {
     if (!content || !('IntersectionObserver' in window)) return
 
     const preference = window.matchMedia('(prefers-reduced-motion: no-preference)')
-    const illustrations = content.querySelectorAll('[data-motion-on-view]')
-    const seen = new WeakSet<Element>()
+    const targets = content.querySelectorAll(
+      'h2, .folio-recording-stage, .folio-how-route, .folio-closing-paper mark',
+    )
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (!preference.matches || !entry.isIntersecting || entry.intersectionRatio < .35) continue
-        seen.add(entry.target)
-        entry.target.setAttribute('data-motion-active', '')
+        if (!entry.isIntersecting) continue
+        if (preference.matches) entry.target.setAttribute('data-motion-active', '')
         observer.unobserve(entry.target)
       }
-    }, { threshold: .35, rootMargin: '0px 0px -32px 0px' })
+    }, { rootMargin: '0px 0px -16px 0px' })
 
     function syncMotionPreference() {
       observer.disconnect()
-      for (const illustration of illustrations) {
-        if (!preference.matches) {
-          illustration.removeAttribute('data-motion-active')
-        } else if (!seen.has(illustration)) {
-          observer.observe(illustration)
-        }
+      for (const target of targets) {
+        if (!target.hasAttribute('data-motion-active') && preference.matches) observer.observe(target)
       }
     }
 
@@ -112,12 +108,17 @@ export function FolioHome() {
     <main id="home-main" tabIndex={-1} ref={main}>
       <section className="folio-wrap folio-hero" data-theme="paper" aria-labelledby="home-title">
         <div className="folio-hero-backdrop" aria-hidden="true">
-          <div className="folio-hero-documents">
-            <span className="folio-hero-sheet" />
-            <span className="folio-hero-sheet" />
-            <div className="folio-hero-sheet folio-hero-sheet-front"><span /><span /><span /><span /></div>
-          </div>
-          <div className="folio-hero-reply"><span /><span /></div>
+          <svg className="folio-policy-sketch" viewBox="0 0 144 164" fill="none">
+            <path d="M15 18 109 9l12 131-94 9z" />
+            <path className="folio-sketch-paper" d="M29 22h75l17 17v109H29z" />
+            <path d="M104 22v17h17M43 23v124M52 47h26m-26 13h54m-54 8h42m-42 32h53m-53 9h32m-32 17h44" />
+            <path className="folio-sketch-bracket" d="M54 77h-5v13h5m39-13h5v13h-5M56 84h34" />
+          </svg>
+          <svg className="folio-reply-sketch" viewBox="0 0 152 76" fill="none">
+            <path className="folio-sketch-paper" d="M13 9h123q5 0 5 5v40q0 5-5 5h-15l-10 10V59H13q-5 0-5-5V14q0-5 5-5z" />
+            <path className="folio-sketch-bracket" d="M29 22h-5v14h5" />
+            <path d="M35 24h78m-78 9h62m-62 12h36" />
+          </svg>
         </div>
         <h1 id="home-title">
           <span>Your customers ask.</span>{' '}

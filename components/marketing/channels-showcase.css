@@ -99,7 +99,7 @@
 
 .folio-channel-copy { display: grid; gap: 7px; margin-top: 10px; padding: 10px; border: 1px solid var(--channel-border); border-radius: 9px; background: var(--channel-panel-background); font-size: 14px; }
 .folio-channel-copy > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
-.folio-channel-copy code { display: block; user-select: all; overflow-wrap: anywhere; color: var(--channel-text); line-height: 1.5; }
+.folio-channel-copy code { display: block; font-family: var(--folio-body); user-select: all; overflow-wrap: anywhere; color: var(--channel-text); line-height: 1.5; }
 .folio-channel-copy > span { color: var(--channel-muted-text); }
 .folio-channel-install-link { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; margin-top: 4px; color: var(--channel-accent); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .folio-channel-install-link svg { flex: none; }

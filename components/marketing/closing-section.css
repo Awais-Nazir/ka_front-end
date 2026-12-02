@@ -85,14 +85,19 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .folio-closing-paper mark[data-motion-active] {
-    animation: folio-closing-highlight var(--folio-motion-reveal-duration) ease-out both;
+    position: relative;
+    isolation: isolate;
+    background: transparent;
   }
-  .folio-closing-answer[data-motion-active] {
-    animation: folio-content-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease) var(--folio-motion-stagger) both;
+  .folio-closing-paper mark[data-motion-active]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--closing-pdf-passage-highlight);
+    transform-origin: left;
+    animation: folio-ink-line var(--folio-motion-reveal-duration) var(--folio-motion-ease) both;
   }
-}
-@keyframes folio-closing-highlight {
-  from { background: var(--closing-pdf-passage-start); }
 }
 
 .folio-closing-conversation {

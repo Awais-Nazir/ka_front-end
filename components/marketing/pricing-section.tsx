@@ -36,8 +36,8 @@ export function PlanTable({ onUpgrade }: { onUpgrade: UpgradeHandler }) {
     <thead>
       <tr>
         <th scope="col">Feature</th>
-        <th scope="col">Free</th>
-        <th scope="col">Pro<span>{PRO_PRICE_LABEL}</span></th>
+        <th scope="col" tabIndex={0}>Free</th>
+        <th scope="col" tabIndex={0}>Pro<span>{PRO_PRICE_LABEL}</span></th>
       </tr>
     </thead>
     {PLAN_GROUPS.map(group => <tbody key={group.label}>

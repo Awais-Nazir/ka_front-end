@@ -239,3 +239,16 @@
   .folio-pricing-dialog, [data-slot='dialog-overlay']:has(+ .folio-pricing-dialog) { animation: none; }
   .folio-pricing [data-slot='tabs-trigger'] { transition: none; }
 }
+
+/* Focus either plan heading to trace its column with a keyboard. */
+.folio-pricing-table:has(thead th:nth-child(2):focus-visible) tbody tr:not(.folio-pricing-group) > :nth-child(2),
+.folio-pricing-table:has(thead th:nth-child(3):focus-visible) tbody tr:not(.folio-pricing-group) > :nth-child(3),
+.folio-pricing-table tbody tr:not(.folio-pricing-group):hover > :is(th, td),
+.folio-pricing-mobile-row:hover { background: var(--selection); }
+.folio-pricing-table:has(tbody td:nth-child(2):not([colspan]):hover) thead th:nth-child(2),
+.folio-pricing-table:has(tbody td:nth-child(3):hover, tfoot button:focus-visible) thead th:nth-child(3),
+.folio-pricing-table thead th:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  border-bottom-color: var(--pricing-accent);
+}

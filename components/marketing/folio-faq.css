@@ -55,7 +55,6 @@
   line-height: 1.45;
   cursor: pointer;
   list-style: none;
-  transition: color var(--folio-transition), background-color var(--folio-transition);
 }
 .folio-faq-questions summary::-webkit-details-marker { display: none; }
 .folio-faq-questions summary:hover { color: var(--faq-accent); background: var(--selection); }
@@ -65,21 +64,9 @@
   width: 18px;
   height: 18px;
   color: var(--faq-accent);
-  transition: transform 180ms ease;
+  transition: transform var(--home-motion);
 }
 .folio-faq-questions details[open] summary svg { transform: rotate(180deg); }
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports selector(::details-content) and (transition-behavior: allow-discrete) {
-    .folio-faq-questions details::details-content {
-      display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows 220ms ease, content-visibility 220ms allow-discrete;
-    }
-    .folio-faq-questions details[open]::details-content { grid-template-rows: 1fr; }
-    .folio-faq-answer-clip { min-block-size: 0; overflow: clip; }
-  }
-}
 
 .folio-faq-answer {
   max-width: 66ch;
