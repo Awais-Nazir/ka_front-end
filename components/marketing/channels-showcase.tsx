@@ -3,9 +3,10 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Copy, FileText } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Copy, FileText } from 'lucide-react'
+import { SlidingTabsList } from '@/components/marketing/sliding-tabs'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsTrigger } from '@/components/ui/tabs'
 import { cedarClinicChat, cedarClinicSite, channelsDemo } from '@/lib/channels-demo'
 import { widgetInstallGuidePath } from '@/lib/widget-install-guides'
 import originalAnswer from '@/public/demos/channels-original.png'
@@ -50,7 +51,8 @@ function CopyDetail({ label, value, isLink = false }: { label: string; value: st
       <strong>{label}</strong>
       <Button type="button" variant="outline" onClick={copy}
         aria-label={status === 'copied' ? `${label} copied` : `Copy ${label.toLowerCase()}`}>
-        <Copy size={16} aria-hidden="true" />{status === 'copied' ? 'Copied' : 'Copy'}
+        {status === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+        {status === 'copied' ? 'Copied' : 'Copy'}
       </Button>
     </div>
     <code>{value}</code>
@@ -108,7 +110,7 @@ function OwnerDemos() {
         <Button type="button" variant="outline" aria-pressed={updated} onClick={() => setUpdated(value => !value)}>
           {updated ? 'Show original answer' : 'Show updated answer'}
         </Button>
-        <figure>
+        <figure key={updated ? 'updated' : 'original'} className="folio-channel-demo-figure">
           <figcaption aria-live="polite">{updated ? 'Updated PDF' : 'Original PDF'} · Same link and website code</figcaption>
           <Image src={updated ? updatedAnswer : originalAnswer} alt={`How much notice do I need to move a consultation? Give at least ${updated ? 48 : 24} hours’ notice.`} />
         </figure>
@@ -119,7 +121,7 @@ function OwnerDemos() {
         <Button type="button" variant="outline" aria-pressed={paused} onClick={() => setPaused(value => !value)}>
           {paused ? 'Show published link' : 'Show link turned off'}
         </Button>
-        <figure>
+        <figure key={paused ? 'paused' : 'published'} className="folio-channel-demo-figure">
           <figcaption aria-live="polite">{paused ? 'What visitors see when the link is off' : 'What visitors see when the link is published'}</figcaption>
           <Image src={paused ? unavailableChat : publishedChat} alt={paused
             ? 'Chat unavailable. This chat is unavailable right now. You can try opening it again.'
@@ -134,15 +136,15 @@ function OwnerDemos() {
 export function ChannelsShowcase() {
   const [activeChannel, setActiveChannel] = useState('link')
 
-  return <section className="folio-wrap folio-section folio-channels" data-theme="sand" id="sharing" aria-labelledby="sharing-title">
+  return <section className="folio-wrap folio-section folio-channels" data-theme="white" id="sharing" aria-labelledby="sharing-title">
     <header>
       <h2 id="sharing-title">Meet customers where they already ask.</h2>
       <p>Both use the same PDFs you choose to share.</p>
     </header>
     <Tabs value={activeChannel} onValueChange={setActiveChannel} className="folio-channel-tabs">
-      <TabsList aria-label="Where customers reach you" className="folio-channel-switch">
+      <SlidingTabsList aria-label="Where customers reach you" className="folio-channel-switch">
         {channels.map(({ id, tab }) => <TabsTrigger key={id} value={id}>{tab}</TabsTrigger>)}
-      </TabsList>
+      </SlidingTabsList>
       <div className="folio-channel-panels">
         {channels.map(({ id, title, steps }) => {
           const active = activeChannel === id

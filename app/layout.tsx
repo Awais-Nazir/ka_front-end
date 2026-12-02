@@ -8,15 +8,13 @@ import './editorial.css'
 import './folio-tokens.css'
 import '@/components/hosted/conversation.css'
 import { AppProviders } from '@/components/app-providers'
-import { ThemeProvider } from '@/components/theme-provider'
 
-const newsreader = localFont({
-  src: '../public/fonts/newsreader-display.woff2', weight: '500',
-  variable: '--folio-newsreader', display: 'swap', adjustFontFallback: 'Times New Roman',
-})
-const hanken = localFont({
-  src: '../public/fonts/hanken-grotesk.woff2', weight: '100 900',
-  variable: '--folio-hanken', display: 'swap', adjustFontFallback: 'Arial',
+const geist = localFont({
+  src: '../public/fonts/geist-variable.woff2',
+  weight: '100 900',
+  variable: '--folio-geist',
+  display: 'swap',
+  adjustFontFallback: 'Arial',
 })
 
 export const metadata: Metadata = {
@@ -26,11 +24,9 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${newsreader.variable} ${hanken.variable}`} suppressHydrationWarning>
+  return <html lang="en" className={geist.variable} style={{ colorScheme: 'light' }}>
     <body className="font-sans antialiased">
-      <ThemeProvider attribute="class" forcedTheme="light" defaultTheme="system" enableSystem disableTransitionOnChange storageKey="folio-color-mode">
-        <AppProviders>{children}</AppProviders>
-      </ThemeProvider>
+      <AppProviders>{children}</AppProviders>
     </body>
   </html>
 }

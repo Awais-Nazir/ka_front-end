@@ -9,10 +9,10 @@ import { ChannelsShowcase } from '@/components/marketing/channels-showcase'
 import { ClosingCTA } from '@/components/marketing/closing-section'
 import { DemoRecordings } from '@/components/marketing/demo-recordings'
 import { FolioFAQ } from '@/components/marketing/folio-faq'
+import { HeroIllustration } from '@/components/marketing/hero-illustration'
 import { HowItWorks } from '@/components/marketing/how-it-works'
 import { PricingSection } from '@/components/marketing/pricing-section'
 import { ProductDemo } from '@/components/marketing/product-demo'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/lib/auth-context'
 import { publicPaths } from '@/lib/folio-seo'
@@ -33,7 +33,7 @@ export function FolioHome() {
 
     const preference = window.matchMedia('(prefers-reduced-motion: no-preference)')
     const targets = content.querySelectorAll(
-      'h2, .folio-recording-stage, .folio-how-route, .folio-closing-paper mark',
+      'h2, .folio-recording-stage, .folio-how-route, .folio-pricing-vignette, .folio-faq-vignette, .folio-closing-example, .folio-closing-paper mark',
     )
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -100,7 +100,6 @@ export function FolioHome() {
             <Button asChild variant="outline" className="folio-secondary">
               <Link href={start} onClick={closeMenu}>{isAuthenticated ? 'Workspace' : 'Get started'}</Link>
             </Button>
-            <ThemeSwitch menuClassName="folio-home-theme-menu" />
           </div>
         </nav>
       </div>
@@ -108,29 +107,30 @@ export function FolioHome() {
     <main id="home-main" tabIndex={-1} ref={main}>
       <section className="folio-wrap folio-hero" data-theme="paper" aria-labelledby="home-title">
         <div className="folio-hero-backdrop" aria-hidden="true">
-          <svg className="folio-policy-sketch" viewBox="0 0 144 164" fill="none">
+          <svg className="folio-hero-ambient-a" viewBox="0 0 144 164" fill="none">
             <path d="M15 18 109 9l12 131-94 9z" />
             <path className="folio-sketch-paper" d="M29 22h75l17 17v109H29z" />
-            <path d="M104 22v17h17M43 23v124M52 47h26m-26 13h54m-54 8h42m-42 32h53m-53 9h32m-32 17h44" />
-            <path className="folio-sketch-bracket" d="M54 77h-5v13h5m39-13h5v13h-5M56 84h34" />
+            <path d="M104 22v17h17M43 23v124M52 47h26m-26 13h54m-54 8h42" />
           </svg>
-          <svg className="folio-reply-sketch" viewBox="0 0 152 76" fill="none">
+          <svg className="folio-hero-ambient-b" viewBox="0 0 152 76" fill="none">
             <path className="folio-sketch-paper" d="M13 9h123q5 0 5 5v40q0 5-5 5h-15l-10 10V59H13q-5 0-5-5V14q0-5 5-5z" />
-            <path className="folio-sketch-bracket" d="M29 22h-5v14h5" />
-            <path d="M35 24h78m-78 9h62m-62 12h36" />
+            <path d="M35 24h78m-78 9h62" />
           </svg>
         </div>
-        <h1 id="home-title">
-          <span>Your customers ask.</span>{' '}
-          <span>Your PDFs answer.</span>
-        </h1>
-        <p className="folio-hero-description">
-          Turn approved business PDFs into a chatbot you can share as a link or embed on your website.
-        </p>
-        <div className="folio-hero-actions">
-          <Button asChild className="folio-primary"><Link href={start}>{startLabel}<ArrowRight aria-hidden="true" /></Link></Button>
-          <Button asChild variant="ghost" className="folio-watch"><a href="#walkthrough"><CirclePlay aria-hidden="true" />Watch the demo</a></Button>
+        <div className="folio-hero-copy">
+          <h1 id="home-title">
+            <span>Your customers ask.</span>{' '}
+            <span>Your PDFs answer.</span>
+          </h1>
+          <p className="folio-hero-description">
+            Turn approved business PDFs into a chatbot you can share as a link or embed on your website.
+          </p>
+          <div className="folio-hero-actions">
+            <Button asChild className="folio-primary"><Link href={start}>{startLabel}<ArrowRight aria-hidden="true" /></Link></Button>
+            <Button asChild variant="ghost" className="folio-watch"><a href="#walkthrough"><CirclePlay aria-hidden="true" />Watch the demo</a></Button>
+          </div>
         </div>
+        <HeroIllustration />
       </section>
 
       <HowItWorks start={start} />

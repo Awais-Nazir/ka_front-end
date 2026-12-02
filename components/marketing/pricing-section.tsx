@@ -2,9 +2,11 @@
 
 import { useRef, useState, type MouseEvent } from 'react'
 import Link from 'next/link'
+import { PricingLedgerVignette } from '@/components/marketing/section-art'
+import { SlidingTabsList } from '@/components/marketing/sliding-tabs'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsTrigger } from '@/components/ui/tabs'
 import { FREE, PLAN_GROUPS, PRO, PRO_PRICE_LABEL } from '@/lib/plans'
 import { UpgradeDialog } from './upgrade-dialog'
 import './pricing-section.css'
@@ -61,10 +63,10 @@ export function PlanTable({ onUpgrade }: { onUpgrade: UpgradeHandler }) {
 
 export function PlanTabsMobile({ onUpgrade }: { onUpgrade: UpgradeHandler }) {
   return <Tabs defaultValue="free" className="folio-pricing-mobile md:hidden">
-    <TabsList aria-label="Compare plans">
+    <SlidingTabsList aria-label="Compare plans" className="folio-pricing-mobile-tabs">
       <TabsTrigger value="free">Free</TabsTrigger>
       <TabsTrigger value="pro">Pro</TabsTrigger>
-    </TabsList>
+    </SlidingTabsList>
     {([
       { id: 'free', plan: FREE },
       { id: 'pro', plan: PRO },
@@ -118,6 +120,7 @@ export function PricingSection() {
               <Link href="/onboarding">Try it with your own PDF</Link>
             </Button>
           </div>
+          <PricingLedgerVignette />
         </div>
         <div className="min-w-0">
           <PlanTable onUpgrade={openUpgrade} />

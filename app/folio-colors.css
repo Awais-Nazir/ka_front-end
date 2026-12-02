@@ -1,113 +1,102 @@
-/* Physical palette. Components use scoped roles from this file. */
+/* Light-mode-only palette ("Clinical & Clean"): alabaster white, cool slate,
+   deep admiralty navy sections, clinical cobalt actions, amber citation marks. */
 :root {
   --neutral-0: #ffffff;
-  --neutral-1: #fffbf4;
-  --neutral-2: #f6f1e7;
-  --neutral-3: #eadfcb;
-  --neutral-4: #d0c3ae;
-  --neutral-5: #aa9f8b;
-  --neutral-6: #827767;
-  --neutral-7: #605749;
-  --neutral-8: #3c362e;
-  --neutral-9: #1d1c18;
-  --folio-ink-dark: #14201b;
-  --folio-ink-soft: #4b5d51;
-  --folio-edge-dark: #58685d;
-  --folio-forest: #192b23;
-  --folio-green: #1f5c4a;
-  --folio-green-hover: #184638;
-  --folio-green-pressed: #12352b;
-  --folio-sage: #d3e1d4;
-  --folio-sage-soft: #dce8dd;
-  --folio-sage-pressed: #ccddcf;
-  --folio-sage-bright: #eff6ec;
-  --folio-sage-ring: #b9d8c3;
-  --folio-wheat: #e8d7bf;
-  --folio-wheat-pale: #f1e3cb;
-  --folio-overlay: #fff8eb;
-  --folio-stone: #ddd5c7;
-  --folio-stone-ink: #423d34;
-  --folio-clay-light: #f4dfd1;
-  --folio-clay-dark: #8c3f2b;
-  --folio-clay-on-dark: #ffcab3;
-  --folio-night: #17241e;
-  --folio-night-sand: #393329;
-  --folio-night-sage: #2b4135;
-  --folio-night-panel: #22382d;
-  --folio-night-region: #304b3d;
-  --folio-night-control: #182c23;
-  --folio-night-overlay: #354c3f;
-  --folio-night-muted: #dbe6d9;
-  --folio-night-border: #aac8b5;
-  --folio-night-hover: #2c483a;
-  --folio-night-pressed: #436353;
-  --folio-night-inverse: #183e32;
-  --folio-night-assistant: #3b3f2d;
-  --folio-night-compose: #342e24;
-  --folio-night-disabled: #294d40;
-  --folio-night-disabled-ink: #f1e7d4;
-  --green-section: #245044;
-  --green-overlay: #284c3e;
-  --green-control: #15372c;
-  --success-light-bg: #e1eee3;
-  --success-light-edge: #386b51;
-  --success-light-ink: #235d46;
-  --warning-light-bg: #f8eac9;
-  --warning-light-edge: #865d21;
-  --warning-light-ink: #6e460e;
-  --error-light-bg: #fbe4e4;
-  --error-light-edge: #963c44;
-  --error-light-ink: #822f36;
-  --info-light-bg: #e1eef5;
-  --info-light-edge: #3c6c89;
-  --info-light-ink: #244f6e;
-  --success-dark-bg: #162d24;
-  --success-dark-edge: #b9e0c6;
-  --success-dark-ink: #d8f1e0;
-  --warning-dark-bg: #392a16;
-  --warning-dark-edge: #f5cc83;
-  --warning-dark-ink: #ffe9b9;
-  --error-dark-bg: #3e2228;
-  --error-dark-edge: #ffb4b9;
-  --error-dark-ink: #ffdade;
-  --info-dark-bg: #192c3a;
-  --info-dark-edge: #a7d7f1;
-  --info-dark-ink: #d8effc;
-  --danger: #822f36;
-  --danger-hover: #6c2229;
-  --danger-pressed: #521b22;
+  --neutral-1: #f9fbfd;
+  --neutral-2: #eef3f8;
+  --neutral-3: #f3f6fa;
+  --neutral-4: #e2e9f1;
+  --neutral-5: #d4dfeb;
+  --neutral-6: #94a6b8;
+  --neutral-7: #687d94;
+  --neutral-8: #4a5b6e;
+  --neutral-9: #0a192f;
+
+  --folio-ink-strong: #0a192f;
+  --folio-ink-body: #1e2d3d;
+  --folio-ink-muted: #4a5b6e;
+  --folio-edge-hairline: #d4dfeb;
+  --folio-edge-control: #687d94;
+
+  --folio-cobalt: #0f52b5;
+  --folio-cobalt-hover: #0b3f8f;
+  --folio-cobalt-pressed: #082f6b;
+  --folio-cobalt-link: #0e4fa8;
+  --folio-cobalt-soft: #e6effa;
+  --folio-cobalt-pressed-tint: #d5e4f7;
+  --folio-cobalt-ring: #9bc0ef;
+
+  --folio-navy-deep: #0a223b;
+  --folio-navy-raised: #112d4b;
+  --folio-navy-control: #163759;
+  --folio-navy-hover: #1e466f;
+  --folio-navy-pressed: #07192d;
+  --folio-navy-border: #385c82;
+  --folio-navy-muted: #cbd8e6;
+
+  --folio-chat-bar: #0b3a53;
+  --folio-chat-bar-hover: #124b6b;
+  --folio-chat-bar-pressed: #082b3e;
+  --folio-chat-bar-disabled: #23506a;
+
+  --folio-disabled-bg: #e2e9f1;
+  --folio-disabled-ink: #384a5c;
+
+  --folio-highlight-fill: #fef0c3;
+  --folio-highlight-ink: #7c3608;
+  --folio-highlight-edge: #b45309;
+  --folio-highlight-on-deep: #fde68a;
+
+  --success-light-bg: #e6f4ec;
+  --success-light-edge: #1d7a4c;
+  --success-light-ink: #115232;
+  --warning-light-bg: #fef4d6;
+  --warning-light-edge: #9a6304;
+  --warning-light-ink: #6e4400;
+  --error-light-bg: #fdecec;
+  --error-light-edge: #b4232e;
+  --error-light-ink: #8e1721;
+  --info-light-bg: #e8f1fc;
+  --info-light-edge: #1d63b8;
+  --info-light-ink: #0e4185;
+
+  --danger: #b4232e;
+  --danger-hover: #921a24;
+  --danger-pressed: #72121a;
   --danger-contrast: var(--neutral-0);
   --folio-transparent: transparent;
-  --overlay-scrim: color-mix(in srgb, var(--neutral-9) 52%, transparent);
-  --overlay-shadow-color: color-mix(in srgb, var(--neutral-9) 16%, transparent);
+  --overlay-scrim: color-mix(in srgb, var(--neutral-9) 48%, transparent);
+  --overlay-shadow-color: color-mix(in srgb, var(--neutral-9) 12%, transparent);
 }
 
-/* Every theme has the same role contract. Explicit paper scopes are also used
-   for the fixed-light visitor experience and the document exhibit. */
 :root, [data-theme] {
-  --bg: var(--neutral-2);
-  --surface-1: var(--neutral-1);
-  --surface-2: var(--neutral-3);
-  --surface-3: var(--neutral-0);
-  --surface-4: var(--folio-overlay);
-  --text: var(--folio-ink-dark);
-  --text-muted: var(--folio-ink-soft);
-  --border: var(--folio-edge-dark);
-  --divider: color-mix(in srgb, var(--border) 44%, transparent);
-  --action: var(--folio-green);
+  color-scheme: light;
+  --bg: var(--neutral-1);
+  --surface-1: var(--neutral-0);
+  --surface-2: var(--neutral-2);
+  --surface-3: var(--neutral-3);
+  --surface-4: var(--neutral-0);
+  --surface-canvas: var(--neutral-4);
+  --text: var(--folio-ink-strong);
+  --text-body: var(--folio-ink-body);
+  --text-muted: var(--folio-ink-muted);
+  --border: var(--folio-edge-control);
+  --divider: var(--folio-edge-hairline);
+  --action: var(--folio-cobalt);
   --accent-contrast: var(--neutral-0);
-  --action-hover: var(--folio-green-hover);
-  --action-pressed: var(--folio-green-pressed);
-  --selection: var(--folio-sage-soft);
-  --selection-pressed: var(--folio-sage-pressed);
-  --focus-ring: var(--folio-green-hover);
-  --disabled: var(--folio-stone);
-  --disabled-ink: var(--folio-stone-ink);
-  --source-ink: var(--folio-clay-dark);
-  --source-fill: var(--folio-clay-light);
-  --assistant-fill: var(--folio-wheat);
-  --composer-fill: var(--folio-wheat-pale);
-  --utility-fill: var(--folio-sage-soft);
+  --action-hover: var(--folio-cobalt-hover);
+  --action-pressed: var(--folio-cobalt-pressed);
+  --selection: var(--folio-cobalt-soft);
+  --selection-pressed: var(--folio-cobalt-pressed-tint);
+  --focus-ring: var(--folio-cobalt-hover);
+  --disabled: var(--folio-disabled-bg);
+  --disabled-ink: var(--folio-disabled-ink);
+  --source-ink: var(--folio-highlight-ink);
+  --source-fill: var(--folio-highlight-fill);
+  --source-edge: var(--folio-highlight-edge);
+  --assistant-fill: var(--neutral-3);
+  --composer-fill: var(--neutral-2);
+  --utility-fill: var(--neutral-2);
   --success-bg: var(--success-light-bg);
   --success-edge: var(--success-light-edge);
   --success-ink: var(--success-light-ink);
@@ -120,63 +109,59 @@
   --info-bg: var(--info-light-bg);
   --info-edge: var(--info-light-edge);
   --info-ink: var(--info-light-ink);
-  color-scheme: light;
+
+  --art-stroke: #1c4e8a;
+  --art-stroke-ink: var(--folio-ink-strong);
+  --art-stroke-muted: #9eb1c6;
+  --art-fill-paper: var(--neutral-0);
+  --art-fill-tint: #eaf1fb;
+  --art-fill-sage: #dce8f7;
+  --art-fill-clay: var(--source-fill);
+  --art-clay-stroke: var(--source-edge);
+  --art-badge-bg: var(--neutral-0);
+  --art-hand-fill: #edf3fa;
+  --art-grain-ink: color-mix(in srgb, var(--folio-cobalt) 7%, transparent);
 }
 
-[data-theme='sand'] { --bg: var(--neutral-3); }
-[data-theme='sage'] { --bg: var(--folio-sage); }
+[data-theme='paper'] { --bg: var(--neutral-1); }
+[data-theme='white'] { --bg: var(--neutral-0); }
+[data-theme='sand'], [data-theme='sage'] { --bg: var(--neutral-2); }
+[data-theme='visitor'] {
+  --bg: var(--neutral-1);
+  --surface-1: var(--neutral-0);
+  --surface-2: var(--neutral-2);
+  --surface-3: var(--neutral-3);
+  --surface-4: var(--neutral-0);
+}
 
-:root.dark, .dark [data-theme='paper'], .dark [data-theme='sand'], .dark [data-theme='sage'],
 [data-theme='forest'], [data-theme='deep-green'] {
-  --bg: var(--folio-night);
-  --surface-1: var(--folio-night-panel);
-  --surface-2: var(--folio-night-region);
-  --surface-3: var(--folio-night-control);
-  --surface-4: var(--folio-night-overlay);
-  --text: var(--folio-overlay);
-  --text-muted: var(--folio-night-muted);
-  --border: var(--folio-night-border);
-  --action: var(--folio-sage-soft);
-  --accent-contrast: var(--folio-ink-dark);
-  --action-hover: var(--folio-sage-bright);
-  --action-pressed: var(--folio-sage-pressed);
-  --selection: var(--folio-night-hover);
-  --selection-pressed: var(--folio-night-pressed);
-  --focus-ring: var(--folio-overlay);
-  --disabled: var(--folio-night-disabled);
-  --disabled-ink: var(--folio-night-disabled-ink);
-  --source-ink: var(--folio-clay-on-dark);
-  --source-fill: var(--folio-night-compose);
-  --assistant-fill: var(--folio-night-assistant);
-  --composer-fill: var(--folio-night-compose);
-  --utility-fill: var(--folio-night-region);
-  --success-bg: var(--success-dark-bg);
-  --success-edge: var(--success-dark-edge);
-  --success-ink: var(--success-dark-ink);
-  --warning-bg: var(--warning-dark-bg);
-  --warning-edge: var(--warning-dark-edge);
-  --warning-ink: var(--warning-dark-ink);
-  --error-bg: var(--error-dark-bg);
-  --error-edge: var(--error-dark-edge);
-  --error-ink: var(--error-dark-ink);
-  --info-bg: var(--info-dark-bg);
-  --info-edge: var(--info-dark-edge);
-  --info-ink: var(--info-dark-ink);
-  color-scheme: dark;
-}
-.dark [data-theme='sand'] { --bg: var(--folio-night-sand); }
-.dark [data-theme='sage'] { --bg: var(--folio-night-sage); }
-[data-theme='forest'] { --bg: var(--folio-forest); }
-.dark [data-theme='forest'] { --bg: var(--folio-ink-dark); }
-[data-theme='deep-green'] {
-  --bg: var(--folio-green);
-  --surface-1: var(--folio-night-inverse);
-  --surface-2: var(--green-section);
-  --surface-3: var(--green-control);
-  --surface-4: var(--green-overlay);
+  --bg: var(--folio-navy-deep);
+  --surface-1: var(--folio-navy-raised);
+  --surface-2: var(--folio-navy-control);
+  --surface-3: var(--folio-navy-control);
+  --surface-4: var(--folio-navy-raised);
+  --text: var(--neutral-0);
+  --text-body: var(--folio-navy-muted);
+  --text-muted: var(--folio-navy-muted);
+  --border: var(--folio-navy-border);
+  --divider: color-mix(in srgb, var(--folio-navy-border) 55%, transparent);
+  --action: var(--neutral-0);
+  --accent-contrast: var(--folio-navy-deep);
+  --action-hover: var(--folio-cobalt-soft);
+  --action-pressed: var(--folio-cobalt-pressed-tint);
+  --selection: var(--folio-navy-hover);
+  --selection-pressed: var(--folio-navy-control);
+  --focus-ring: var(--neutral-0);
+  --disabled: var(--folio-navy-control);
+  --disabled-ink: var(--folio-navy-muted);
+  --source-ink: var(--folio-highlight-on-deep);
+  --source-fill: var(--folio-navy-control);
+  --source-edge: var(--folio-highlight-on-deep);
+  --assistant-fill: var(--folio-navy-raised);
+  --composer-fill: var(--folio-navy-control);
+  --utility-fill: var(--folio-navy-control);
 }
 
-/* Tailwind, Clerk, and existing component aliases resolve at the theme boundary. */
 :root, [data-theme] {
   --background: var(--bg);
   --foreground: var(--text);
@@ -209,6 +194,7 @@
   --sidebar-accent-foreground: var(--text);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--focus-ring);
+
   --folio-paper: var(--bg);
   --folio-surface: var(--surface-1);
   --folio-ink: var(--text);
@@ -219,16 +205,17 @@
   --folio-accent-hover: var(--action-hover);
   --folio-accent-soft: var(--selection);
   --folio-muted-surface: var(--surface-2);
-  --folio-clay: var(--folio-clay-light);
-  --folio-clay-ink: var(--source-ink);
+  --folio-clay: var(--folio-highlight-fill);
+  --folio-clay-ink: var(--folio-highlight-ink);
   --folio-warning: var(--warning-ink);
   --folio-error: var(--error-ink);
   --folio-info: var(--info-ink);
   --folio-white: var(--neutral-0);
+
   --home-page-background: var(--bg);
-  --home-illustration-fill: color-mix(in srgb, var(--action) 7%, var(--bg));
-  --home-illustration-stroke: color-mix(in srgb, var(--action) 28%, var(--bg));
-  --home-illustration-mark: color-mix(in srgb, var(--action) 20%, var(--bg));
+  --home-illustration-fill: var(--art-fill-tint);
+  --home-illustration-stroke: color-mix(in srgb, var(--folio-cobalt) 28%, var(--bg));
+  --home-illustration-mark: color-mix(in srgb, var(--folio-cobalt) 20%, var(--bg));
   --home-panel-background: var(--surface-1);
   --home-text: var(--text);
   --home-muted-text: var(--text-muted);
@@ -239,39 +226,43 @@
   --home-accent-text: var(--accent-contrast);
   --home-tint-background: var(--selection);
   --home-section-background: var(--bg);
-  --home-pdf-viewer-background: var(--surface-2);
+  --home-pdf-viewer-background: var(--surface-canvas);
   --home-pdf-page-background: var(--neutral-0);
-  --home-pdf-highlight-border: var(--folio-clay-dark);
-  --home-pdf-highlight-background: var(--folio-clay-light);
+  --home-pdf-highlight-border: var(--folio-highlight-edge);
+  --home-pdf-highlight-background: var(--folio-highlight-fill);
   --home-dialog-backdrop: var(--overlay-scrim);
-  --home-video-background: var(--folio-ink-dark);
-  --home-video-control-text: var(--neutral-1);
-  --home-video-controls-background: var(--folio-green-pressed);
-  --home-video-dot-background: var(--folio-sage-ring);
-  --home-video-dot-border: var(--folio-ink-dark);
-  --home-video-active-dot-background: var(--folio-night-hover);
-  --home-video-progress-and-focus: var(--folio-sage-bright);
-  --home-video-control-hover-background: var(--folio-green-hover);
+
+  --home-video-background: var(--folio-navy-deep);
+  --home-video-control-text: var(--neutral-0);
+  --home-video-controls-background: var(--folio-navy-raised);
+  --home-video-dot-background: var(--folio-navy-border);
+  --home-video-dot-border: var(--folio-navy-deep);
+  --home-video-active-dot-background: var(--folio-navy-hover);
+  --home-video-progress-and-focus: var(--neutral-0);
+  --home-video-control-hover-background: var(--folio-navy-hover);
   --home-video-control-hover-text: var(--neutral-0);
+
   --how-card-background: var(--surface-1);
   --how-panel-background: var(--surface-3);
   --how-text: var(--text);
   --how-muted-text: var(--text-muted);
-  --how-border: var(--border);
+  --how-border: var(--divider);
   --how-accent: var(--action);
   --how-illustration-background: var(--selection);
   --document-ready-background: var(--success-bg);
   --document-ready-text: var(--success-ink);
+
   --channel-background: var(--bg);
   --channel-panel-background: var(--surface-1);
   --channel-text: var(--text);
   --channel-muted-text: var(--text-muted);
-  --channel-border: var(--border);
+  --channel-border: var(--divider);
   --channel-control-border: var(--border);
   --channel-accent: var(--action);
   --channel-accent-text: var(--accent-contrast);
-  --channel-tint-background: var(--selection);
-  --channel-link-accent: var(--source-ink);
+  --channel-tint-background: var(--neutral-2);
+  --channel-link-accent: var(--folio-cobalt-link);
+
   --pricing-background: var(--bg);
   --pricing-text: var(--text);
   --pricing-muted-text: var(--text-muted);
@@ -283,6 +274,7 @@
   --pricing-control-border: var(--border);
   --pricing-highlight-background: var(--surface-1);
   --pricing-error-text: var(--error-ink);
+
   --faq-background: var(--bg);
   --faq-text: var(--text);
   --faq-muted-text: var(--text-muted);
@@ -290,28 +282,31 @@
   --faq-accent-hover: var(--action-hover);
   --faq-accent-text: var(--accent-contrast);
   --faq-border: var(--divider);
+
   --footer-background: var(--bg);
   --footer-text: var(--text);
   --footer-muted-text: var(--text-muted);
   --footer-border: var(--divider);
-  --footer-accent: var(--action);
-  --footer-accent-hover: var(--action-hover);
-  --footer-accent-text: var(--accent-contrast);
-  --closing-background: var(--bg);
-  --closing-text: var(--text);
-  --closing-muted-text: var(--text-muted);
-  --closing-button-background: var(--action);
-  --closing-button-hover-background: var(--action-hover);
-  --closing-button-text: var(--accent-contrast);
-  --closing-pdf-top-edge: var(--folio-sage-ring);
-  --closing-pdf-passage-highlight: var(--folio-clay-light);
-  --closing-pdf-passage-start: color-mix(in srgb, var(--closing-pdf-passage-highlight) 80%, var(--surface-1));
-  --closing-question-border: var(--border);
+  --footer-accent: var(--folio-cobalt-link);
+  --footer-accent-hover: var(--folio-cobalt-hover);
+  --footer-accent-text: var(--neutral-0);
+
+  --closing-background: var(--folio-navy-deep);
+  --closing-text: var(--neutral-0);
+  --closing-muted-text: var(--folio-navy-muted);
+  --closing-button-background: var(--neutral-0);
+  --closing-button-hover-background: var(--folio-cobalt-soft);
+  --closing-button-text: var(--folio-navy-deep);
+  --closing-pdf-top-edge: var(--folio-cobalt);
+  --closing-pdf-passage-highlight: var(--folio-highlight-fill);
+  --closing-pdf-passage-start: color-mix(in srgb, var(--folio-highlight-fill) 85%, var(--neutral-0));
+  --closing-question-border: var(--folio-navy-border);
+
   --device-phone-frame-border: var(--border);
-  --device-phone-frame-background: var(--folio-ink-dark);
+  --device-phone-frame-background: var(--folio-ink-strong);
   --device-laptop-screen-border: var(--border);
-  --device-laptop-screen-background: var(--folio-ink-dark);
-  --device-laptop-camera-highlight: var(--folio-sage-ring);
+  --device-laptop-screen-background: var(--folio-ink-strong);
+  --device-laptop-camera-highlight: var(--folio-cobalt-ring);
   --device-laptop-base-face: var(--neutral-6);
   --device-laptop-notch-top: var(--neutral-7);
 }

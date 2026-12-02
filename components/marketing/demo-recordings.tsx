@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import { Maximize, Minimize, Pause, Play } from 'lucide-react'
+import { SlidingTabsList } from '@/components/marketing/sliding-tabs'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsTrigger } from '@/components/ui/tabs'
 
 const recordings = [
   {
@@ -122,7 +123,7 @@ export function DemoRecordings() {
   return <Tabs value={selected} onValueChange={select} className="folio-recordings">
     <div className="folio-recording-stage" ref={stage} onPointerDown={startSwipe} onPointerUp={endSwipe}
       onPointerCancel={() => { touchStart.current = null }}>
-      {recordings.map(({ id, title }) => <TabsContent key={id} value={id}>
+      {recordings.map(({ id, title }) => <TabsContent key={id} value={id} className="folio-recording-panel">
         <video ref={id === selected ? setPlayer : undefined} muted playsInline width={1200} height={800} preload="none"
           poster={`/demos/${id}${nearViewport ? '' : '-preview'}.webp`} aria-label={title} aria-describedby={captionId}
           onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
@@ -140,13 +141,14 @@ export function DemoRecordings() {
         </video>
       </TabsContent>)}
       <div className="folio-recording-overlay">
-        <TabsList aria-label="Choose a demo recording">
-          {recordings.map(({ id, title }) => <TabsTrigger key={id} value={id} title={title} aria-label={title}>
-            <span className="folio-recording-dot" aria-hidden="true">
+        <SlidingTabsList aria-label="Choose a demo recording" className="folio-recording-tabs">
+          {recordings.map(({ id, title }) => <TabsTrigger key={id} value={id} title={title} className="folio-recording-tab">
+            <span>{title}</span>
+            <span className="folio-recording-progress" aria-hidden="true">
               {id === selected && <span style={{ transform: 'scaleX(' + progress + ')' }} />}
             </span>
           </TabsTrigger>)}
-        </TabsList>
+        </SlidingTabsList>
         <div className="folio-recording-actions">
           <Button type="button" size="icon" variant="ghost" onClick={togglePlayback} aria-label={playing ? 'Pause demo' : 'Play demo'}>
             {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
@@ -158,7 +160,7 @@ export function DemoRecordings() {
         </div>
       </div>
     </div>
-    <p id={captionId} className="folio-recording-caption">
+    <p key={recording.id} id={captionId} className="folio-recording-caption">
       <strong>{recording.title}</strong>
       <span>{recording.description}</span>
     </p>

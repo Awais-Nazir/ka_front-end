@@ -4,7 +4,10 @@
   font-family: var(--folio-body);
 }
 
-.folio-site-footer { padding-block: 64px; }
+.folio-site-footer {
+  padding-block: 64px;
+  border-top: 1px solid var(--footer-border);
+}
 
 .folio-footer-columns {
   display: grid;
@@ -20,9 +23,15 @@
   flex: none;
   width: 56px;
   height: 56px;
+  border: 2px solid color-mix(in srgb, var(--footer-accent) 45%, transparent);
   border-radius: 50%;
   object-fit: cover;
   object-position: 50% 38%;
+  transition: border-color var(--home-motion);
+}
+
+.folio-footer-person:hover .folio-footer-photo {
+  border-color: var(--footer-accent);
 }
 
 .folio-footer-nav {

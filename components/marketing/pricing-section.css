@@ -10,6 +10,14 @@
   --pricing-sticky-top: calc(var(--home-nav-row-height, 72px) + 1px);
   border-block: 1px solid var(--pricing-border);
 }
+
+.folio-pricing-vignette {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  margin-top: clamp(22px, 3vw, 36px);
+  overflow: visible;
+}
 .folio-pricing-dialog { background: var(--surface-4); }
 
 .folio-pricing-layout {
@@ -77,13 +85,14 @@
   border-spacing: 0;
   table-layout: fixed;
   text-align: start;
+  font-variant-numeric: tabular-nums;
 }
 
 .folio-pricing-feature-column { width: 49%; }
 .folio-pricing-free-column { width: 23%; }
 
 .folio-pricing-table :is(th, td) {
-  padding: 15px 12px;
+  padding: 15px 14px;
   text-align: end;
   vertical-align: top;
   overflow-wrap: anywhere;
@@ -101,12 +110,22 @@
   z-index: 1;
   background: var(--pricing-background);
 }
-.folio-pricing-table thead th { border-bottom: 2px solid var(--pricing-strong-border); }
+.folio-pricing-table thead th:nth-child(2) {
+  background: var(--pricing-highlight-background);
+  border-top: 2px solid var(--pricing-accent);
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+.folio-pricing-table thead th { border-bottom: 2px solid var(--pricing-strong-border); transition: border-color var(--home-motion); }
 .folio-pricing-table thead span { display: block; color: var(--pricing-muted-text); font-size: .875rem; font-weight: 500; }
-.folio-pricing-table tbody tr > * { border-bottom: 1px solid var(--pricing-border); }
+.folio-pricing-table tbody tr > * {
+  border-bottom: 1px solid var(--pricing-border);
+  transition: background-color var(--home-motion), color var(--home-motion);
+}
 .folio-pricing-table tbody th { font-weight: 500; }
 .folio-pricing-table tbody td:nth-child(2):not([colspan]) { background: var(--pricing-highlight-background); }
-.folio-pricing-table tfoot td { padding-block: 16px 0; }
+.folio-pricing-table tfoot td { padding-block: 20px 4px; }
+.folio-pricing-table tbody tr:not(.folio-pricing-group):hover > th:first-child { color: var(--pricing-accent); }
 
 .folio-pricing :is(.folio-pricing-table .folio-pricing-group th, h3.folio-pricing-group) {
   padding-block: 11px;
@@ -137,6 +156,7 @@
 }
 
 .folio-pricing-mobile [data-slot='tabs-list'] {
+  --sliding-tab-fill: var(--pricing-accent);
   width: 100%;
   height: auto;
   background: var(--pricing-background);
@@ -151,11 +171,22 @@
   background: var(--folio-transparent);
   color: var(--pricing-text);
   box-shadow: none;
+  transition: color var(--home-motion), background-color var(--home-motion);
 }
 
 .folio-pricing-mobile [data-slot='tabs-trigger'][data-state='active'] {
-  background: var(--pricing-accent);
   color: var(--pricing-accent-text);
+  text-decoration: none;
+}
+
+.folio-pricing-mobile [data-slot='tabs-list']:not([data-indicator-ready='true']) [data-slot='tabs-trigger'][data-state='active'] {
+  background: var(--pricing-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-pricing-mobile [data-slot='tabs-content'][data-state='active'] {
+    animation: folio-panel-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease);
+  }
 }
 
 .folio-pricing-mobile-price {

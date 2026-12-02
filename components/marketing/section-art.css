@@ -1,0 +1,156 @@
+.folio-pricing-vignette .folio-art-highlight-sweep {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.folio-faq-vignette .folio-art-highlight-sweep {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.folio-vignette-seal,
+.folio-vignette-chat-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.folio-vignette-signal {
+  fill: var(--art-clay-stroke);
+  stroke: var(--art-fill-paper);
+  stroke-width: 1.5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.folio-vignette-signal-chat {
+  fill: var(--action);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-pricing-vignette .folio-art-highlight-sweep {
+    animation: folio-vignette-highlight-loop 6.8s var(--folio-motion-ease) infinite;
+  }
+
+  .folio-pricing-vignette .folio-art-track-flow {
+    animation: folio-vignette-track-stream 2.8s linear infinite;
+  }
+
+  .folio-vignette-float {
+    animation: folio-vignette-float 6.4s var(--folio-motion-ease-soft) infinite alternate;
+  }
+
+  .folio-vignette-float-alt {
+    animation: folio-vignette-float 6.8s var(--folio-motion-ease-soft) 400ms infinite alternate;
+  }
+
+  .folio-pricing-vignette .folio-vignette-seal {
+    animation: folio-vignette-ack-loop 6.8s var(--folio-motion-ease) infinite;
+  }
+
+  .folio-faq-vignette .folio-faq-note-sheet {
+    animation: folio-faq-note-peek 7.2s var(--folio-motion-ease) infinite;
+  }
+
+  .folio-faq-vignette .folio-art-highlight-sweep {
+    animation: folio-vignette-highlight-loop 7.2s var(--folio-motion-ease) infinite;
+  }
+
+  .folio-faq-vignette .folio-art-track-flow {
+    animation: folio-vignette-track-stream 2.8s linear infinite;
+  }
+
+  .folio-faq-vignette .folio-vignette-chat-badge {
+    animation: folio-vignette-ack-loop 7.2s var(--folio-motion-ease) infinite;
+  }
+
+  @supports (offset-path: path('M0 0 L1 1')) {
+    .folio-pricing-vignette .folio-vignette-signal {
+      offset-path: path('M144 62 C166 62, 174 56, 192 56');
+      offset-rotate: 0deg;
+      animation: folio-vignette-signal-travel 6.8s var(--folio-motion-ease) infinite;
+    }
+
+    .folio-faq-vignette .folio-vignette-signal {
+      offset-path: path('M146 56 C168 56, 172 48, 186 48');
+      offset-rotate: 0deg;
+      animation: folio-vignette-signal-travel 7.2s var(--folio-motion-ease) infinite;
+    }
+  }
+}
+
+@keyframes folio-vignette-track-stream {
+  to { stroke-dashoffset: -16; }
+}
+
+@keyframes folio-vignette-highlight-loop {
+  0%, 4% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  20%, 82% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  92% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+  95%, 100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@keyframes folio-faq-note-peek {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18%, 74% { transform: translate3d(0, -4.5px, 0); }
+}
+
+@keyframes folio-vignette-signal-travel {
+  0%, 20% {
+    opacity: 0;
+    offset-distance: 0%;
+  }
+  26% {
+    opacity: 1;
+    offset-distance: 8%;
+  }
+  48% {
+    opacity: 1;
+    offset-distance: 96%;
+  }
+  54%, 100% {
+    opacity: 0;
+    offset-distance: 100%;
+  }
+}
+
+@keyframes folio-vignette-ack-loop {
+  0%, 44% { transform: scale(1); }
+  51% { transform: scale(1.07); }
+  60%, 100% { transform: scale(1); }
+}
+
+@keyframes folio-vignette-float {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -3.5px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folio-vignette-signal,
+  .folio-pricing-vignette .folio-art-track-flow,
+  .folio-faq-vignette .folio-art-track-flow {
+    display: none;
+  }
+  .folio-vignette-float,
+  .folio-vignette-float-alt,
+  .folio-pricing-vignette .folio-art-highlight-sweep,
+  .folio-pricing-vignette .folio-vignette-seal,
+  .folio-faq-vignette .folio-faq-note-sheet,
+  .folio-faq-vignette .folio-art-highlight-sweep,
+  .folio-faq-vignette .folio-vignette-chat-badge {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

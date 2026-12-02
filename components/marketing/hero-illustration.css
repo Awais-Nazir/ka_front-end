@@ -1,0 +1,571 @@
+.folio-hero-art {
+  position: relative;
+  width: min(100%, 548px);
+  justify-self: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.folio-hero-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.folio-art-backdrop-card {
+  fill: var(--art-fill-tint);
+  fill-opacity: .42;
+}
+
+.folio-art-backdrop-frame {
+  stroke: var(--art-stroke-muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 6;
+}
+
+.folio-art-track {
+  stroke: var(--art-stroke);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  opacity: .56;
+}
+
+.folio-art-track-flow {
+  stroke: var(--action);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-dasharray: 4 12;
+  opacity: .52;
+}
+
+.folio-art-sheet-back {
+  fill: var(--art-fill-sage);
+  fill-opacity: .68;
+  stroke: var(--art-stroke-muted);
+  stroke-width: 1.4;
+}
+
+.folio-art-sheet-front {
+  fill: var(--art-fill-paper);
+  stroke: var(--art-stroke);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.folio-art-fold {
+  fill: var(--art-fill-tint);
+  stroke: var(--art-stroke);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.folio-art-pill-soft {
+  fill: var(--art-fill-sage);
+  stroke: var(--art-stroke);
+  stroke-width: 1.2;
+}
+
+.folio-art-label-xs {
+  fill: var(--art-stroke-ink);
+  font-family: var(--folio-code);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.folio-art-doc-brand {
+  fill: var(--art-stroke-ink);
+  font-family: var(--folio-body);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.folio-art-doc-page {
+  fill: var(--text-muted);
+  font-family: var(--folio-code);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.folio-art-rule-divider {
+  stroke: var(--divider);
+  stroke-width: 1;
+}
+
+.folio-art-summary-box {
+  fill: var(--surface-3);
+  stroke: var(--divider);
+  stroke-width: 1;
+}
+
+.folio-art-rule-strong {
+  stroke: var(--art-stroke);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.folio-art-rule {
+  stroke: var(--art-stroke-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.folio-art-rule-price {
+  stroke: var(--art-stroke);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: .75;
+}
+
+.folio-art-rule-muted {
+  stroke: var(--art-stroke-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: .65;
+}
+
+.folio-art-highlight-sweep {
+  fill: var(--art-fill-clay);
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.folio-art-highlight-edge {
+  fill: var(--art-clay-stroke);
+}
+
+.folio-art-rule-clay {
+  stroke: var(--art-clay-stroke);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.folio-art-citation-path {
+  stroke: var(--art-clay-stroke);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.folio-art-citation-node {
+  fill: var(--art-clay-stroke);
+}
+
+.folio-art-signal-citation {
+  fill: var(--art-clay-stroke);
+  stroke: var(--art-fill-paper);
+  stroke-width: 1.6;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.folio-art-signal-share {
+  fill: var(--action);
+  stroke: var(--art-fill-paper);
+  stroke-width: 1.6;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.folio-art-page-chip {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.folio-art-page-chip rect {
+  fill: var(--art-fill-clay);
+  stroke: var(--art-clay-stroke);
+  stroke-width: 1.4;
+}
+
+.folio-art-page-chip text {
+  fill: var(--art-clay-stroke);
+  font-family: var(--folio-code);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.folio-art-pen-tip {
+  fill: var(--art-clay-stroke);
+}
+
+.folio-art-pen-body {
+  fill: var(--art-fill-paper);
+  stroke: var(--art-stroke);
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+}
+
+.folio-art-pen-stripe {
+  stroke: var(--art-clay-stroke);
+  stroke-width: 1.8;
+}
+
+.folio-art-pen-cap {
+  fill: var(--art-fill-clay);
+  stroke: var(--art-stroke);
+  stroke-width: 1.65;
+}
+
+.folio-art-hand-sleeve {
+  fill: var(--art-fill-tint);
+  stroke: var(--art-stroke);
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+}
+
+.folio-art-hand {
+  fill: var(--art-hand-fill);
+  stroke: var(--art-stroke);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.folio-art-hand-detail {
+  stroke: var(--art-stroke);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  opacity: .72;
+}
+
+.folio-art-device {
+  fill: var(--art-fill-paper);
+  stroke: var(--art-stroke);
+  stroke-width: 1.75;
+}
+
+.folio-art-screen {
+  fill: var(--bg);
+  stroke: var(--art-stroke-muted);
+  stroke-width: 1.2;
+}
+
+.folio-art-speaker {
+  stroke: var(--art-stroke-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.folio-art-chat-header {
+  fill: var(--art-fill-sage);
+}
+
+.folio-art-chat-avatar {
+  fill: var(--action);
+}
+
+.folio-art-chat-title {
+  stroke: var(--art-stroke);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.folio-art-bubble-question {
+  fill: var(--action);
+}
+
+.folio-art-bubble-question-line {
+  stroke: var(--accent-contrast);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.folio-art-bubble-answer {
+  fill: var(--art-fill-paper);
+  stroke: var(--art-stroke);
+  stroke-width: 1.4;
+}
+
+.folio-art-mini-source {
+  fill: var(--art-fill-clay);
+  stroke: var(--art-clay-stroke);
+  stroke-width: 1;
+}
+
+.folio-art-mini-source-text {
+  fill: var(--art-clay-stroke);
+  font-family: var(--folio-code);
+  font-size: 8.5px;
+  font-weight: 700;
+}
+
+.folio-art-browser-bar {
+  fill: var(--art-fill-tint);
+  stroke: var(--art-stroke);
+  stroke-width: 1.4;
+}
+
+.folio-art-window-ctrl {
+  stroke: var(--art-stroke);
+  stroke-width: 1.2;
+  fill: var(--art-fill-paper);
+}
+
+.folio-art-url-bar {
+  fill: var(--art-fill-paper);
+  stroke: var(--art-stroke-muted);
+  stroke-width: 1.1;
+}
+
+.folio-art-widget-group {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.folio-art-widget-btn {
+  fill: var(--action);
+  stroke: var(--art-fill-paper);
+  stroke-width: 2.2;
+}
+
+.folio-art-widget-icon {
+  stroke: var(--accent-contrast);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.folio-art-badge-outer {
+  fill: var(--art-badge-bg);
+  stroke: var(--art-stroke);
+  stroke-width: 1.65;
+}
+
+.folio-art-badge-outer-sage {
+  fill: var(--art-fill-sage);
+  stroke: var(--art-stroke);
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+}
+
+.folio-art-badge-inner {
+  fill: var(--art-fill-sage);
+}
+
+.folio-art-badge-inner-tint {
+  fill: var(--art-fill-tint);
+}
+
+.folio-art-badge-icon {
+  stroke: var(--art-stroke);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: folio-svg-draw var(--folio-motion-draw-duration) var(--folio-motion-ease) forwards;
+  }
+  .folio-art-track.folio-draw-path {
+    stroke-dasharray: 1;
+  }
+  .folio-draw-delay-1 { animation-delay: 140ms; }
+  .folio-draw-delay-2 { animation-delay: 260ms; }
+
+  .folio-art-track-flow {
+    animation: folio-track-stream 2.8s linear infinite;
+  }
+  .folio-art-track-flow-reverse {
+    animation: folio-track-stream-reverse 3.4s linear infinite;
+  }
+
+  /* Continuous Wiz-inspired 7.6s Hero story loop */
+  .folio-art-highlight-sweep {
+    animation: folio-highlight-loop 7.6s var(--folio-motion-ease) 200ms infinite;
+  }
+
+  .folio-art-hand-pen {
+    animation: folio-pen-loop 7.6s var(--folio-motion-ease) 200ms infinite;
+  }
+
+  .folio-art-page-chip {
+    animation: folio-chip-ack-loop 7.6s var(--folio-motion-ease) 200ms infinite;
+  }
+
+  .folio-art-reply-bubble {
+    animation: folio-reply-ack-loop 7.6s var(--folio-motion-ease) 200ms infinite;
+  }
+
+  .folio-art-widget-group {
+    animation: folio-widget-ack-loop 7.6s var(--folio-motion-ease) 200ms infinite;
+  }
+
+  @supports (offset-path: path('M0 0 L1 1')) {
+    .folio-art-signal-citation {
+      offset-path: path('M272 173 C284 202, 294 232, 266 254 C244 272, 224 282, 200 322');
+      offset-rotate: 0deg;
+      animation: folio-citation-travel 7.6s var(--folio-motion-ease) 200ms infinite;
+    }
+
+    .folio-art-signal-share {
+      offset-path: path('M362 126 C424 126, 468 134, 468 176 L468 228 C468 258, 444 274, 418 282');
+      offset-rotate: 0deg;
+      animation: folio-share-travel 7.6s var(--folio-motion-ease) 200ms infinite;
+    }
+  }
+
+  .folio-art-phone-scene {
+    animation: folio-phone-float 8.6s var(--folio-motion-ease-soft) 500ms infinite alternate;
+  }
+
+  .folio-art-float-slow {
+    animation: folio-gentle-float var(--folio-motion-float-duration) var(--folio-motion-ease-soft) 400ms infinite alternate;
+  }
+
+  .folio-art-float-alt {
+    animation: folio-gentle-float 8.1s var(--folio-motion-ease-soft) 700ms infinite alternate-reverse;
+  }
+
+  .folio-art-float-mid {
+    animation: folio-gentle-float 7.6s var(--folio-motion-ease-soft) 550ms infinite alternate;
+  }
+}
+
+@keyframes folio-svg-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes folio-track-stream {
+  to { stroke-dashoffset: -16; }
+}
+
+@keyframes folio-track-stream-reverse {
+  to { stroke-dashoffset: -32; }
+}
+
+@keyframes folio-highlight-loop {
+  0%, 3% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  15%, 83% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  92% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+  95%, 100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@keyframes folio-pen-loop {
+  0% {
+    opacity: 1;
+    transform: translate3d(-124px, -3px, 0);
+  }
+  3% {
+    opacity: 1;
+    transform: translate3d(-124px, 0, 0);
+  }
+  15%, 82% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  88% {
+    opacity: .9;
+    transform: translate3d(-18px, -7px, 0);
+  }
+  96%, 100% {
+    opacity: 1;
+    transform: translate3d(-124px, -3px, 0);
+  }
+}
+
+@keyframes folio-citation-travel {
+  0%, 14% {
+    opacity: 0;
+    offset-distance: 0%;
+  }
+  18% {
+    opacity: 1;
+    offset-distance: 4%;
+  }
+  34% {
+    opacity: 1;
+    offset-distance: 98%;
+  }
+  39%, 100% {
+    opacity: 0;
+    offset-distance: 100%;
+  }
+}
+
+@keyframes folio-share-travel {
+  0%, 24% {
+    opacity: 0;
+    offset-distance: 0%;
+  }
+  29% {
+    opacity: 1;
+    offset-distance: 6%;
+  }
+  56% {
+    opacity: 1;
+    offset-distance: 98%;
+  }
+  62%, 100% {
+    opacity: 0;
+    offset-distance: 100%;
+  }
+}
+
+@keyframes folio-chip-ack-loop {
+  0%, 20% { transform: translate3d(0, 0, 0) scale(1); }
+  25% { transform: translate3d(0, -2px, 0) scale(1.06); }
+  32%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes folio-reply-ack-loop {
+  0%, 31% { transform: translate3d(0, 0, 0); }
+  36% { transform: translate3d(0, -2px, 0); }
+  44%, 100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes folio-widget-ack-loop {
+  0%, 54% { transform: scale(1); }
+  60% { transform: scale(1.08); }
+  68%, 100% { transform: scale(1); }
+}
+
+@keyframes folio-gentle-float {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -5px, 0); }
+}
+
+@keyframes folio-phone-float {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -2.5px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folio-draw-path {
+    stroke-dashoffset: 0;
+  }
+  .folio-art-track-flow,
+  .folio-art-signal-citation,
+  .folio-art-signal-share {
+    display: none;
+  }
+  .folio-art-highlight-sweep,
+  .folio-art-hand-pen,
+  .folio-art-page-chip,
+  .folio-art-reply-bubble,
+  .folio-art-widget-group,
+  .folio-art-phone-scene,
+  .folio-art-float-slow,
+  .folio-art-float-alt,
+  .folio-art-float-mid {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

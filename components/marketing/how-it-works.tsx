@@ -5,12 +5,14 @@ import { ArrowRight, Check, FileText, Lock, Mail, PanelTop } from 'lucide-react'
 import { PdfDropzone } from '@/components/documents/pdf-dropzone'
 import { StatusBadge } from '@/components/documents/status-badge'
 import { WidgetGlyph } from '@/components/hosted/widget-glyph'
+import { StepOneArt, StepTwoArt } from '@/components/marketing/section-art'
 import { Button } from '@/components/ui/button'
 import './device-frames.css'
 import './how-it-works.css'
 
 function SignupStep({ start }: { start: string }) {
   return <div className="folio-how-signup">
+    <StepOneArt />
     <span className="folio-how-email"><Mail size={19} aria-hidden="true" />Email sign-up</span>
     <Button asChild className="folio-primary folio-how-cta">
       <Link href={start}>Create a free chatbot <ArrowRight aria-hidden="true" /></Link>
@@ -23,8 +25,9 @@ function UploadIllustration() {
   return <figure className="folio-how-upload" role="img"
     aria-label="A PDF drops into the upload area and becomes ready. The file is still private.">
     <div inert aria-hidden="true">
+      <StepTwoArt />
       <PdfDropzone className="folio-how-dropzone px-3 py-3 sm:px-3 sm:py-3">
-        <FileText className="folio-how-file" size={32} aria-hidden="true" />
+        <FileText className="folio-how-file" size={28} aria-hidden="true" />
         <span>Upload a PDF</span>
         <span className="folio-how-progress"><span /></span>
       </PdfDropzone>
@@ -43,7 +46,11 @@ function ShareIllustration() {
     <div aria-hidden="true" className="folio-how-share-tiles">
       <div className="folio-device-phone folio-how-phone">
         <div className="folio-device-phone-screen">
-          <div className="folio-how-link-bubble">folio.<wbr />awaisnazir.<wbr />tech<wbr />/c/…</div>
+          <div className="folio-how-link-bubble">
+            <span className="folio-how-domain">folio.awaisnazir.tech</span>
+            <span className="folio-how-slug">/c/cedar-clinic</span>
+          </div>
+          <span className="folio-how-share-chip">WhatsApp · Link</span>
         </div>
       </div>
       <div className="folio-device-laptop">
@@ -58,7 +65,8 @@ function ShareIllustration() {
       </div>
       <div className="folio-how-both">
         <svg viewBox="0 0 300 28" preserveAspectRatio="none" fill="none" aria-hidden="true">
-          <path d="M50 0C50 22 150 6 150 28M200 0C200 21 150 9 150 28" vectorEffect="non-scaling-stroke" />
+          <path pathLength={1} d="M50 0C50 22 150 6 150 28" vectorEffect="non-scaling-stroke" />
+          <path pathLength={1} d="M200 0C200 21 150 9 150 28" vectorEffect="non-scaling-stroke" />
         </svg>
         <span><FileText size={22} /></span>
       </div>

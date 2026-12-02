@@ -1,11 +1,14 @@
 .folio-channels {
   --device-screen-background: var(--channel-panel-background);
   --device-home-indicator: var(--channel-control-border);
-  padding-inline: clamp(14px, 3vw, 40px);
-  margin-block: clamp(38px, 5vw, 68px);
+  padding-inline: clamp(16px, 3vw, 44px);
+  padding-block: clamp(32px, 5vw, 60px);
+  margin-block: clamp(36px, 5vw, 64px);
+  border: 1px solid var(--channel-border);
   border-radius: var(--folio-overlay-radius);
   background: var(--channel-background);
   color: var(--channel-text);
+  box-shadow: var(--folio-shadow);
   font-family: var(--folio-body);
 }
 
@@ -23,6 +26,7 @@
 
 .folio-channels .folio-channel-tabs { gap: 16px; margin-top: 22px; }
 .folio-channels .folio-channel-switch {
+  --sliding-tab-fill: var(--channel-accent);
   display: grid;
   grid-template-columns: auto auto auto;
   max-width: 100%;
@@ -36,13 +40,16 @@
   padding: 6px clamp(8px, 1.7vw, 20px);
   color: var(--channel-text);
   font-size: 14px;
+  transition: color var(--home-motion), background-color var(--home-motion);
 }
 
 .folio-channels .folio-channel-switch button:hover { background: var(--channel-tint-background); }
-.folio-channels .folio-channel-switch button[data-state='active'] { background: var(--channel-accent); color: var(--channel-accent-text); }
-.folio-channels .folio-channel-switch button[data-state='active']:hover { background: var(--action-hover); }
+.folio-channels .folio-channel-switch button[data-state='active'] { color: var(--channel-accent-text); text-decoration: none; }
+.folio-channels .folio-channel-switch:not([data-indicator-ready='true']) button[data-state='active'] { background: var(--channel-accent); }
+.folio-channels .folio-channel-switch:not([data-indicator-ready='true']) button[data-state='active']:hover { background: var(--action-hover); }
 .folio-channels .folio-channel-switch button:is(:active, [data-touch-pressed]) { background: var(--selection-pressed); }
-.folio-channels .folio-channel-switch button[data-state='active']:is(:active, [data-touch-pressed]) { background: var(--action-pressed); }
+.folio-channels .folio-channel-switch button[data-state='active']:is(:active, [data-touch-pressed]) { background: transparent; }
+.folio-channels .folio-channel-switch:not([data-indicator-ready='true']) button[data-state='active']:is(:active, [data-touch-pressed]) { background: var(--action-pressed); }
 .folio-home .folio-channels :is(a, button):focus-visible { outline-color: var(--channel-accent); }
 
 .folio-channel-panels { display: grid; }
@@ -55,10 +62,16 @@
   gap: clamp(20px, 4vw, 52px);
 }
 
-.folio-channel-panel[data-state='inactive'] { visibility: hidden; }
+.folio-channel-panel[data-state='inactive'] { visibility: hidden; opacity: 0; pointer-events: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .folio-channel-panel[data-state='active'] { animation: folio-content-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease); }
+  .folio-channel-panel[data-state='active'] { animation: folio-panel-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease); }
+  .folio-channel-demo-figure { animation: folio-panel-arrive var(--folio-motion-detail-duration) var(--folio-motion-ease); }
+}
+
+@keyframes folio-panel-arrive {
+  from { opacity: .35; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .folio-channel-stage {
@@ -87,8 +100,25 @@
 .folio-channel-laptop-screen > a::after { position: absolute; inset: 0; z-index: 1; content: ''; }
 .folio-channel-site-frame { aspect-ratio: 16 / 9; overflow: hidden; border-top: 1px solid var(--channel-border); border-radius: 0 0 4px 4px; background: var(--folio-paper); }
 .folio-channel-site-frame iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
-.folio-channel-launch { cursor: pointer; }
-.folio-channel-phone:hover, .folio-channel-browser:has(a:hover) { outline: 2px solid var(--channel-accent); outline-offset: 3px; }
+.folio-channel-launch {
+  cursor: pointer;
+  transition: border-color var(--home-motion), box-shadow var(--home-motion);
+}
+.folio-channel-phone,
+.folio-channel-browser {
+  transition: transform var(--home-motion), border-color var(--home-motion);
+}
+.folio-channel-phone:hover, .folio-channel-browser:has(a:hover) {
+  outline: 2px solid var(--channel-accent);
+  outline-offset: 3px;
+}
+.folio-channel-copy {
+  transition: border-color var(--home-motion);
+}
+.folio-channel-copy:hover,
+.folio-channel-copy:focus-within {
+  border-color: var(--channel-accent);
+}
 .folio-channel-laptop-screen > a:focus-visible::after { outline: 2px solid var(--channel-accent); outline-offset: 3px; border-radius: 12px; }
 
 .folio-channel-guide, .folio-channel-controls, .folio-channel-control-grid section { min-width: 0; }
@@ -99,7 +129,7 @@
 
 .folio-channel-copy { display: grid; gap: 7px; margin-top: 10px; padding: 10px; border: 1px solid var(--channel-border); border-radius: 9px; background: var(--channel-panel-background); font-size: 14px; }
 .folio-channel-copy > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
-.folio-channel-copy code { display: block; font-family: var(--folio-body); user-select: all; overflow-wrap: anywhere; color: var(--channel-text); line-height: 1.5; }
+.folio-channel-copy code { display: block; font-family: var(--folio-code); font-size: 13px; user-select: all; overflow-wrap: anywhere; color: var(--channel-text); line-height: 1.5; }
 .folio-channel-copy > span { color: var(--channel-muted-text); }
 .folio-channel-install-link { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; margin-top: 4px; color: var(--channel-accent); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .folio-channel-install-link svg { flex: none; }
@@ -118,7 +148,7 @@
   padding: clamp(14px, 3vw, 36px);
   border: 1px solid var(--channel-border);
   border-radius: var(--folio-panel-radius);
-  background: var(--bg);
+  background: var(--surface-3);
   color: var(--text);
 }
 .folio-channel-control-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(20px, 4vw, 48px); margin-top: 18px; }

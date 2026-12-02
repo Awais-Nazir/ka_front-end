@@ -1,54 +1,57 @@
-# Folio design system
+# Design System
 
-Folio uses Paper and Sage. Newsreader gives display and page titles their voice. Hanken Grotesk covers the interface, reading text and chat. Clay identifies sources and PDF passages. Success, warning, error and info each have a label, a shape cue and a dedicated set of color roles.
+This workspace uses a unified light-mode visual token system built around clinical authority: clean alabaster and cool ice-slate light surfaces, deep admiralty navy showcase bands, clinical cobalt primary actions, and archival amber source citation highlights. The product renders exclusively in light mode (`color-scheme: light`).
 
-## Surfaces and themes
+## Color Architecture
 
-| Level | Token | Use |
-| --- | --- | --- |
-| L0 | `--bg` | Page or full-width section |
-| L1 | `--surface-1` | Cards, panels and chat transcript |
-| L2 | `--surface-2` | Subdivisions. The chat header, assistant bubble and composer have their own roles |
-| L3 | `--surface-3` | Fields, chips, outline actions and interactive rows |
-| L4 | `--surface-4` | Menus, dialogs and toasts. Use the overlay edge and the 1 px shadow |
+| Surface / Role | Token | Hex | Purpose |
+|---|---|---|---|
+| **Page base** | `--surface-page` (`--bg`) | `#F9FBFD` | Primary cool-alabaster light canvas for landing sections, docs, and dashboard shell |
+| **Alternate band** | `--surface-alt` (`--surface-2`) | `#EEF3F8` | Cool slate band for multi-step rails, pricing comparison ledger, footer, and panels |
+| **Soft tint well** | `--surface-tint` (`--surface-3`) | `#F3F6FA` | Controls, chat reply bubbles, guide cards, and input wells |
+| **Raised surface** | `--surface-raised` (`--surface-1`) | `#FFFFFF` | Elevated cards, highlighted pricing column, modal dialogs, active tabs |
+| **Document viewer desk** | `--surface-canvas` (`--home-pdf-viewer-background`) | `#E2E9F1` | Neutral matte slate viewer canvas framing crisp white PDF paper sheets |
+| **Deep showcase band** | `--surface-deep` | `#0A223B` | Deep admiralty navy for interactive live demo band and final CTA section |
+| **Elevated deep surface** | `--surface-deep-raised` | `#112D4B` | Walkthrough video player chrome and elevated containers on deep bands |
+| **Chat bar** | `--chat-header-bg` | `#0B3A53` | Clinic header strip inside visitor chat frames |
+| **Strong ink** | `--ink-strong` (`--text`) | `#0A192F` | H1–H3 headings, wordmark, primary metric numerals |
+| **Body ink** | `--ink-body` (`--text-body`) | `#1E2D3D` | Sustained reading copy (`16.97:1` strong / `13.52:1` body on page) |
+| **Muted ink** | `--ink-muted` (`--text-muted`) | `#4A5B6E` | Supporting captions, subtitles, helper copy (`>= 6.24:1` across all light surfaces) |
+| **On-deep ink** | `--ink-on-deep` / `--ink-on-deep-muted` | `#FFFFFF` / `#CBD8E6` | Primary and secondary copy on `#0A223B` deep navy sections (`>= 11.12:1`) |
+| **Primary action / link** | `--action` / `--action-hover` / `--action-pressed` | `#0F52B5` / `#0B3F8F` / `#082F6B` | Primary CTAs, interactive links, active focus rings (`7.26:1`–`12.89:1` with white label) |
+| **Source highlight** | `--source-fill` / `--source-ink` / `--source-edge` | `#FEF0C3` / `#7C3608` / `#B45309` | Signature PDF passage highlight, left marker, and inline source citation pills (`7.73:1`) |
+| **Hairline / rule** | `--border` / `--border-control` | `#D4DFEB` / `#687D94` | Table/card hairlines (`#D4DFEB`) and >= `3:1` input/button boundaries (`#687D94`) |
+| **Success** | `--success-bg` / `--success-edge` / `--success-ink` | `#E6F4EC` / `#1D7A4C` / `#115232` | Ready documents, positive confirmations (`8.13:1`) |
+| **Warning** | `--warning-bg` / `--warning-edge` / `--warning-ink` | `#FEF4D6` / `#9A6304` / `#6E4400` | Daily limits and cautions (`7.68:1`) |
+| **Error / danger** | `--error-bg` / `--error-edge` / `--error-ink` / `--danger` | `#FDECEC` / `#B4232E` / `#8E1721` / `#B4232E` | Validation errors and destructive controls (`>= 6.52:1`) |
 
-A surface differs from its parent by at least 1.15:1 in luminance or a 1 px edge measuring at least 3:1 against both fills. Use the stronger edge where it identifies a control. Body text targets 4.5:1. Focus rings are 2 px with a 2 px offset and a theme-appropriate color. Decorative dividers use `--divider`.
+All colors keep the owner-customizable visitor chat button contrast contract in `lib/widget.ts` (`>= 3:1` surface separation, `>= 4.5:1` label contrast against chosen action fill).
 
-Use `data-theme="paper"` for the hero, walkthrough, FAQ and workspace. Use sage for the steps, pricing and mobile top bar, sand for sharing and the sidebar, forest for the demo exhibit and footer, and deep green for the closing section. The visitor scope keeps the embedded and hosted chat readable in both owner appearance settings. Current owner accent values remain stored as chosen. The widget derives a contrasting rendered fill, chooses its text color and adds a two-tone edge against unknown host backgrounds.
+## Elevation Model
 
-## Type and spacing
+- **L0 — Canvas (`--surface-page`, `#F9FBFD` / `--surface-alt`, `#EEF3F8`):** Background sections and shell ground.
+- **L1 — Recessed & viewer well (`--surface-canvas`, `#E2E9F1` / `--surface-tint`, `#F3F6FA`):** PDF document desk and interactive input controls.
+- **L2 — Raised panels (`--surface-raised`, `#FFFFFF`):** Step cards, chat workspace panel, pricing tier highlight column, PDF paper sheet (`0 1px 3px rgba(10, 25, 47, 0.08)` + border).
+- **L3 — Interactive controls (`--surface-tint`, `--control`):** Buttons, inputs, tabs, composer fields (`44px` minimum stand-alone target, `48px` composer height).
+- **L4 — Dialogs & popovers (`#FFFFFF` + hairline border + subtle scrim):** Citation popovers, PDF preview dialog, dropdown menus (`0 10px 30px rgba(10, 25, 47, 0.14)`).
 
-| Role | Face | Size and weight |
-| --- | --- | --- |
-| Display, section, H1, H2 | Newsreader | 36–86, 32–56, 30–44 and 24–36 px respectively, weight 500 |
-| H3, H4 | Hanken Grotesk | 20 and 18 px, weight 700 |
-| Body, small, caption | Hanken Grotesk | 16, 14 and 12 px, weight 400 |
-| Label, button | Hanken Grotesk | 14–16 px, weights 600 and 700 |
-| Code | IBM Plex Mono | 13 px, weight 400 |
+## Typography & Scale
 
-Use tabular figures for usage and pricing. Use sentence case for new labels and headings. Noto Naskh Arabic loads on demand for Arabic-script text. The scale uses 4, 8, 12, 16, 24, 32, 48, 64 and 96 px spacing. Controls use 8 px radii, panels 12 px and larger overlays 16 px. Use 44 px targets for stand-alone actions and 48 px for chat entry.
+- **Families (2 families, 2 subsetted WOFF2 files total, `font-display: swap`):**
+  - `--folio-display` & `--folio-body`: **Geist** (`public/fonts/geist-variable.woff2`, weights `100–900`, SIL OFL 1.1) — single neo-grotesque family across headings (`600`–`700`, tight negative tracking) and UI reading copy (`400`–`500`).
+  - `--folio-code`: **IBM Plex Mono** (`public/fonts/ibm-plex-mono.woff2`, weight `400`, SIL OFL 1.1) — citation page pills (`p. 2`), file sizes, timestamps, and embed snippets.
+- **Scale & Usage:**
+  - `display`: `clamp(2.25rem, 6.4vw, 4.75rem)` · weight `700` · leading `1.06` · tracking `-0.03em`
+  - `h1`: `clamp(1.875rem, 4vw, 2.75rem)` · weight `700` · leading `1.1` · tracking `-0.028em`
+  - `section` / `h2`: `clamp(1.75rem, 3.8vw, 3rem)` · weight `700` · leading `1.12` · tracking `-0.025em`
+  - `h3`: `1.25rem` (`20px`) · weight `650` · leading `1.25` · tracking `-0.015em`
+  - `body`: `1rem` (`16px`) · weight `400` · leading `1.6`
+  - `small`: `0.875rem` (`14px`) · weight `400`/`500` · leading `1.5`
+  - `caption` / `code`: `0.75rem` (`12px`) / `0.8125rem` (`13px`) · leading `1.4`
+- **Tabular Figures:** Enabled (`font-variant-numeric: tabular-nums`) on pricing tables, page indicators, limits, and chat timestamps.
+- **Spacing & Radii:** Base rhythm `4, 8, 12, 16, 24, 32, 48, 64, 96 px`; radii `4px` tight, `8px` control, `12px` panel, `16px` overlay, `9999px` pill.
 
-## Adding a component
+## Interaction States & Reduced Motion
 
-1. Choose its level and existing theme in `app/folio-colors.css`. Use the semantic role variables and Tailwind mappings from `app/globals.css`.
-2. Use the shared button, field and overlay components. Keep layout fixed through default, hover, focus, pressed, selected, disabled and pending states.
-3. Pair feedback colors with a readable label or shape. Keep the disabled label at full opacity. Test contrast on each surface it actually touches.
-4. Verify inside light and dark themes, with keyboard focus, reduced motion and the smallest supported viewport. Add one browser check if the existing coverage misses a new state.
-
-## Component states
-
-| Component | States |
-| --- | --- |
-| Buttons, icon actions and links | Change fill, edge or underline on hover. Give pressed its own tint. Keep the icon or label visible in disabled and pending states. |
-| Inputs, selects and composer | Use an opaque field and an explicit edge. Preserve existing form help and errors. Use a dashed edge for disabled actions such as Send. |
-| Tabs, navigation, cards and rows | Combine a selected fill with an underline, leading edge or icon. Keep the focus outline independent of selection. |
-| Badges, upload and overlays | Pair success, warning and error with readable status text. Draw a distinct edge around dialogs and menus. |
-| Chat replies, chips and sources | Use wheat for assistant replies, the rendered visitor accent for questions, opaque suggestion chips and a clay accent plus an underline for sources. |
-
-`lib/folio-brand.ts` holds sRGB values needed by browser-independent assets and the widget handshake. The backend has corresponding inline-email and default-accent values in `app/core/brand_tokens.py`. Keep these boundaries aligned with the CSS palette.
-
-## Motion
-
-Use `--folio-motion-duration` for control feedback, `--folio-motion-detail-duration` for an illustrated action, and `--folio-motion-reveal-duration` for a decorative entrance. Give pressing its own feedback through a fill, underline or the one-pixel press token. Keep keyboard focus visible independently of motion. Decorative icon nudges run on devices with a fine hover pointer.
-
-The public landing page observes illustrated details marked with `data-motion-on-view`. Keep their resting styles visible in the original markup. Place the attribute on the detail that needs to be seen, so a tall mobile section can reveal each illustration separately. The observer runs each reveal once and respects reduced motion. Under reduced motion, controls still change state, the illustration is already complete and anchor navigation is immediate.
+- Hover, active press (`1px` nudge), disabled, error, loading, and `2px` high-contrast `focus-visible` states are styled consistently in light mode across controls.
+- Full support for `prefers-reduced-motion: reduce`: illustrations and transitions resolve to clear static states with zero background drift or parallax motion.

@@ -13,7 +13,7 @@
 
 .folio-faq h2#faq-title {
   font: var(--weight-display) var(--type-section)/var(--leading-display) var(--folio-display);
-  letter-spacing: -.045em;
+  letter-spacing: var(--tracking-display);
 }
 
 .folio-faq-contact h2 + p {
@@ -36,41 +36,62 @@
   font-weight: 650;
   text-align: center;
   overflow-wrap: anywhere;
+  transition: background-color var(--home-motion), transform var(--home-motion);
 }
 
 .folio-faq-email:hover { background: var(--faq-accent-hover); }
 .folio-faq-byline { margin-top: 12px; color: var(--faq-muted-text); font-size: .875rem; }
 
+.folio-faq-vignette {
+  display: block;
+  width: min(100%, 240px);
+  height: auto;
+  margin-top: clamp(20px, 3vw, 32px);
+  overflow: visible;
+}
+
 .folio-faq-questions { border-top: 1px solid var(--faq-border); }
-.folio-faq-questions details { border-bottom: 1px solid var(--faq-border); }
+.folio-faq-questions details {
+  border-bottom: 1px solid var(--faq-border);
+  border-inline-start: 2px solid transparent;
+  transition: border-color var(--home-motion), background-color var(--home-motion);
+}
+.folio-faq-questions details[open] {
+  border-inline-start: 3px solid var(--faq-accent);
+  background: color-mix(in srgb, var(--selection) 42%, var(--neutral-0));
+}
 .folio-faq-questions summary {
   display: flex;
   min-height: 58px;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 0;
+  padding: 18px 12px;
   font-size: clamp(1.0625rem, 1.35vw, 1.125rem);
   font-weight: 600;
   line-height: 1.45;
   cursor: pointer;
   list-style: none;
+  transition: color var(--home-motion), background-color var(--home-motion), padding-inline var(--home-motion);
 }
 .folio-faq-questions summary::-webkit-details-marker { display: none; }
-.folio-faq-questions summary:hover { color: var(--faq-accent); background: var(--selection); }
+.folio-faq-questions summary:hover {
+  color: var(--faq-accent);
+  background: var(--selection);
+}
 .folio-faq-questions summary:is(:active, [data-touch-pressed]) { background: var(--selection-pressed); }
 .folio-faq-questions summary svg {
   flex: none;
   width: 18px;
   height: 18px;
   color: var(--faq-accent);
-  transition: transform var(--home-motion);
+  transition: transform var(--folio-motion-detail-duration) var(--folio-motion-ease);
 }
 .folio-faq-questions details[open] summary svg { transform: rotate(180deg); }
 
 .folio-faq-answer {
   max-width: 66ch;
-  padding: 0 24px 20px 0;
+  padding: 2px 24px 20px 12px;
   color: var(--faq-muted-text);
   font-size: clamp(1rem, 1.2vw, 1.0625rem);
   line-height: 1.65;
@@ -82,10 +103,42 @@
 }
 .folio-faq :is(a, summary):focus-visible {
   outline: 2px solid var(--faq-accent);
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
 .folio-faq-repeat { margin-top: 10px; font-size: .875rem; }
 .folio-faq-repeat a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .folio-faq-questions details {
+      interpolate-size: allow-keywords;
+    }
+    .folio-faq-questions details::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        block-size var(--folio-motion-detail-duration) var(--folio-motion-ease),
+        opacity var(--folio-motion-detail-duration) var(--folio-motion-ease),
+        content-visibility var(--folio-motion-detail-duration) allow-discrete;
+    }
+    .folio-faq-questions details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  @supports not (interpolate-size: allow-keywords) {
+    .folio-faq-questions details[open] .folio-faq-answer {
+      animation: folio-faq-open var(--folio-motion-detail-duration) var(--folio-motion-ease);
+    }
+  }
+}
+
+@keyframes folio-faq-open {
+  from { opacity: 0; transform: translate3d(0, -5px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 
 @media (min-width: 801px) and (min-height: 400px) {
   .folio-faq-contact {
@@ -97,10 +150,17 @@
 @media (max-width: 800px) {
   .folio-faq-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .folio-faq-email { width: 100%; }
-  .folio-faq-answer { padding-inline-end: 0; }
+  .folio-faq-questions summary { padding-inline: 8px; }
+  .folio-faq-answer { padding-inline: 8px 0; }
   .folio-faq-repeat { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .folio-faq-questions summary svg { transition: none; }
+  .folio-faq-email,
+  .folio-faq-questions details,
+  .folio-faq-questions summary,
+  .folio-faq-questions summary svg,
+  .folio-faq-questions details::details-content {
+    transition: none;
+  }
 }

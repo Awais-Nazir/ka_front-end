@@ -13,11 +13,12 @@ type Turn = { id: number; question: string; passages: CedarClinicPassage[] }
 const policyFileName = 'Cedar Clinic policy.pdf'
 const pageCount = cedarClinicPolicy.pages.length
 
-function PolicyViewer({ page, highlighted, onPageChange, allowZoom = false }: {
+function PolicyViewer({ page, highlighted, onPageChange, allowZoom = true, showFilename = false }: {
   page: number
   highlighted: CedarClinicPassage[]
   onPageChange: (page: number) => void
   allowZoom?: boolean
+  showFilename?: boolean
 }) {
   const [zoom, setZoom] = useState(false)
   const desk = useRef<HTMLDivElement>(null)
@@ -42,9 +43,10 @@ function PolicyViewer({ page, highlighted, onPageChange, allowZoom = false }: {
 
   return <div className="folio-policy-viewer">
     <div className="folio-policy-toolbar" role="group" aria-label="PDF controls">
+      {showFilename && <span className="folio-policy-toolbar-file" title={policyFileName}>{policyFileName}</span>}
       <Button type="button" variant="ghost" size="icon" aria-label="Previous page" disabled={page === 1}
         onClick={() => onPageChange(page - 1)}><ChevronLeft aria-hidden="true" /></Button>
-      <span aria-live="polite">Page {page} of {pageCount}</span>
+      <span className="folio-policy-toolbar-page" aria-live="polite">Page {page} of {pageCount}</span>
       <Button type="button" variant="ghost" size="icon" aria-label="Next page" disabled={page === pageCount}
         onClick={() => onPageChange(page + 1)}><ChevronRight aria-hidden="true" /></Button>
       {allowZoom && <Button type="button" variant="ghost" className="folio-policy-zoom" onClick={() => setZoom(!zoom)}>
@@ -63,7 +65,9 @@ function PolicyViewer({ page, highlighted, onPageChange, allowZoom = false }: {
             width: `${sectionWidth / width * 100}%`,
             top: `${(sectionStart + sectionStep * index) / height * 100}%`,
             height: `${sectionHeight / height * 100}%`,
-          }} />,
+          }}>
+            <span className="folio-policy-highlight-badge">Source: page {page}</span>
+          </span>,
         )}
         <figcaption className="sr-only">
           <h3>{pageTitle}</h3>
@@ -120,6 +124,24 @@ export function ProductDemo() {
   }
 
   return <section className="folio-demo" id="demo" aria-label="Try the Cedar Clinic example" tabIndex={-1}>
+    <div className="folio-demo-ambient" aria-hidden="true">
+      <svg className="folio-demo-ambient-svg" viewBox="0 0 1200 640" fill="none" preserveAspectRatio="xMidYMid slice">
+        <g className="folio-demo-ambient-sheet-a">
+          <rect x="44" y="42" width="170" height="224" rx="12" />
+          <line x1="68" y1="82" x2="176" y2="82" />
+          <line x1="68" y1="106" x2="188" y2="106" />
+          <line x1="68" y1="130" x2="152" y2="130" />
+          <line x1="68" y1="154" x2="180" y2="154" />
+        </g>
+        <g className="folio-demo-ambient-sheet-b">
+          <rect x="990" y="340" width="176" height="236" rx="12" />
+          <line x1="1014" y1="382" x2="1126" y2="382" />
+          <line x1="1014" y1="408" x2="1140" y2="408" />
+          <line x1="1014" y1="434" x2="1096" y2="434" />
+          <line x1="1014" y1="460" x2="1132" y2="460" />
+        </g>
+      </svg>
+    </div>
     <header className="folio-demo-intro">
       <h2>Try a sample chat</h2>
       <p><strong>This demo uses scripted replies and a fictional clinic policy.</strong> Live Folio generates answers from the PDFs you share.</p>
@@ -149,7 +171,12 @@ export function ProductDemo() {
               {passages.length ? <>
                 {passages.map(passage => <p key={passage.id}>{passage.text}</p>)}
                 <Button type="button" variant="ghost" className="folio-demo-source-link" aria-haspopup="dialog"
-                  onClick={event => openPreview(event, passages, passages[0].page)}><FileText aria-hidden="true" />View source</Button>
+                  aria-label={`View source on page ${passages[0].page}`}
+                  onClick={event => openPreview(event, passages, passages[0].page)}>
+                  <FileText aria-hidden="true" />
+                  <span>View source</span>
+                  <span className="folio-demo-source-page" aria-hidden="true">p. {passages[0].page}</span>
+                </Button>
               </> : <p>This demo uses preset questions. Your live Folio chatbot can answer questions like this if the answer is in a PDF you’ve shared.</p>}
             </div>
           </div>)}
@@ -179,7 +206,7 @@ export function ProductDemo() {
           <Button type="button" className="folio-demo-preview-button" variant="ghost" aria-haspopup="dialog"
             onClick={event => openPreview(event, highlighted, documentPage)}>Preview PDF</Button>
         </div>
-        <PolicyViewer page={documentPage} highlighted={highlighted} onPageChange={setDocumentPage} />
+        <PolicyViewer page={documentPage} highlighted={highlighted} showFilename onPageChange={setDocumentPage} />
       </div>
     </div>
 

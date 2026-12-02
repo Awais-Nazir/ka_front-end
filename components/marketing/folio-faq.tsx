@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
+import { FaqStationeryVignette } from '@/components/marketing/section-art'
 import { folioContactEmail, folioQuestionLink } from '@/lib/folio-contact'
 import './folio-faq.css'
 
@@ -78,6 +79,7 @@ export function FolioFAQ() {
           {folioContactEmail}
         </a>
         <p className="folio-faq-byline">I’m Awais, the developer behind Folio.</p>
+        <FaqStationeryVignette />
       </div>
       <div>
         <div className="folio-faq-questions">

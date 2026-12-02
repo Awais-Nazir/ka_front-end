@@ -52,7 +52,7 @@
   align-items: center;
   gap: 12px;
   padding: 16px var(--chat-gutter);
-  background: var(--folio-green-pressed);
+  background: var(--folio-chat-bar);
   color: var(--neutral-0);
 }
 
@@ -68,8 +68,8 @@
   flex: none;
   place-items: center;
   border-radius: var(--folio-control-radius);
-  background: var(--neutral-1);
-  color: var(--folio-green-pressed);
+  background: var(--neutral-0);
+  color: var(--folio-chat-bar);
 }
 
 .folio-chat-identity {
@@ -83,7 +83,7 @@
 }
 
 .folio-chat-identity p {
-  color: var(--neutral-1);
+  color: var(--folio-navy-muted);
   font-size: 14px;
   line-height: 1.4;
 }
@@ -101,20 +101,20 @@
 .folio-chat-controls [data-slot='button'] {
   width: 44px;
   padding: 0;
-  background: var(--folio-green-hover);
-  border: 1px solid var(--neutral-1);
+  background: var(--folio-chat-bar-hover);
+  border: 1px solid color-mix(in srgb, var(--neutral-0) 45%, transparent);
   color: var(--neutral-0);
 }
 
 .folio-chat-controls [data-slot='button']:hover:enabled {
-  background: var(--folio-green);
+  background: var(--folio-cobalt);
 }
 
-.folio-chat-controls [data-slot='button']:active:enabled { background: var(--folio-green-pressed); }
-.folio-chat-controls [data-slot='button']:focus-visible { outline-color: var(--neutral-1); }
+.folio-chat-controls [data-slot='button']:active:enabled { background: var(--folio-chat-bar-pressed); }
+.folio-chat-controls [data-slot='button']:focus-visible { outline-color: var(--neutral-0); }
 .folio-chat-controls [data-slot='button']:disabled {
-  background: var(--folio-night-disabled);
-  color: var(--folio-night-disabled-ink);
+  background: var(--folio-chat-bar-disabled);
+  color: var(--folio-navy-muted);
   border-style: dashed;
   cursor: not-allowed;
 }

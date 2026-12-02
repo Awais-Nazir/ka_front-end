@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
-
 @theme inline {
   --font-sans: var(--folio-body);
   --font-mono: var(--folio-code);
@@ -53,8 +51,8 @@
 }
 
 @layer base {
-  * { border-color: var(--border); }
-  html { scroll-behavior: smooth; }
+  * { border-color: var(--divider); }
+  html { scroll-behavior: smooth; color-scheme: light; }
   body { background: var(--bg); color: var(--text); }
   a, button { -webkit-tap-highlight-color: transparent; }
   button:enabled, [role='button'] { cursor: pointer; }

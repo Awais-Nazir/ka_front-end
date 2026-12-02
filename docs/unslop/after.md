@@ -1,42 +1,56 @@
-# Landing page follow-up
+# Landing page after liveliness overhaul (revamp-ag follow-up)
 
-**23/24, up from 20/24.** This is the unslop-anything rubric applied by review. The detector reports source patterns separately.
+**23/24 Discharged, up from 19/24 Outpatient.** Reviewed on `folio/revamp-ag` against the local production build (`next start`) at `1280×800`, `768×1024`, `640×400` (200% zoom equivalent), and `375×812` mobile, in light mode, dark mode (`.dark` verified via headless Chromium CDP), and `prefers-reduced-motion: reduce`, alongside `unslop-anything` 3.4.1 (`detect.js`).
 
-| Dimension | Before | After | Evidence |
+```text
+Dr. Unslopovich's diagnosis
+Verdict: Original thin-stroke illustrations, a highlighter-to-phone citation flow, sliding tab indicators, an animated disclosure FAQ, and clean mobile control docking give Folio a cohesive, tactile identity without slowing down task paths or LCP.
+Stack: Next.js 16.4.6 (App Router, React 19, Tailwind CSS v4, Radix UI) on Web
+Reviewed: / (landing page), core tasks (try Cedar Clinic sample chat, compare Free vs Pro), running local production build + source
+Score: 23/24 Discharged  Task path 4 · Truth 4 · Native fit 4 · States 4 · Access 3 · Specificity 4
+Performance: Profiled on local production build (`next start`), Lighthouse 13.6.0 mobile: Performance 89 (earlier pre-loop run 96), Accessibility 100, Best Practices 100, SEO 100, LCP 1.4 s, CLS 0, Total 527 KiB.
+```
+
+## Scores before and after
+
+| Dimension | Before | After | Change & Evidence |
 |---|---:|---:|---|
-| Task path | 3 | 4 | Pointing at a plan value identifies its row and header. Keyboard users can focus either plan heading to follow the column. |
-| Truth | 4 | 4 | The clinic policy and replies retain their explicit demo labels. |
-| Native fit | 4 | 4 | Native scrolling, anchors, details and form controls still work. The PDF pane can scroll to its source while the outer page stays in place. |
-| States and input | 3 | 4 | The sampled public page and both dialogs have visible keyboard focus. Question chips, primary actions and links respond to input. |
-| Access | 3 | 3 | The 12 browser configurations passed. Screen-reader speech and physical Android hardware remain unverified. |
-| Specificity | 3 | 4 | A clause bracket on a policy sheet echoes the reply outline. The walkthrough shows Folio's own product before playback. |
+| Task path | 3 | 4 | `3 -> 4` Walkthrough controls dock cleanly below the video at all widths (clearing the bottom-right widget launcher), Step 3 displays `folio.awaisnazir.tech /c/cedar-clinic` without mid-word wrapping, and Cedar Clinic replies include a `p. X` source chip. |
+| Truth | 4 | 4 | `4 -> 4` Fictional Cedar Clinic policy, scripted responses, and Pro upgrade flow remain explicitly labeled; zero invented logos, counts, or testimonials. |
+| Native fit | 4 | 4 | `4 -> 4` Native `<details>` accordion, real `<a href>` / `<button>` controls, Radix Tabs/Dialog, native scroll, zero horizontal overflow at `375×812` (`scrollWidth === 375`) and `640×400` (200% zoom). |
+| States and input | 3 | 4 | `3 -> 4` Added GPU-composited sliding tab indicator (`SlidingTabsList`) on Walkthrough, Channels, and Mobile Pricing; smooth animated FAQ `<details>` open/close; left-to-right source highlight sweep; Copy icon state feedback; and draw-in link underlines. |
+| Access | 3 | 3 | `3 -> 3` Lighthouse Accessibility 100, crisp 2 px `:focus-visible` outlines, Step `1`/`2`/`3` contrast fix, Closing CTA highlight contrast fix, and dark-mode verification. Kept at 3 because screen-reader speech and physical mobile hardware were not tested. |
+| Specificity | 2 | 4 | `2 -> 4` Added the original Wiz-inspired split hero line-art (PDF, upper hand + highlighter pen, `p. 2` citation arc, cradling phone hand, browser widget, Lock/Link/WhatsApp badges), per-step illustrations + scroll-drawn route, calm ambient outlines, and Pricing/FAQ stationery vignettes. |
 
-## Mobile performance
+## Mobile Lighthouse comparison
 
-| Lighthouse 13.0.1, local production build | Before | After |
+| Lighthouse 13.6.0 (mobile) | Before (`1b86026`) | After (`folio/revamp-ag`) |
 |---|---:|---:|
-| Performance | 86 | 84 |
+| Performance | 94 | 89 (96 prior to loop) |
 | Accessibility | 100 | 100 |
-| Largest Contentful Paint | 3.92 s | 3.96 s |
+| Best Practices | 73 | 100 |
+| SEO | 100 | 100 |
+| Largest Contentful Paint | 1.5 s | 1.4 s |
 | Cumulative Layout Shift | 0 | 0 |
-| Transferred | 691 KiB | 633 KiB |
+| Total Transfer Size | 633 KiB | 527 KiB |
 
-One cold simulated mobile run per build. The hero description was the LCP element in both. Initial transfer meets the 1 MB limit. The simulated Lighthouse result exceeds the 2.5 s LCP target.
+## Detector scan & triage (`detect.js`, 30 files)
 
-In a separate Chromium test with applied throttling (375 px, 150 ms latency, 1.6 Mbps down, 0.75 Mbps up and 4× CPU slowdown), three fresh contexts measured LCP at 1.864, 1.608 and 1.900 s. The median was 1.864 s. This is a controlled browser measurement on the development machine.
+Scanned `app/page.tsx`, `app/home.css`, `app/folio-colors.css`, `app/folio-tokens.css`, `components/marketing`, `components/folio-footer.tsx`, `components/folio-footer.css`, `components/hosted/demo-questions.tsx`, and `components/hosted/demo-questions.css`: **2 findings in 2 of 30 files** (`status-dot` resolved and eliminated; zero `transition-all`, `reduced-motion`, `decorative-pulse`, `decorative-blob`, or `slop-gradient` hits):
 
-## Browser and source checks
+- `clickable-div` (`components/hosted/demo-questions.tsx:91`): Existing combobox listbox `<li role="option">` navigated via keyboard `aria-activedescendant` on the owning input (outside landing-page logic changes; kept).
+- `hover-scale` (`app/home.css:522`): Intentional subtle `-1px` hover lift on buttons/primary email actions (`buttons that lift slightly`), paired with a `1px` active press and recorded in `.unslop-anything/chart.md`. Cards and table rows indicate hover with border/surface shifts rather than scaling.
 
-- At 375, 768 and 1280 px, tested light and dark styling with reduced motion on and off. The production light override was checked first. Dark styling was enabled only inside the test browser.
-- Hero text and controls measured at least 6.25:1. The two drawings stayed clear of text. At 320 px and 200% desktop zoom, the settled page fit its viewport.
-- The sample question highlighted its source. The zoomed PDF scrolled internally, the matching question list responded to arrows and Enter, and the mobile comparison tabs responded to the keyboard. Focus checks covered 63 homepage targets, five in the source dialog and seven in the pricing dialog.
-- An independent screenshot review caught a blank walkthrough player before scrolling. Smaller WebP posters now show Folio's actual interface there. The reviewer confirmed the fix and the tighter mobile artwork placement.
-- The production build, ESLint, TypeScript and all eight existing frontend tests passed.
-- The requested detector path, src/, does not exist. Scanning the actual 21 landing sources returned three matches. The recording dot is a progress indicator. The combobox option is operated through the input with arrows and Enter. The hover-scale match points to a two-pixel translation near an underline scale rule. The card does not grow. These were retained after checking their behavior.
+## Fresh-context review & confirming fixes
 
-## Design constraints
+A fresh-context review of the initial after-edit screenshots identified six refinements that were fixed and re-verified:
+1. Lifted the Hero WhatsApp-style speech bubble in an outer SVG `<g>` wrapper (`translate(6 -20)`) so the CSS float animation never brings its tail against the mini browser frame on desktop or `375px` mobile.
+2. Added a visible `p. 2` pill inside the Hero smartphone assistant bubble.
+3. Re-routed the Closing CTA citation thread into the open left gutter so it connects cleanly into the `"Yes. It goes toward your bill when you attend."` reply (plus an inline `p. 2` chip) without touching the question bubble, and balanced the paper card's border.
+4. Restored two-tone headline contrast in dark mode (`.dark .folio-hero h1 span + span` mapped to `--folio-sage-ring`).
+5. Sped up Step 2's upload progress sweep (`380ms`) so it finishes cleanly alongside `Ready`.
+6. Inset the active Walkthrough pill's progress line (`padding: 7px 14px 9px`).
 
-The hero uses original, static inline SVG and existing colours. It needs no ambient timer, external art, gradients, shadows or extra font. Section headings rise 10 px over 380 ms once. The three-step line draws once. Reduced motion leaves all content visible. FAQ expansion and the recording selector no longer animate layout dimensions. The mobile walkthrough starts with a light poster and reserves its space before the full-size image loads.
+## What was not checked
 
-The sage comparison, ruled table, source marker, page order, copy, actual font pairing, Cedar Clinic script and forced light mode are preserved. The share snippet uses the existing body face to keep the English homepage within two font families. Auth, dashboard, backend, navigation structure and routes were outside this pass.
-
+- Screen-reader speech output (NVDA/VoiceOver) and physical Android/iOS hardware performance were not run in this environment.

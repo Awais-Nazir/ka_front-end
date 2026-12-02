@@ -31,7 +31,7 @@ export function HomeFooter({ start, isAuthenticated }: { start: string; isAuthen
     { title: 'Legal', links: legalLinks },
   ]
 
-  return <footer className="folio-site-footer" data-theme="forest" id="site-footer">
+  return <footer className="folio-site-footer" data-theme="sage" id="site-footer">
     <div className="folio-wrap">
       <div className="folio-footer-columns">
         <div className="folio-footer-person">

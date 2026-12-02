@@ -5,35 +5,27 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'Folio Arabic';
-  src: url('/fonts/noto-naskh-arabic.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-
 :root {
-  --folio-display: var(--folio-newsreader), 'Folio Arabic', Georgia, serif;
-  --folio-body: var(--folio-hanken), 'Folio Arabic', 'Segoe UI', sans-serif;
+  --folio-display: var(--folio-geist), 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --folio-body: var(--folio-geist), 'Segoe UI', system-ui, -apple-system, sans-serif;
   --folio-code: 'Folio Code', ui-monospace, Consolas, monospace;
-  --type-display: clamp(2.25rem, 7vw, 5.375rem);
+  --type-display: clamp(2.25rem, 6.2vw, 4.75rem);
   --type-h1: clamp(1.875rem, 4vw, 2.75rem);
   --type-h2: clamp(1.5rem, 3vw, 2.25rem);
-  --type-section: clamp(2rem, 4.4vw, 3.5rem);
+  --type-section: clamp(1.875rem, 3.8vw, 3rem);
   --type-h3: 1.25rem;
   --type-h4: 1.125rem;
   --type-body: 1rem;
   --type-small: .875rem;
   --type-caption: .75rem;
   --type-code: .8125rem;
-  --weight-display: 500;
+  --weight-display: 700;
   --weight-body: 400;
   --weight-label: 600;
   --weight-strong: 700;
-  --leading-display: 1.12;
+  --leading-display: 1.08;
   --leading-body: 1.6;
-  --tracking-display: -.02em;
+  --tracking-display: -.028em;
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -51,14 +43,19 @@
   --folio-overlay-radius: 1rem;
   --folio-pill-radius: 9999px;
   --radius: var(--folio-control-radius);
-  --folio-shadow: 0 1px 2px var(--overlay-shadow-color);
-  --folio-motion-duration: 160ms;
-  --folio-motion-detail-duration: 260ms;
-  --folio-motion-reveal-duration: 460ms;
-  --folio-motion-stagger: 100ms;
+  --folio-shadow: 0 1px 3px var(--overlay-shadow-color);
+  --folio-paper-shadow: 0 10px 28px rgba(10, 25, 47, .14), 0 1px 4px rgba(10, 25, 47, .08);
+  --folio-motion-duration: 170ms;
+  --folio-motion-detail-duration: 280ms;
+  --folio-motion-reveal-duration: 540ms;
+  --folio-motion-draw-duration: 920ms;
+  --folio-motion-sweep-duration: 720ms;
+  --folio-motion-float-duration: 7.2s;
+  --folio-motion-stagger: 90ms;
   --folio-motion-press: 1px;
   --folio-motion-nudge: 3px;
   --folio-motion-travel: 8px;
   --folio-motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --folio-motion-ease-soft: cubic-bezier(.37, 0, .63, 1);
   --folio-transition: var(--folio-motion-duration) ease-out;
 }

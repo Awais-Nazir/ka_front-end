@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useId, useState } from 'react'
 import Link from 'next/link'
-import { useTheme } from 'next-themes'
 import {
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -12,11 +11,9 @@ import { handleApiError } from '@/lib/api'
 import { useApiClient, useAuth } from '@/lib/auth-context'
 import { clerkEnabled } from '@/lib/auth-mode'
 import { dashboardCard, dashboardInput } from './page-header'
-import { ThemeSwitch } from '@/components/theme-switch'
 
 export function SettingsForm() {
   const { user } = useAuth()
-  const { forcedTheme } = useTheme()
   const isAdmin = user?.role === 'admin'
 
   return <div className="grid gap-5 sm:grid-cols-2">
@@ -36,11 +33,6 @@ export function SettingsForm() {
       </dl>
       {clerkEnabled && <DeleteAccount />}
     </section>
-    {!forcedTheme && <section className={dashboardCard + ' space-y-3'}>
-      <h2 className="text-lg font-semibold">Workspace display</h2>
-      <p className="text-sm text-muted-foreground">Choose light, dark, or your device’s color mode.</p>
-      <ThemeSwitch showLabel />
-    </section>}
     {isAdmin && <PublicChatControls />}
   </div>
 }
