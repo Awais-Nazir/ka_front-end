@@ -141,7 +141,7 @@ export function FolioHome() {
         </div>
       </section>
 
-      <div className="folio-wrap folio-section folio-live-demo" data-theme="forest">
+      <div className="folio-wrap folio-section folio-live-demo" data-theme="paper">
         <ProductDemo />
       </div>
 
