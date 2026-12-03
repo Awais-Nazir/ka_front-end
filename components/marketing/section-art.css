@@ -1,3 +1,31 @@
+.folio-art-track {
+  stroke: var(--art-stroke-muted);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+}
+
+.folio-art-badge-outer {
+  fill: var(--art-badge-bg);
+  stroke: var(--art-stroke);
+  stroke-width: 1.6;
+}
+
+.folio-art-badge-inner {
+  fill: var(--art-fill-tint);
+}
+
+.folio-art-badge-inner-tint {
+  fill: var(--art-fill-sage);
+}
+
+.folio-art-badge-icon {
+  fill: none;
+  stroke: var(--art-stroke);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .folio-pricing-vignette .folio-art-highlight-sweep {
   transform-box: fill-box;
   transform-origin: left center;
