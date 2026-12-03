@@ -2,40 +2,57 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import Image from 'next/image'
-import { ArrowUp, ChevronLeft, ChevronRight, Download, FileText, MessageCircle, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowUp, ChevronLeft, ChevronRight, Download, FileText, MessageCircle, Play, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 import { DemoQuestionChoices, DemoQuestionInput } from '@/components/hosted/demo-questions'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cedarClinicPassages, cedarClinicPolicy, normalizeDemoQuestion, type CedarClinicPassage } from '@/lib/cedar-clinic-example'
 
-type Turn = { id: number; question: string; passages: CedarClinicPassage[] }
+type Turn = {
+  id: number
+  question: string
+  passages: CedarClinicPassage[]
+  streaming?: boolean
+  revealedChars?: number
+}
 
 const policyFileName = 'Cedar Clinic policy.pdf'
 const pageCount = cedarClinicPolicy.pages.length
+const FEATURED_IDS = ['notice', 'late', 'deposit'] as const
+const AUTO_PLAY_IDS = ['notice', 'deposit'] as const
 
-function PolicyViewer({ page, highlighted, onPageChange, allowZoom = true, showFilename = false }: {
+function splitSourceExcerpt(text: string): [string, string] {
+  const firstPeriod = text.indexOf('.')
+  if (firstPeriod > 20 && firstPeriod < 130) {
+    return [text.slice(0, firstPeriod + 1), text.slice(firstPeriod + 1)]
+  }
+  return [text.slice(0, 110), text.slice(110)]
+}
+
+function PolicyViewer({ page, highlighted, onPageChange, allowZoom = true, showFilename = true, focusTrigger }: {
   page: number
   highlighted: CedarClinicPassage[]
   onPageChange: (page: number) => void
   allowZoom?: boolean
   showFilename?: boolean
+  focusTrigger?: number
 }) {
   const [zoom, setZoom] = useState(false)
   const desk = useRef<HTMLDivElement>(null)
   const source = highlighted.find(passage => passage.page === page)?.id
+
   useEffect(() => {
     const viewport = desk.current
     const marker = viewport?.querySelector('[data-policy-highlight]')
     if (!source || !viewport || !marker) return
     const bounds = viewport.getBoundingClientRect()
     const rect = marker.getBoundingClientRect()
-    if (rect.top >= bounds.top && rect.bottom <= bounds.bottom) return
-    // Scroll only the PDF pane. The question and reading position stay in place.
+    if (!focusTrigger && rect.top >= bounds.top && rect.bottom <= bounds.bottom) return
     viewport.scrollTo({
       top: viewport.scrollTop + rect.top - bounds.top - (viewport.clientHeight - rect.height) / 2,
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
-  }, [source, zoom])
+  }, [source, zoom, page, focusTrigger])
 
   const pageTitle = cedarClinicPolicy.pages[page - 1].title
   const passages = cedarClinicPassages.filter(passage => passage.page === page)
@@ -43,7 +60,10 @@ function PolicyViewer({ page, highlighted, onPageChange, allowZoom = true, showF
 
   return <div className="folio-policy-viewer">
     <div className="folio-policy-toolbar" role="group" aria-label="Document controls">
-      {showFilename && <span className="folio-policy-toolbar-file" title={policyFileName}>{policyFileName}</span>}
+      {showFilename && <span className="folio-policy-toolbar-file" title={policyFileName}>
+        <FileText size={14} aria-hidden="true" />
+        <span>{policyFileName}</span>
+      </span>}
       <div className="folio-policy-toolbar-pager">
         <Button type="button" variant="ghost" size="icon" aria-label="Previous page" disabled={page === 1}
           onClick={() => onPageChange(page - 1)}><ChevronLeft aria-hidden="true" /></Button>
@@ -84,33 +104,118 @@ function PolicyViewer({ page, highlighted, onPageChange, allowZoom = true, showF
 }
 
 export function ProductDemo() {
+  const initialPassage = cedarClinicPassages.find(p => p.id === AUTO_PLAY_IDS[0]) ?? cedarClinicPassages[0]
   const [draft, setDraft] = useState('')
-  const [turns, setTurns] = useState<Turn[]>([])
+  const [turns, setTurns] = useState<Turn[]>([
+    { id: 0, question: initialPassage.example, passages: [initialPassage] },
+  ])
   const [askedExamples, setAskedExamples] = useState<string[]>([])
-  const [documentPage, setDocumentPage] = useState(1)
+  const [documentPage, setDocumentPage] = useState(initialPassage.page)
+  const [focusTrigger, setFocusTrigger] = useState(0)
+  const [showAllPrompts, setShowAllPrompts] = useState(false)
+  const [autoMode, setAutoMode] = useState(true)
+  const [autoIndex, setAutoIndex] = useState(0)
+  const [inView, setInView] = useState(false)
   const [preview, setPreview] = useState<{ passages: CedarClinicPassage[]; page: number } | null>(null)
+
+  const sectionRef = useRef<HTMLElement>(null)
   const composer = useRef<HTMLInputElement>(null)
   const transcript = useRef<HTMLDivElement>(null)
   const previewTrigger = useRef<HTMLButtonElement>(null)
-  const nextTurnId = useRef(0)
+  const nextTurnId = useRef(1)
+  const streamTimer = useRef<number | null>(null)
   const instructionsId = useId()
+
   const highlighted = turns.at(-1)?.passages ?? []
-  const remaining = cedarClinicPassages.filter(({ id }) => !askedExamples.includes(id))
+
+  // Show up to 3 featured prompts first unless expanded, filtering out already manually asked prompts
+  const available = autoMode
+    ? cedarClinicPassages
+    : cedarClinicPassages.filter(({ id }) => !askedExamples.includes(id))
+  const featured = available.filter(p => (FEATURED_IDS as readonly string[]).includes(p.id))
+  const fallbackPool = featured.length ? featured : available
+  const visibleChoices = showAllPrompts ? available : fallbackPool.slice(0, 3)
+  const hasMoreChoices = !showAllPrompts && available.length > visibleChoices.length
+
+  function clearStreamTimer() {
+    if (streamTimer.current !== null) {
+      window.clearInterval(streamTimer.current)
+      streamTimer.current = null
+    }
+  }
+
+  // Observe section visibility for gentle self-play
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(entries => {
+      setInView(entries.some(e => e.isIntersecting))
+    }, { threshold: 0.2 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  // Self-playing demo cycle when visible and user hasn't taken over (disabled under reduced motion)
+  useEffect(() => {
+    if (!autoMode || !inView) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const timer = window.setTimeout(() => {
+      const nextIdx = (autoIndex + 1) % AUTO_PLAY_IDS.length
+      const nextPassage = cedarClinicPassages.find(p => p.id === AUTO_PLAY_IDS[nextIdx])
+      if (!nextPassage) return
+
+      const id = nextTurnId.current++
+      setTurns([{ id, question: nextPassage.example, passages: [nextPassage], streaming: true, revealedChars: 0 }])
+      setDocumentPage(nextPassage.page)
+      setFocusTrigger(c => c + 1)
+      setAutoIndex(nextIdx)
+
+      clearStreamTimer()
+      let chars = 0
+      const targetLen = nextPassage.text.length
+      streamTimer.current = window.setInterval(() => {
+        chars += Math.max(8, Math.ceil(targetLen / 16))
+        if (chars >= targetLen) {
+          clearStreamTimer()
+          setTurns(prev => prev.map(t => t.id === id ? { ...t, streaming: false, revealedChars: undefined } : t))
+        } else {
+          setTurns(prev => prev.map(t => t.id === id ? { ...t, revealedChars: chars } : t))
+        }
+      }, 36)
+    }, 4600)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [autoMode, inView, autoIndex])
+
+  useEffect(() => () => clearStreamTimer(), [])
 
   useEffect(() => {
-    if (turns.length && transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight
+    if (turns.length && transcript.current) {
+      transcript.current.scrollTop = transcript.current.scrollHeight
+    }
   }, [turns])
+
+  function stopAutoPlay() {
+    clearStreamTimer()
+    setAutoMode(false)
+    setTurns(prev => prev.map(t => ({ ...t, streaming: false, revealedChars: undefined })))
+  }
 
   function ask(question: string) {
     const text = question.trim()
     if (!text) return
+    stopAutoPlay()
     const normalized = normalizeDemoQuestion(text)
     const example = cedarClinicPassages.find(({ example }) => normalizeDemoQuestion(example) === normalized)
-    const turn = { id: nextTurnId.current++, question: text, passages: example ? [example] : [] }
-    setTurns(previous => [...previous.slice(-19), turn])
+    const turn: Turn = { id: nextTurnId.current++, question: text, passages: example ? [example] : [] }
+    setTurns(previous => (autoMode ? [turn] : [...previous.slice(-11), turn]))
     if (example) {
       setAskedExamples(previous => previous.includes(example.id) ? previous : [...previous, example.id])
       setDocumentPage(example.page)
+      setFocusTrigger(c => c + 1)
     }
     setDraft('')
   }
@@ -120,12 +225,36 @@ export function ProductDemo() {
     ask(draft)
   }
 
-  function openPreview(event: MouseEvent<HTMLButtonElement>, passages: CedarClinicPassage[], page: number) {
-    previewTrigger.current = event.currentTarget
-    setPreview({ passages, page })
+  function handleInlineSourceClick(event: MouseEvent<HTMLButtonElement>, passages: CedarClinicPassage[], page: number) {
+    stopAutoPlay()
+    if (window.matchMedia('(min-width: 900px)').matches) {
+      setDocumentPage(page)
+      setFocusTrigger(c => c + 1)
+    } else {
+      previewTrigger.current = event.currentTarget
+      setPreview({ passages, page })
+    }
   }
 
-  return <section className="folio-demo" id="demo" aria-label="Try the Cedar Clinic example" tabIndex={-1}>
+  function openMobileDoc(event: MouseEvent<HTMLButtonElement>) {
+    stopAutoPlay()
+    previewTrigger.current = event.currentTarget
+    setPreview({ passages: highlighted, page: documentPage })
+  }
+
+  function replayOrReset() {
+    clearStreamTimer()
+    setDraft('')
+    setAskedExamples([])
+    setShowAllPrompts(false)
+    setTurns([{ id: nextTurnId.current++, question: initialPassage.example, passages: [initialPassage] }])
+    setDocumentPage(initialPassage.page)
+    setFocusTrigger(c => c + 1)
+    setAutoIndex(0)
+    setAutoMode(true)
+  }
+
+  return <section ref={sectionRef} className="folio-demo" id="demo" aria-label="Try the Cedar Clinic example" tabIndex={-1}>
     <div className="folio-demo-ambient" aria-hidden="true">
       <svg className="folio-demo-ambient-svg" viewBox="0 0 1200 640" fill="none" preserveAspectRatio="xMidYMid slice">
         <g className="folio-demo-ambient-sheet-a">
@@ -144,76 +273,106 @@ export function ProductDemo() {
         </g>
       </svg>
     </div>
+
     <header className="folio-demo-intro">
       <h2>Try a sample chat</h2>
       <p><strong>This demo uses scripted replies and a fictional clinic policy.</strong> Live Folio generates answers from the documents you share.</p>
     </header>
 
-    <div className="folio-demo-grid" data-theme="visitor">
+    <div className="folio-demo-grid">
       <div className="folio-demo-conversation">
         <div className="folio-demo-chat-heading">
-          <span><MessageCircle size={19} aria-hidden="true" /></span>
-          <div><strong>Cedar Clinic</strong><span>Scripted demo</span></div>
-          <Button className="folio-demo-reset" type="button" variant="ghost" size="icon" aria-label="Reset demo chat"
-            title="Reset demo chat" disabled={!turns.length && !draft} onClick={() => {
-              setTurns([])
-              setAskedExamples([])
-              setDraft('')
-              setDocumentPage(1)
-              composer.current?.focus()
-            }}>
-            <RotateCcw aria-hidden="true" />
-          </Button>
+          <span className="folio-demo-chat-avatar"><MessageCircle size={19} aria-hidden="true" /></span>
+          <div className="folio-demo-chat-meta">
+            <strong>Cedar Clinic</strong>
+            <span>{autoMode ? 'Live sample · tap any question' : 'Interactive sample'}</span>
+          </div>
+          <div className="folio-demo-head-actions">
+            <Button type="button" variant="ghost" className="folio-demo-mobile-doc-btn" aria-haspopup="dialog"
+              onClick={openMobileDoc}>
+              <FileText size={15} aria-hidden="true" />
+              <span>Policy doc</span>
+            </Button>
+            <Button className="folio-demo-reset" type="button" variant="ghost" size="icon"
+              aria-label={autoMode ? 'Restart sample playback' : 'Replay sample demo'}
+              title={autoMode ? 'Restart sample playback' : 'Replay sample demo'}
+              onClick={replayOrReset}>
+              {autoMode ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+            </Button>
+          </div>
         </div>
-        <div className="folio-demo-messages" ref={transcript} role="log" aria-label="Sample conversation" tabIndex={0}>
-          <p className="folio-demo-answer">Ask about changing a booking, arriving late, or getting a deposit back.</p>
-          {turns.map(({ id, question, passages }) => <div className="folio-demo-turn" key={id}>
-            <p className="folio-demo-question" dir="auto">{question}</p>
-            <div className="folio-demo-answer">
-              {passages.length ? <>
-                {passages.map(passage => <p key={passage.id}>{passage.text}</p>)}
-                <Button type="button" variant="ghost" className="folio-demo-source-link" aria-haspopup="dialog"
-                  aria-label={`View source on page ${passages[0].page}`}
-                  onClick={event => openPreview(event, passages, passages[0].page)}>
-                  <FileText aria-hidden="true" />
-                  <span>View source</span>
-                  <span className="folio-demo-source-page" aria-hidden="true">p. {passages[0].page}</span>
-                </Button>
-              </> : <p>This demo uses preset questions. Your live Folio chatbot can answer questions like this if the answer is in a document you’ve shared.</p>}
+
+        <div className="folio-demo-messages" ref={transcript} role="log" aria-label="Sample conversation"
+          aria-live={autoMode ? 'off' : 'polite'} tabIndex={0}>
+          {turns.map(({ id, question, passages, streaming, revealedChars }) => {
+            const primary = passages[0]
+            const displayedText = primary && streaming && typeof revealedChars === 'number'
+              ? primary.text.slice(0, revealedChars)
+              : primary?.text
+            const [highlightPart] = primary ? splitSourceExcerpt(primary.text) : ['']
+
+            return <div className="folio-demo-turn" key={id}>
+              <p className="folio-demo-question" dir="auto">{question}</p>
+              <div className="folio-demo-answer">
+                {primary ? <>
+                  <p>{displayedText}{streaming && <span className="folio-demo-caret" aria-hidden="true" />}</p>
+                  {!streaming && <div className="folio-demo-inline-source">
+                    <div className="folio-demo-inline-source-top">
+                      <span className="folio-demo-inline-badge">Source: page {primary.page}</span>
+                      <span className="folio-demo-inline-clause">{primary.page}.{primary.index + 1} {primary.title}</span>
+                    </div>
+                    <p className="folio-demo-inline-quote">
+                      <mark>{highlightPart}</mark>
+                    </p>
+                    <button type="button" className="folio-demo-inline-open"
+                      aria-label={`View source on page ${primary.page} in Cedar Clinic policy`}
+                      onClick={event => handleInlineSourceClick(event, passages, primary.page)}>
+                      <FileText size={14} aria-hidden="true" />
+                      <span>Open highlighted line in policy</span>
+                    </button>
+                  </div>}
+                </> : <p>This demo uses preset questions. Your live Folio chatbot can answer questions like this if the answer is in a document you’ve shared.</p>}
+              </div>
             </div>
-          </div>)}
+          })}
         </div>
-        <div className="folio-demo-compose">
-          <p className="folio-demo-prompt" id={instructionsId}>{remaining.length
-            ? 'Pick an example or start typing to find one.'
-            : 'You’ve tried all six examples. Reset the demo to start again.'}</p>
-          <DemoQuestionChoices questions={remaining} onAsk={(question, restoreFocus) => {
+
+        <div className="folio-demo-compose" data-expanded-prompts={showAllPrompts || undefined}>
+          <div className="folio-demo-prompt-row">
+            <p className="folio-demo-prompt" id={instructionsId}>
+              {available.length
+                ? 'Tap a question or start typing:'
+                : 'You’ve tried all six examples. Tap replay to restart.'}
+            </p>
+            {hasMoreChoices && <button type="button" className="folio-demo-more-btn"
+              onClick={() => { stopAutoPlay(); setShowAllPrompts(true) }}>
+              More questions ({available.length - visibleChoices.length})
+            </button>}
+          </div>
+          <DemoQuestionChoices questions={visibleChoices} onAsk={(question, restoreFocus) => {
             if (restoreFocus) composer.current?.focus()
             ask(question)
           }} />
           <form onSubmit={submit} className="folio-demo-form">
             <DemoQuestionInput label="Your question" inputRef={composer} descriptionId={instructionsId}
-              draft={draft} onChange={setDraft} onAsk={ask} questions={remaining} maxLength={500} />
-            <Button type="submit" className="folio-primary" aria-describedby={instructionsId} disabled={!draft.trim()}>
+              draft={draft} onChange={value => { if (autoMode && value) stopAutoPlay(); setDraft(value) }}
+              onAsk={ask} questions={available.length ? available : cedarClinicPassages} maxLength={500} />
+            <Button type="submit" className="folio-demo-send" aria-describedby={instructionsId} disabled={!draft.trim()}>
               Send <ArrowUp aria-hidden="true" />
             </Button>
           </form>
         </div>
       </div>
 
-      <div className="folio-demo-document">
-        <div className="folio-demo-file">
-          <span className="folio-demo-file-icon"><FileText size={18} aria-hidden="true" /></span>
-          <div><strong>{policyFileName}</strong><span>{pageCount} pages</span></div>
-          <Button type="button" className="folio-demo-preview-button" variant="ghost" aria-haspopup="dialog"
-            onClick={event => openPreview(event, highlighted, documentPage)}>Preview document</Button>
-        </div>
-        <PolicyViewer page={documentPage} highlighted={highlighted} showFilename onPageChange={setDocumentPage} />
+      <div className="folio-demo-document" data-theme="visitor">
+        <PolicyViewer page={documentPage} highlighted={highlighted} showFilename
+          focusTrigger={focusTrigger}
+          onPageChange={page => { stopAutoPlay(); setDocumentPage(page) }} />
       </div>
     </div>
 
     <Dialog open={preview !== null} onOpenChange={open => { if (!open) setPreview(null) }}>
-      <DialogContent className="folio-demo-preview" onCloseAutoFocus={event => {
+      <DialogContent className="folio-demo-preview" data-theme="visitor" onCloseAutoFocus={event => {
         event.preventDefault()
         previewTrigger.current?.focus()
       }}>
@@ -221,7 +380,8 @@ export function ProductDemo() {
           <DialogTitle>{policyFileName}</DialogTitle>
           <DialogDescription>Fictional appointment and payment policy</DialogDescription>
         </DialogHeader>
-        {preview && <PolicyViewer page={preview.page} highlighted={preview.passages} allowZoom
+        {preview && <PolicyViewer page={preview.page} highlighted={preview.passages} allowZoom showFilename={false}
+          focusTrigger={focusTrigger + 1}
           onPageChange={page => setPreview({ ...preview, page })} />}
         <a className="folio-demo-download" href="/cedar-clinic-policy.pdf" download>
           <Download size={16} aria-hidden="true" /> Download sample document
