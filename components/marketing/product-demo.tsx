@@ -42,20 +42,22 @@ function PolicyViewer({ page, highlighted, onPageChange, allowZoom = true, showF
   const { width, height, sectionLeft, sectionWidth, sectionHeight, sectionStart, sectionStep } = cedarClinicPolicy
 
   return <div className="folio-policy-viewer">
-    <div className="folio-policy-toolbar" role="group" aria-label="PDF controls">
+    <div className="folio-policy-toolbar" role="group" aria-label="Document controls">
       {showFilename && <span className="folio-policy-toolbar-file" title={policyFileName}>{policyFileName}</span>}
-      <Button type="button" variant="ghost" size="icon" aria-label="Previous page" disabled={page === 1}
-        onClick={() => onPageChange(page - 1)}><ChevronLeft aria-hidden="true" /></Button>
-      <span className="folio-policy-toolbar-page" aria-live="polite">Page {page} of {pageCount}</span>
-      <Button type="button" variant="ghost" size="icon" aria-label="Next page" disabled={page === pageCount}
-        onClick={() => onPageChange(page + 1)}><ChevronRight aria-hidden="true" /></Button>
+      <div className="folio-policy-toolbar-pager">
+        <Button type="button" variant="ghost" size="icon" aria-label="Previous page" disabled={page === 1}
+          onClick={() => onPageChange(page - 1)}><ChevronLeft aria-hidden="true" /></Button>
+        <span className="folio-policy-toolbar-page" aria-live="polite">Page {page} of {pageCount}</span>
+        <Button type="button" variant="ghost" size="icon" aria-label="Next page" disabled={page === pageCount}
+          onClick={() => onPageChange(page + 1)}><ChevronRight aria-hidden="true" /></Button>
+      </div>
       {allowZoom && <Button type="button" variant="ghost" className="folio-policy-zoom" onClick={() => setZoom(!zoom)}>
         {zoom ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}
         {zoom ? 'Fit width' : 'Zoom in'}
       </Button>}
     </div>
     <div key={page} ref={desk} className="folio-policy-desk" data-zoom={zoom || undefined} tabIndex={allowZoom ? 0 : undefined}
-      role="region" aria-label={`PDF page ${page}. ${pageTitle}`}>
+      role="region" aria-label={`Document page ${page}. ${pageTitle}`}>
       <figure className="folio-policy-paper">
         <Image src={`/demos/cedar-clinic-policy-${page}.webp`} width={width * 2} height={height * 2}
           unoptimized alt="" />
@@ -144,7 +146,7 @@ export function ProductDemo() {
     </div>
     <header className="folio-demo-intro">
       <h2>Try a sample chat</h2>
-      <p><strong>This demo uses scripted replies and a fictional clinic policy.</strong> Live Folio generates answers from the PDFs you share.</p>
+      <p><strong>This demo uses scripted replies and a fictional clinic policy.</strong> Live Folio generates answers from the documents you share.</p>
     </header>
 
     <div className="folio-demo-grid" data-theme="visitor">
@@ -177,7 +179,7 @@ export function ProductDemo() {
                   <span>View source</span>
                   <span className="folio-demo-source-page" aria-hidden="true">p. {passages[0].page}</span>
                 </Button>
-              </> : <p>This demo uses preset questions. Your live Folio chatbot can answer questions like this if the answer is in a PDF you’ve shared.</p>}
+              </> : <p>This demo uses preset questions. Your live Folio chatbot can answer questions like this if the answer is in a document you’ve shared.</p>}
             </div>
           </div>)}
         </div>
@@ -204,7 +206,7 @@ export function ProductDemo() {
           <span className="folio-demo-file-icon"><FileText size={18} aria-hidden="true" /></span>
           <div><strong>{policyFileName}</strong><span>{pageCount} pages</span></div>
           <Button type="button" className="folio-demo-preview-button" variant="ghost" aria-haspopup="dialog"
-            onClick={event => openPreview(event, highlighted, documentPage)}>Preview PDF</Button>
+            onClick={event => openPreview(event, highlighted, documentPage)}>Preview document</Button>
         </div>
         <PolicyViewer page={documentPage} highlighted={highlighted} showFilename onPageChange={setDocumentPage} />
       </div>
@@ -222,7 +224,7 @@ export function ProductDemo() {
         {preview && <PolicyViewer page={preview.page} highlighted={preview.passages} allowZoom
           onPageChange={page => setPreview({ ...preview, page })} />}
         <a className="folio-demo-download" href="/cedar-clinic-policy.pdf" download>
-          <Download size={16} aria-hidden="true" /> Download PDF
+          <Download size={16} aria-hidden="true" /> Download sample document
         </a>
       </DialogContent>
     </Dialog>

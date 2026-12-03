@@ -63,9 +63,9 @@ export const PLAN_GROUPS: PlanGroup[] = [
     label: 'Limits',
     rows: [
       { key: 'messagesPerDay', label: 'Messages per day across all chats' },
-      { key: 'storedPdfPages', label: 'Stored PDF pages' },
-      { key: 'uploadsPerDay', label: 'PDF uploads per day' },
-      { key: 'maxPdfSizeMb', label: 'Maximum size per PDF', unit: 'MB' },
+      { key: 'storedPdfPages', label: 'Stored document pages' },
+      { key: 'uploadsPerDay', label: 'Document uploads per day' },
+      { key: 'maxPdfSizeMb', label: 'Maximum size per file', unit: 'MB' },
       { key: 'widgetWebsites', label: 'Websites for your widget' },
       { key: 'visitorHistoryDays', label: 'Visitor message history', unit: 'days' },
     ],

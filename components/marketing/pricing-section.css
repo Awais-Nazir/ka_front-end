@@ -88,15 +88,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-.folio-pricing-feature-column { width: 49%; }
-.folio-pricing-free-column { width: 23%; }
+.folio-pricing-feature-column { width: 44%; }
+.folio-pricing-free-column { width: 27%; }
 
 .folio-pricing-table :is(th, td) {
-  padding: 15px 14px;
+  padding: 15px 12px;
   text-align: end;
   vertical-align: top;
-  overflow-wrap: anywhere;
 }
+
+.folio-pricing-table tbody th:first-child { overflow-wrap: break-word; }
+.folio-pricing-table td { overflow-wrap: normal; }
 
 .folio-pricing-table tr > :first-child {
   padding-inline-start: 0;

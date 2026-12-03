@@ -120,10 +120,10 @@ export function FolioHome() {
         <div className="folio-hero-copy">
           <h1 id="home-title">
             <span>Your customers ask.</span>{' '}
-            <span>Your PDFs answer.</span>
+            <span>Your documents answer.</span>
           </h1>
           <p className="folio-hero-description">
-            Turn approved business PDFs into a chatbot you can share as a link or embed on your website.
+            Turn approved business documents into a chatbot you can share as a link or embed on your website.
           </p>
           <div className="folio-hero-actions">
             <Button asChild className="folio-primary"><Link href={start}>{startLabel}<ArrowRight aria-hidden="true" /></Link></Button>

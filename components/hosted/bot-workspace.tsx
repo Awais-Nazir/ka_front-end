@@ -31,7 +31,7 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
   const [form, setForm] = useState<BotSettings>()
   const [confirmed, setConfirmed] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
-  const [confirmOff, setConfirmOff] = useState(false)
+  const [confirmAction, setConfirmAction] = useState<'off' | 'reset' | null>(null)
   const [working, setWorking] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -40,6 +40,7 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
 
   const load = useCallback(async () => {
     setWorking(true)
+    setConfirmAction(null)
     setError('')
     setNotice('')
     try {
@@ -106,10 +107,10 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
   const sourcesChanged = form.source_ids.length !== saved.source_ids.length
     || form.source_ids.some(id => !saved.source_ids.includes(id))
   const newSources = form.source_ids.some(id => !saved.source_ids.includes(id))
-  const href = saved.enabled && saved.hosted_slug ? '/c/' + saved.hosted_slug : ''
+  const href = saved.hosted_slug ? '/c/' + saved.hosted_slug : ''
   const shareLink = href ? new URL(href, window.location.origin).href : ''
   const hasSources = saved.source_ids.length > 0
-  const published = !!shareLink && hasSources && !saved.paused && saved.can_publish
+  const published = saved.enabled && !!shareLink && hasSources && !saved.paused && saved.can_publish
   const publishHint = saved.paused ? 'Public chat is paused across Folio.'
     : !saved.can_publish ? 'Verify your sign-in email before publishing.'
       : sourcesChanged ? 'Save your document changes before publishing.'
@@ -128,26 +129,29 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
     setConfirmed(false)
   }
 
-  async function changeSettings(enabled?: boolean) {
+  async function changeSettings(action?: 'enable' | 'disable' | 'reset') {
     if (!form) return
     setWorking(true)
-    setFeedbackInShare(enabled !== undefined)
+    setFeedbackInShare(action !== undefined)
     setNotice('')
     setError('')
     try {
-      const { data } = enabled === undefined
+      const { data } = action === undefined
         ? await api.put<BotSettings>('/bot', {
             display_name: form.display_name, greeting: form.greeting, fallback_message: form.fallback_message,
             subtitle: form.subtitle,
             source_ids: form.source_ids, confirm_public: confirmed, revision: form.revision,
           }, { timeout: 15000 })
-        : await api.put<BotSettings>('/bot/hosted-link', { enabled }, { timeout: 15000 })
+        : action === 'reset'
+          ? await api.post<BotSettings>('/bot/hosted-link/reset', { slug: form.hosted_slug }, { timeout: 15000 })
+          : await api.put<BotSettings>('/bot/hosted-link', { enabled: action === 'enable' }, { timeout: 15000 })
       setSaved(data)
       setForm(data)
       setConfirmed(false)
-      setConfirmOff(false)
-      setNotice(enabled === undefined ? view === 'appearance' ? 'Chat appearance saved.' : 'Visitor documents saved.'
-        : enabled ? 'Shareable link is ready.' : 'Shareable link is off.')
+      setConfirmAction(null)
+      setNotice(action === undefined ? view === 'appearance' ? 'Chat appearance saved.' : 'Visitor documents saved.'
+        : action === 'reset' ? 'Link reset. The old address no longer works.'
+          : action === 'enable' ? 'Shareable link is ready.' : 'Shareable link is off.')
     } catch (cause) {
       setError(handleApiError(cause).message)
     } finally {
@@ -223,9 +227,9 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
           : documentsError ? <div className="space-y-2"><p role="alert" className="text-sm text-destructive">{documentsError}</p>
             <Button type="button" variant="outline" onClick={() => void fetchDocuments()}>Try again</Button></div>
             : ready.length === 0 ? <div className="space-y-3 rounded-lg bg-muted p-4">
-              <p className="text-sm">{waitingForDocuments ? 'We’re getting your PDFs ready. You can stay here while they finish.'
-                : documents.length ? 'There are no ready PDFs. Check the file status in your library.'
-                  : 'Start with a PDF of your hours, services, policies, or common questions.'}</p>
+              <p className="text-sm">{waitingForDocuments ? 'We’re getting your documents ready. You can stay here while they finish.'
+                : documents.length ? 'There are no ready documents. Check the file status in your library.'
+                  : 'Start with a document of your hours, services, policies, or common questions.'}</p>
               <Button asChild variant="outline"><Link href="/dashboard/documents">Open document library <ArrowRight aria-hidden="true" /></Link></Button>
             </div> : <ul className="divide-y divide-border rounded-lg border border-border">
               {ready.map(document => <li key={document.id}>
@@ -266,25 +270,35 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"><Link2 size={18} aria-hidden="true" /></span>
         <div className="space-y-1">
           <h3 className="font-semibold">Shareable link</h3>
-          <p className="text-sm text-muted-foreground">{published ? 'Live · Anyone with the link can ask a question.' : 'Send the link by WhatsApp, email, or text. Works without a website.'}</p>
+          <p className="text-sm text-muted-foreground">{published ? 'Live · Anyone with the link can ask a question.' : shareLink ? 'Visitors can use this address again when the link is live.' : 'Send the link by WhatsApp, email, or text. Works without a website.'}</p>
         </div>
       </div>
-      {published && <>
-        <input ref={linkField} className={inputClass} aria-label="Public chat URL" readOnly value={shareLink} onFocus={event => event.target.select()} />
-        <div className="flex flex-wrap gap-2">
+      {shareLink && <input ref={linkField} className={inputClass} aria-label="Public chat URL" readOnly value={shareLink} onFocus={event => event.target.select()} />}
+      {published && <div className="flex flex-wrap gap-2">
           <Button onClick={copyLink}><Copy aria-hidden="true" />Copy link</Button>
           <Button asChild variant="outline"><a href={href} target="_blank" rel="noreferrer">Open chat <ArrowUpRight aria-hidden="true" /></a></Button>
-          <Button asChild variant="ghost"><a href={'https://wa.me/?text=' + encodeURIComponent(shareLink)} target="_blank" rel="noreferrer">Share on WhatsApp</a></Button>
-        </div>
-      </>}
-      {saved.enabled ? confirmOff ? <div className="space-y-2 rounded-lg bg-muted p-3">
-        <p className="text-sm">The current link will stop working. Publishing again gives you a new link.</p>
+          <Button asChild variant="ghost"><a href={'https://wa.me/?text=' + encodeURIComponent(shareLink)} target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4 shrink-0 text-primary">
+              <path d="M20.52 3.45A11.83 11.83 0 0 0 12.07 0C5.5 0 .15 5.35.15 11.93c0 2.1.55 4.16 1.59 5.98L.05 24l6.32-1.66a11.9 11.9 0 0 0 5.7 1.45h.01c6.57 0 11.92-5.35 11.92-11.93 0-3.18-1.24-6.17-3.48-8.41ZM12.08 21.77a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.75.98 1-3.65-.24-.38a9.88 9.88 0 0 1-1.5-5.2c0-5.46 4.43-9.9 9.9-9.9a9.82 9.82 0 0 1 7 2.9 9.85 9.85 0 0 1 2.9 7c0 5.45-4.45 9.84-9.91 9.84Zm5.43-7.39c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15s-.77.97-.94 1.17c-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.8-1.48-1.77-1.65-2.07-.18-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.09 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.08 1.76-.72 2.01-1.42.25-.69.25-1.29.18-1.41-.08-.13-.28-.2-.57-.35Z"/>
+            </svg>
+            Share on WhatsApp</a></Button>
+        </div>}
+      {confirmAction ? <div className="space-y-2 rounded-lg bg-muted p-3">
+        <p className="text-sm">{confirmAction === 'reset'
+          ? 'Replace this address? Anyone with the old link will need the new one.'
+          : 'Visitors will lose access until you turn this same link back on.'}</p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="destructive" disabled={working || sourcesChanged} onClick={() => void changeSettings(false)}>Confirm turn off</Button>
-          <Button variant="outline" disabled={working} onClick={() => setConfirmOff(false)}>Cancel</Button>
+          <Button variant="destructive" disabled={working || sourcesChanged} onClick={() => void changeSettings(confirmAction === 'reset' ? 'reset' : 'disable')}>
+            {confirmAction === 'reset' ? 'Confirm reset' : 'Confirm turn off'}
+          </Button>
+          <Button variant="outline" disabled={working} onClick={() => setConfirmAction(null)}>Cancel</Button>
         </div>
-      </div> : <Button variant="ghost" disabled={working || sourcesChanged} onClick={() => setConfirmOff(true)}>Turn off link</Button>
-        : <Button disabled={working || !!publishHint} onClick={() => void changeSettings(true)}>Publish link</Button>}
+      </div> : <div className="flex flex-wrap gap-2">
+        {saved.enabled
+          ? <Button variant="ghost" disabled={working || sourcesChanged} onClick={() => setConfirmAction('off')}>Turn off link</Button>
+          : <Button disabled={working || !!publishHint} onClick={() => void changeSettings('enable')}>{shareLink ? 'Turn on link' : 'Publish link'}</Button>}
+        {shareLink && <Button variant="ghost" disabled={working || sourcesChanged} onClick={() => setConfirmAction('reset')}>Reset link</Button>}
+      </div>}
       {publishHint && <p className="text-sm text-muted-foreground">{publishHint}</p>}
       {feedbackInShare && feedback()}
       <div className="space-y-2 border-t border-border pt-4">

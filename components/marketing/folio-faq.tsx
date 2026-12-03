@@ -16,7 +16,7 @@ const entries: FAQEntry[] = [
   },
   {
     question: 'Which documents can visitors ask about?',
-    answer: ['Your PDFs start private. Visitors can ask about the PDFs you select and save under ',
+    answer: ['Your documents start private. Visitors can ask about the documents you select and save under ',
       { text: 'Visitor documents', href: '/dashboard/chatbot' }, '.'],
   },
   {
@@ -37,19 +37,19 @@ const entries: FAQEntry[] = [
   },
   {
     question: 'How does Folio use my documents?',
-    answer: ['Folio stores your PDFs on its Azure server, and your document library is private to your account. '
-      + 'Visitors can see information from PDFs you share, and OpenAI receives document text for search and relevant excerpts to answer questions. Delete files from your ',
+    answer: ['Folio stores your documents on its Azure server, and your document library is private to your account. '
+      + 'Visitors can see information from documents you share, and OpenAI receives document text for search and relevant excerpts to answer questions. Delete files from your ',
       { text: 'Document library', href: '/dashboard/documents' }, ' and see the ',
       { text: 'Privacy notice', href: '/privacy' }, ' for backups and provider retention.'],
   },
   {
-    question: 'Can I update my PDFs without changing my chat link or reinstalling the widget?',
-    answer: ['Yes. Keep at least one ready PDF selected when you save changes under ',
+    question: 'Can I update my documents without changing my chat link or reinstalling the widget?',
+    answer: ['Yes. Keep at least one ready document selected when you save changes under ',
       { text: 'Visitor documents', href: '/dashboard/chatbot' }, '. Your existing chat link and widget code stay the same.'],
   },
   {
-    question: 'What kind of PDF can I upload?',
-    answer: ['Use an unlocked PDF with selectable text. If you only have a scan, convert it to a searchable PDF first.'],
+    question: 'Which document formats can I upload?',
+    answer: ['Upload an unlocked PDF with selectable text, a Word document (.docx), or a UTF-8 plain text file (.txt). For Google Docs, download a Microsoft Word copy. Scanned PDFs need text recognition first.'],
   },
 ]
 

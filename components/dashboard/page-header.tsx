@@ -13,8 +13,8 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
 }
 
 export function PageHeader({ title, description }: { title: string; description: string }) {
-  return <header className="space-y-2">
+  return <header className="space-y-2 border-b border-border pb-5 sm:pb-6">
     <h1 className="library-title">{title}</h1>
-    <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">{description}</p>
+    <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">{description}</p>
   </header>
 }

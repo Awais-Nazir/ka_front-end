@@ -213,13 +213,13 @@
 .folio-demo-file strong + span, .folio-demo-chat-heading strong + span { display: block; margin-top: 2px; color: var(--home-muted-text); font-size: 13px; }
 .folio-demo-file-icon, .folio-demo-chat-heading > span { display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 8px; background: var(--home-tint-background); color: var(--home-accent); }
 .folio-policy-viewer { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.folio-policy-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 2px 10px; border-bottom: 1px solid var(--divider); background: var(--surface-3); color: var(--home-muted-text); font-size: var(--type-small); font-variant-numeric: tabular-nums; }
-.folio-policy-toolbar-file { margin-inline-end: auto; color: var(--home-text); font-family: var(--folio-code); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
+.folio-policy-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 2px 10px; border-bottom: 1px solid var(--divider); background: var(--surface-3); color: var(--home-muted-text); font-size: var(--type-small); font-variant-numeric: tabular-nums; }
+.folio-policy-toolbar-file { color: var(--home-text); font-family: var(--folio-code); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
+.folio-policy-toolbar-pager { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
 .folio-policy-toolbar-page { color: var(--home-text); font-weight: 550; }
 .folio-policy-toolbar button { min-height: 44px; min-width: 44px; color: var(--home-text); }
 .folio-policy-toolbar button:hover { background: var(--home-tint-background); color: var(--home-accent); }
-.folio-policy-toolbar .folio-policy-zoom { margin-inline-start: auto; }
-.folio-policy-toolbar-file ~ .folio-policy-zoom { margin-inline-start: 4px; }
+.folio-policy-toolbar .folio-policy-zoom { margin-inline-start: 0; white-space: nowrap; }
 .folio-policy-desk { padding: clamp(14px, 2.4vw, 24px); overflow: auto; background: var(--home-pdf-viewer-background); }
 .folio-policy-desk[data-zoom='true'] .folio-policy-paper { width: max(135%, 480px); }
 .folio-policy-paper { position: relative; width: 100%; margin: 0; background: var(--home-pdf-page-background); border: 1px solid rgba(10, 25, 47, .12); box-shadow: var(--folio-paper-shadow); }

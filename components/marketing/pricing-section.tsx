@@ -117,7 +117,7 @@ export function PricingSection() {
           </Button>
           <div className="mt-6">
             <Button asChild className="folio-pricing-primary">
-              <Link href="/onboarding">Try it with your own PDF</Link>
+              <Link href="/onboarding">Try it with your own document</Link>
             </Button>
           </div>
           <PricingLedgerVignette />

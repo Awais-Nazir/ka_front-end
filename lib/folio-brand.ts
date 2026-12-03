@@ -1,5 +1,5 @@
-export const folioTitle = 'Folio'
-export const folioDescription = 'Answer visitor questions from the PDFs you choose.'
+export const folioTitle = 'Document Chatbot for Your Website | Folio'
+export const folioDescription = 'Create a chatbot from your business documents. Answer customer questions from approved files, embed the chatbot on your website, or share a link.'
 
 /* Brand palette constants in sRGB for Canvas, OpenGraph icons, and widget defaults. */
 export const folioSrgb = {

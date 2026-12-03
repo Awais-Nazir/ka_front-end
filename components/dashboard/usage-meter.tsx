@@ -69,8 +69,8 @@ export function UsageMeter() {
   }).format(new Date(usage.resets_at))
   const allowances = [
     { title: 'Messages today', allowance: messages, icon: MessageSquare, detail: 'Shared by visitor chats, previews, and private chats.' },
-    { title: 'Uploads today', allowance: uploads, icon: Upload, detail: `Up to ${usage.pdf_size_mb} MB per PDF.` },
-    { title: 'Stored PDF pages', allowance: pages, icon: FileStack, detail: 'Deleting a PDF frees up its pages for future uploads.' },
+    { title: 'Uploads today', allowance: uploads, icon: Upload, detail: `Up to ${usage.pdf_size_mb} MB per file.` },
+    { title: 'Stored document pages', allowance: pages, icon: FileStack, detail: 'documents use their actual page count. Word and text files use one page per 3,000 characters, rounded up per file.' },
   ]
 
   return <div className="space-y-5">

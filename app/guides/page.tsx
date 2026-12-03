@@ -3,7 +3,7 @@ import { GuideShell } from '@/components/marketing/guide-page'
 import { admissionsGuide, pdfGuide } from '@/lib/folio-guides'
 import { folioPageMetadata, publicPaths } from '@/lib/folio-seo'
 
-const description = 'Practical guides for answering customer questions from business PDFs, setting up an admissions FAQ, and installing your website chatbot.'
+const description = 'Practical guides for answering customer questions from business documents, setting up an admissions FAQ, and installing your website chatbot.'
 
 export const metadata = folioPageMetadata({
   path: publicPaths.guides,

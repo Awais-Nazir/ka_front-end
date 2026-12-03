@@ -20,7 +20,7 @@ function PolicyExample() {
         </span>
         <div>
           <span className="folio-closing-clinic-name">CEDAR CLINIC</span>
-          <span className="folio-closing-clinic-meta">Cedar Clinic policy.pdf · Ref CC-04</span>
+          <span className="folio-closing-clinic-meta">Cedar Clinic policy · Ref CC-04</span>
         </div>
         <span className="folio-closing-page-chip">Page 2 of 2</span>
       </div>
@@ -65,7 +65,7 @@ export function ClosingCTA({ start, startLabel }: { start: string; startLabel: s
     </div>
     <div className="folio-wrap folio-closing-layout">
       <div>
-        <h2 id="final-title">Your first chatbot starts with a PDF.</h2>
+        <h2 id="final-title">Your first chatbot starts with a document.</h2>
         <div className="folio-closing-actions">
           <Button asChild className="folio-primary">
             <Link href={start}>{startLabel}<ArrowRight aria-hidden="true" /></Link>
