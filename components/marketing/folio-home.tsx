@@ -135,13 +135,13 @@ export function FolioHome() {
 
       <HowItWorks start={start} />
 
-      <section className="folio-band" data-theme="paper" id="walkthrough" aria-label="Folio demo videos">
+      <section className="folio-band" data-theme="white" id="walkthrough" aria-label="Folio demo videos">
         <div className="folio-wrap folio-section folio-walkthrough">
           <DemoRecordings />
         </div>
       </section>
 
-      <div className="folio-wrap folio-section folio-live-demo" data-theme="paper">
+      <div className="folio-wrap folio-section folio-live-demo" data-theme="sage">
         <ProductDemo />
       </div>
 

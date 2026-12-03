@@ -11,6 +11,7 @@
   --neutral-7: #687d94;
   --neutral-8: #4a5b6e;
   --neutral-9: #0a192f;
+  --folio-sage-mist: #edf4f1;
 
   --folio-ink-strong: #0a192f;
   --folio-ink-body: #1e2d3d;
@@ -125,7 +126,11 @@
 
 [data-theme='paper'] { --bg: var(--neutral-1); }
 [data-theme='white'] { --bg: var(--neutral-0); }
-[data-theme='sand'], [data-theme='sage'] { --bg: var(--neutral-2); }
+[data-theme='slate'] { --bg: var(--neutral-2); }
+[data-theme='sand'], [data-theme='sage'] {
+  --bg: var(--folio-sage-mist);
+  --divider: #cad7d1;
+}
 [data-theme='visitor'] {
   --bg: var(--neutral-1);
   --surface-1: var(--neutral-0);

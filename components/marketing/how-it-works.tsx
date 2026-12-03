@@ -68,7 +68,7 @@ function ShareIllustration() {
 }
 
 export function HowItWorks({ start }: { start: string }) {
-  return <section className="folio-how" data-theme="sage" id="how-it-works" aria-labelledby="how-it-works-title">
+  return <section className="folio-how" data-theme="slate" id="how-it-works" aria-labelledby="how-it-works-title">
     <div className="folio-wrap">
       <h2 id="how-it-works-title">Live in three steps.</h2>
       <div className="folio-how-route">
