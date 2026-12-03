@@ -23,7 +23,7 @@ export default function AdmissionsGuide() {
 
     <section className="space-y-3">
       <h2>Copy this outline for one course</h2>
-      <p>Fill in the answers your team is comfortable publishing, then export the document as a selectable-text PDF. Add the date the answers were checked and the admissions contact at the top.</p>
+      <p>Fill in the answers your team is comfortable publishing, then save the file as a Word document, plain text file, or searchable PDF. Add the date the answers were checked and the admissions contact at the top.</p>
       <dl className="divide-y divide-border rounded-xl border border-border bg-card px-5 sm:px-6">
         {[
           ['Course and format', 'What is covered? Can someone attend online or on campus?'],
@@ -58,6 +58,6 @@ export default function AdmissionsGuide() {
       <GuideActions><a href={admissionsContact}>Request an admissions demo</a></GuideActions>
     </section>
 
-    <p>Ready to prepare a file? Follow the <Link href={publicPaths.pdfGuide}>PDF chatbot setup guide</Link>.</p>
+    <p>Ready to prepare a file? Follow the <Link href={publicPaths.pdfGuide}>document chatbot setup guide</Link>.</p>
   </GuidePage>
 }

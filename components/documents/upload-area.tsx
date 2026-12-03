@@ -45,14 +45,18 @@ export function UploadArea() {
 
   const handleFile = async (file: File) => {
     if (isUploading) return
-    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      toast.error('Choose a PDF with selectable text.')
+    if (!/\.(pdf|docx|txt)$/i.test(file.name)) {
+      const extension = file.name.split('.').pop()?.toLowerCase()
+      const message = extension === 'doc' ? 'Open this older Word file and save a copy as .docx.'
+        : extension === 'gdoc' ? 'In Google Docs, choose File → Download → Microsoft Word (.docx), then upload the copy.'
+        : 'Choose a PDF, Word (.docx), or plain text (.txt) file.'
+      toast.error(message)
       return
     }
     if (info && file.size > info.max_upload_size_mb * 1024 * 1024) {toast.error(`Maximum file size is ${info.max_upload_size_mb} MB`);return}
     setIsUploading(true)
     try {
-      await uploadDocument(file.type === 'application/pdf' ? file : new File([file], file.name, { type: 'application/pdf' }))
+      await uploadDocument(file)
     } finally {
       setIsUploading(false)
       // Reset file input
@@ -73,7 +77,7 @@ export function UploadArea() {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".pdf,application/pdf"
+        accept=".pdf,.docx,.txt"
         onChange={handleChange}
         className="hidden"
         disabled={isUploading}
@@ -81,17 +85,19 @@ export function UploadArea() {
 
       <Upload className="mx-auto mb-3 size-7 text-primary" aria-hidden="true" />
 
-      <h2 className="font-semibold mb-2">Upload a PDF</h2>
+      <h2 className="font-semibold mb-2">Upload a document</h2>
       <p className="mb-4 text-sm text-muted-foreground">
-        Choose a PDF with selectable text or drop it here. {info && `Up to ${info.max_upload_size_mb} MB per file.`}
+        Drop a text-based PDF, Word (.docx), or plain text (.txt) file here. {info && `Up to ${info.max_upload_size_mb} MB per file.`}
       </p>
+
+      <p className="mb-4 text-sm text-muted-foreground">Using Google Docs? Choose File → Download → Microsoft Word (.docx), then upload the copy.</p>
 
       <div className="flex flex-wrap justify-center gap-2">
       <Button
         onClick={() => fileInputRef.current?.click()}
         disabled={isUploading}
       >
-        {isUploading ? 'Uploading…' : 'Choose PDF'}
+        {isUploading ? 'Uploading…' : 'Choose document'}
       </Button>
 
       <Button variant="ghost" disabled={isUploading} onClick={async () => {
@@ -102,11 +108,11 @@ export function UploadArea() {
           if (!response.ok) throw new Error('Sample is unavailable')
           await uploadDocument(new File([await response.blob()], 'Folio example.pdf', { type: 'application/pdf' }))
         } catch {
-          toast.error('Could not load the sample PDF.')
+          toast.error('Could not load the sample document.')
         } finally {
           setIsUploading(false)
         }
-      }}>Try the sample PDF</Button>
+      }}>Try the sample document</Button>
       </div>
     </PdfDropzone>
   )

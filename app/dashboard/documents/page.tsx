@@ -8,7 +8,7 @@ import { dashboardPage, PageHeader } from '@/components/dashboard/page-header'
 export const metadata = {title: 'Document library · Folio'}
 export default function DocumentsPage() {
   return <div className={dashboardPage}>
-    <PageHeader title="Document library" description="Upload PDFs to ask questions privately or give your visitor chatbot information to answer from." />
+    <PageHeader title="Document library" description="Upload documents to ask questions privately or give your visitor chatbot information to answer from." />
     <UploadArea/>
     <section><h2 className="mb-4 text-xl font-medium">Your documents</h2><DocumentsTable/></section>
     <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 sm:p-6">

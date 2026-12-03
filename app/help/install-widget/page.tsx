@@ -11,11 +11,11 @@ export const metadata = folioPageMetadata({
 
 export default function WidgetInstallPage() {
   return <PublicInfoPage title="Install the website widget">
-    <p>Need to create your chatbot first? Follow the <Link href={publicPaths.pdfGuide}>PDF chatbot setup guide</Link>.</p>
+    <p>Need to create your chatbot first? Follow the <Link href={publicPaths.pdfGuide}>document chatbot setup guide</Link>.</p>
     <section>
       <h2>Get your website code</h2>
       <ol className="list-decimal space-y-2 pl-5">
-        <li>In Folio, select at least one ready PDF for your visitor chatbot.</li>
+        <li>In Folio, select at least one ready document for your visitor chatbot.</li>
         <li>Open <Link href="/dashboard/chatbot/website">Visitor chatbot → Website</Link> and save the address visitors see in their browser. Include <code>www</code> if your site uses it.</li>
         <li>Choose how your site is built and copy the code for your own chatbot. You can also copy instructions to send to your web editor.</li>
       </ol>

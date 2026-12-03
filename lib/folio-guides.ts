@@ -2,8 +2,8 @@ import { publicPaths } from '@/lib/folio-seo'
 
 export const pdfGuide = {
   path: publicPaths.pdfGuide,
-  title: 'How to turn a PDF into a website chatbot',
-  description: 'Prepare your business PDF, test what the chatbot answers, and publish it as a shareable link or website widget.',
+  title: 'How to turn a document into a website chatbot',
+  description: 'Prepare your business document, test what the chatbot answers, and publish it as a shareable link or website widget.',
 } as const
 
 export const admissionsGuide = {

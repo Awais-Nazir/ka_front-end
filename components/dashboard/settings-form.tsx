@@ -85,7 +85,7 @@ function DeleteAccount() {
       <AlertDialogHeader>
         <AlertDialogTitle>Permanently delete your Folio account?</AlertDialogTitle>
         <AlertDialogDescription>
-          Your public chats will turn off immediately. Folio will remove your account, uploaded PDFs, and chats. Encrypted backups expire on their normal schedule.
+          Your public chats will turn off immediately. Folio will remove your account, uploaded documents, and chats. Encrypted backups expire on their normal schedule.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <form className="space-y-4" onSubmit={event => { event.preventDefault(); void submit() }}>

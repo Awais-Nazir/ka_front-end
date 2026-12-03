@@ -77,12 +77,12 @@ export function ChatView() {
         <div className="max-w-4xl mx-auto space-y-6">
           {messages.length === 0 ? (
             <section className="mx-auto max-w-2xl rounded-xl border border-border bg-card p-5 sm:p-8">
-              <h2 className="library-title">{ready.length ? 'Ask your PDFs' : 'Start with a PDF'}</h2>
+              <h2 className="library-title">{ready.length ? 'Ask your documents' : 'Start with a document'}</h2>
               <p className="mt-3 text-muted-foreground" role="status">
                 {documentError ? 'Your documents must be available before you can send a question.' : ready.length ? 'Ask a question and open a source to read the passage behind the answer.'
-                  : processing ? 'Your PDF is processing. You can ask a question here as soon as it is ready.'
+                  : processing ? 'Your document is processing. You can ask a question here as soon as it is ready.'
                   : documentsLoading ? 'Checking your document library…'
-                  : 'Upload a PDF with selectable text to start your private chat.'}
+                  : 'Upload a document to start your private chat.'}
               </p>
               {!ready.length && !documentError && !documentsLoading && <Button asChild className="mt-4"><Link href="/dashboard/documents">Open document library</Link></Button>}
               {ready.length > 0 && !documentError && <div className="mt-5 flex flex-wrap gap-2">

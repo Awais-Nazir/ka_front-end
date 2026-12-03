@@ -29,7 +29,7 @@ export function ClosingCTA({ start, startLabel }: { start: string; startLabel: s
   return <section id="get-started" className="folio-closing" data-theme="deep-green" aria-labelledby="final-title">
     <div className="folio-wrap folio-closing-layout">
       <div>
-        <h2 id="final-title">Your first chatbot starts with a PDF.</h2>
+        <h2 id="final-title">Your first chatbot starts with a document.</h2>
         <div className="folio-closing-actions">
           <Button asChild className="folio-primary">
             <Link href={start}>{startLabel}<ArrowRight aria-hidden="true" /></Link>

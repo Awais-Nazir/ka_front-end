@@ -122,7 +122,7 @@ export function ProductDemo() {
   return <section className="folio-demo" id="demo" aria-label="Try the Cedar Clinic example" tabIndex={-1}>
     <header className="folio-demo-intro">
       <h2>Try a sample chat</h2>
-      <p><strong>This demo uses scripted replies and a fictional clinic policy.</strong> Live Folio generates answers from the PDFs you share.</p>
+      <p><strong>This demo uses scripted replies and a fictional clinic policy.</strong> Live Folio generates answers from the documents you share.</p>
     </header>
 
     <div className="folio-demo-grid" data-theme="visitor">
@@ -150,7 +150,7 @@ export function ProductDemo() {
                 {passages.map(passage => <p key={passage.id}>{passage.text}</p>)}
                 <Button type="button" variant="ghost" className="folio-demo-source-link" aria-haspopup="dialog"
                   onClick={event => openPreview(event, passages, passages[0].page)}><FileText aria-hidden="true" />View source</Button>
-              </> : <p>This demo uses preset questions. Your live Folio chatbot can answer questions like this if the answer is in a PDF you’ve shared.</p>}
+              </> : <p>This demo uses preset questions. Your live Folio chatbot can answer questions like this if the answer is in a document you’ve shared.</p>}
             </div>
           </div>)}
         </div>

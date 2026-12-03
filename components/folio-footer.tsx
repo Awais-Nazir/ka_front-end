@@ -53,7 +53,7 @@ export function HomeFooter({ start, isAuthenticated }: { start: string; isAuthen
         </nav>
         <div className="folio-footer-brand">
           <Brand />
-          <p>Turn your PDFs into a chatbot your customers can ask.</p>
+          <p>Turn your documents into a chatbot your customers can ask.</p>
         </div>
       </div>
       <p className="folio-footer-copyright">© {new Date().getUTCFullYear()} Folio</p>

@@ -1,5 +1,5 @@
-export const folioTitle = 'PDF Chatbot for Your Website | Folio'
-export const folioDescription = 'Create a chatbot from your business PDFs. Answer customer questions from approved files, embed the chatbot on your website, or share a link.'
+export const folioTitle = 'Document Chatbot for Your Website | Folio'
+export const folioDescription = 'Create a chatbot from your business documents. Answer customer questions from approved files, embed the chatbot on your website, or share a link.'
 
 // sRGB values also used at the widget and image boundaries where CSS custom
 // properties from the application document are unavailable.

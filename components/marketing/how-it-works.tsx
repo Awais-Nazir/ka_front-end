@@ -21,11 +21,11 @@ function SignupStep({ start }: { start: string }) {
 
 function UploadIllustration() {
   return <figure className="folio-how-upload" role="img"
-    aria-label="A PDF drops into the upload area and becomes ready. The file is still private.">
+    aria-label="A document drops into the upload area and becomes ready. The file is still private.">
     <div inert aria-hidden="true">
       <PdfDropzone className="folio-how-dropzone px-3 py-3 sm:px-3 sm:py-3">
         <FileText className="folio-how-file" size={32} aria-hidden="true" />
-        <span>Upload a PDF</span>
+        <span>Upload a document</span>
         <span className="folio-how-progress"><span /></span>
       </PdfDropzone>
       <div className="folio-how-document">
@@ -39,7 +39,7 @@ function UploadIllustration() {
 
 function ShareIllustration() {
   return <figure className="folio-how-share" role="img"
-    aria-label="A phone shows a Folio chat link. A laptop shows the chat button on your existing website. Both use the same PDF.">
+    aria-label="A phone shows a Folio chat link. A laptop shows the chat button on your existing website. Both use the same document.">
     <div aria-hidden="true" className="folio-how-share-tiles">
       <div className="folio-device-phone folio-how-phone">
         <div className="folio-device-phone-screen">
@@ -83,7 +83,7 @@ export function HowItWorks({ start }: { start: string }) {
           <SignupStep start={start} />
         </div></li>
         <li><span className="folio-how-number" aria-hidden="true">2</span><div>
-          <h3>Upload your PDF</h3>
+          <h3>Upload your document</h3>
           <p>Your hours, prices, policies.</p>
           <UploadIllustration />
         </div></li>

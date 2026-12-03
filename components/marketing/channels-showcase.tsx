@@ -17,7 +17,7 @@ import './channels-showcase.css'
 
 const channels = [
   { id: 'link', tab: 'Link', title: 'Shareable link', steps: [
-    'Choose the PDFs visitors can ask about.',
+    'Choose the documents visitors can ask about.',
     'Publish your shareable link.',
     'Send it on WhatsApp, by email, or from your business profile.',
   ] },
@@ -27,7 +27,7 @@ const channels = [
     'Open your website and try the chat button.',
   ] },
   { id: 'both', tab: 'Both', title: 'Use both', steps: [
-    'Choose your visitor PDFs once.',
+    'Choose your visitor documents once.',
     'Publish your shareable link and send it to customers.',
     'Add the website widget so customers can find you there too.',
   ] },
@@ -65,7 +65,7 @@ function ChannelStage({ id, active }: { id: typeof channels[number]['id']; activ
   const site = channelsDemo?.site ?? cedarClinicSite
   return <div className="folio-channel-stage" data-channel={id}>
     {id === 'both' && <a href="/cedar-clinic-policy.pdf" download className="folio-channel-pdf">
-      <FileText size={18} aria-hidden="true" /><span>One PDF for both chats</span>
+      <FileText size={18} aria-hidden="true" /><span>One document for both chats</span>
     </a>}
     <div className="folio-channel-devices">
       {id !== 'website' && <a className="folio-device-phone folio-channel-phone folio-channel-launch" href={link} target="_blank" rel="noreferrer"
@@ -109,10 +109,10 @@ function OwnerDemos() {
           {updated ? 'Show original answer' : 'Show updated answer'}
         </Button>
         <figure>
-          <figcaption aria-live="polite">{updated ? 'Updated PDF' : 'Original PDF'} · Same link and website code</figcaption>
+          <figcaption aria-live="polite">{updated ? 'Updated document' : 'Original document'} · Same link and website code</figcaption>
           <Image src={updated ? updatedAnswer : originalAnswer} alt={`How much notice do I need to move a consultation? Give at least ${updated ? 48 : 24} hours’ notice.`} />
         </figure>
-        <p>Keep one ready PDF selected while you make changes.</p>
+        <p>Keep one ready document selected while you make changes.</p>
       </section>
       <section aria-labelledby="channel-pause-title">
         <h4 id="channel-pause-title">Pause anytime</h4>
@@ -137,7 +137,7 @@ export function ChannelsShowcase() {
   return <section className="folio-wrap folio-section folio-channels" data-theme="sand" id="sharing" aria-labelledby="sharing-title">
     <header>
       <h2 id="sharing-title">Meet customers where they already ask.</h2>
-      <p>Both use the same PDFs you choose to share.</p>
+      <p>Both use the same documents you choose to share.</p>
     </header>
     <Tabs value={activeChannel} onValueChange={setActiveChannel} className="folio-channel-tabs">
       <TabsList aria-label="Where customers reach you" className="folio-channel-switch">

@@ -12,7 +12,7 @@ const profile: ChatProfile = {
   display_name: 'Cedar Clinic',
   subtitle: 'Appointments and payments',
   greeting: 'Hi! Ask about our appointment and payment policy.',
-  fallback_message: 'This demo uses preset questions. Your live Folio chatbot can answer questions like this if the answer is in a PDF you’ve shared.',
+  fallback_message: 'This demo uses preset questions. Your live Folio chatbot can answer questions like this if the answer is in a document you’ve shared.',
   hosted_accent: folioSrgb.action,
   icon: 'chat',
 }

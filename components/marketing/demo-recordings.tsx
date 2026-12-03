@@ -9,7 +9,7 @@ const recordings = [
   {
     id: 'setup',
     title: 'Set up your chat',
-    description: 'Upload a PDF, choose it for your visitor chat, then test a question.',
+    description: 'Upload a document, choose it for your visitor chat, then test a question.',
   },
   {
     id: 'visitor',

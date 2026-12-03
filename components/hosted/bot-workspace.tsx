@@ -227,9 +227,9 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
           : documentsError ? <div className="space-y-2"><p role="alert" className="text-sm text-destructive">{documentsError}</p>
             <Button type="button" variant="outline" onClick={() => void fetchDocuments()}>Try again</Button></div>
             : ready.length === 0 ? <div className="space-y-3 rounded-lg bg-muted p-4">
-              <p className="text-sm">{waitingForDocuments ? 'We’re getting your PDFs ready. You can stay here while they finish.'
-                : documents.length ? 'There are no ready PDFs. Check the file status in your library.'
-                  : 'Start with a PDF of your hours, services, policies, or common questions.'}</p>
+              <p className="text-sm">{waitingForDocuments ? 'We’re getting your documents ready. You can stay here while they finish.'
+                : documents.length ? 'There are no ready documents. Check the file status in your library.'
+                  : 'Start with a document of your hours, services, policies, or common questions.'}</p>
               <Button asChild variant="outline"><Link href="/dashboard/documents">Open document library <ArrowRight aria-hidden="true" /></Link></Button>
             </div> : <ul className="divide-y divide-border rounded-lg border border-border">
               {ready.map(document => <li key={document.id}>
