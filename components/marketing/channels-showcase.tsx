@@ -1,18 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Check, Copy, FileText } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Copy, FileText, Globe, Link2, PauseCircle, RefreshCw } from 'lucide-react'
 import { SlidingTabsList } from '@/components/marketing/sliding-tabs'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsTrigger } from '@/components/ui/tabs'
 import { cedarClinicChat, cedarClinicSite, channelsDemo } from '@/lib/channels-demo'
 import { widgetInstallGuidePath } from '@/lib/widget-install-guides'
-import originalAnswer from '@/public/demos/channels-original.png'
-import updatedAnswer from '@/public/demos/channels-updated.png'
-import publishedChat from '@/public/demos/channels-published.png'
-import unavailableChat from '@/public/demos/channels-unavailable.png'
 import './device-frames.css'
 import './channels-showcase.css'
 
@@ -66,9 +61,6 @@ function ChannelStage({ id, active }: { id: typeof channels[number]['id']; activ
   const link = channelsDemo?.link ?? cedarClinicChat
   const site = channelsDemo?.site ?? cedarClinicSite
   return <div className="folio-channel-stage" data-channel={id}>
-    {id === 'both' && <a href="/cedar-clinic-policy.pdf" download className="folio-channel-pdf">
-      <FileText size={18} aria-hidden="true" /><span>One document for both chats</span>
-    </a>}
     <div className="folio-channel-devices">
       {id !== 'website' && <a className="folio-device-phone folio-channel-phone folio-channel-launch" href={link} target="_blank" rel="noreferrer"
         aria-label="Open Cedar Clinic shareable link in a new tab">
@@ -100,34 +92,118 @@ function ChannelStage({ id, active }: { id: typeof channels[number]['id']; activ
 
 function OwnerDemos() {
   const [updated, setUpdated] = useState(false)
-  const [paused, setPaused] = useState(false)
+  const [linkLive, setLinkLive] = useState(true)
+  const [widgetLive, setWidgetLive] = useState(true)
 
   return <div className="folio-channel-controls" data-theme="paper">
-    <h3>You stay in control</h3>
+    <div className="folio-channel-controls-head">
+      <h3>You stay in control</h3>
+      <p>Update documents or pause access whenever you want — without touching your link or website code.</p>
+    </div>
+
     <div className="folio-channel-control-grid">
-      <section aria-labelledby="channel-update-title">
-        <h4 id="channel-update-title">Update anytime</h4>
-        <Button type="button" variant="outline" aria-pressed={updated} onClick={() => setUpdated(value => !value)}>
-          {updated ? 'Show original answer' : 'Show updated answer'}
-        </Button>
-        <figure key={updated ? 'updated' : 'original'} className="folio-channel-demo-figure">
-          <figcaption aria-live="polite">{updated ? 'Updated document' : 'Original document'} · Same link and website code</figcaption>
-          <Image src={updated ? updatedAnswer : originalAnswer} alt={`How much notice do I need to move a consultation? Give at least ${updated ? 48 : 24} hours’ notice.`} />
-        </figure>
-        <p>Keep one ready document selected while you make changes.</p>
+      <section className="folio-ctrl-card" aria-labelledby="channel-update-title">
+        <div className="folio-ctrl-card-head">
+          <h4 id="channel-update-title">Update once, both stay current</h4>
+          <p>Replace a document in Folio and answers update right away with the exact same link and embed snippet.</p>
+        </div>
+
+        <div className="folio-ctrl-segmented" role="group" aria-label="Document version preview">
+          <button type="button" aria-pressed={!updated} onClick={() => setUpdated(false)}>
+            Before update
+          </button>
+          <button type="button" aria-pressed={updated} onClick={() => setUpdated(true)}>
+            <RefreshCw size={14} aria-hidden="true" />
+            <span>After update</span>
+          </button>
+        </div>
+
+        <div className="folio-ctrl-preview" aria-live="polite">
+          <div className="folio-ctrl-preview-bar">
+            <span className="folio-ctrl-doc-name">
+              <FileText size={14} aria-hidden="true" />
+              <span>Cedar Clinic policy</span>
+            </span>
+            <span className="folio-ctrl-version" data-updated={updated || undefined}>
+              {updated ? 'v2 · Updated' : 'v1 · Active'}
+            </span>
+          </div>
+          <div className="folio-ctrl-chat-sample">
+            <p className="folio-ctrl-q">How much notice do I need to move a consultation?</p>
+            <p className="folio-ctrl-a">
+              Give at least{' '}
+              <mark className={updated ? 'folio-ctrl-mark-updated' : 'folio-ctrl-mark'}>
+                {updated ? '12 hours’ notice' : '24 hours’ notice'}
+              </mark>{' '}
+              to move a consultation.
+            </p>
+          </div>
+          <div className="folio-ctrl-sync-row">
+            <span><Check size={14} aria-hidden="true" /> Shareable link synced</span>
+            <span><Check size={14} aria-hidden="true" /> Website widget synced</span>
+          </div>
+        </div>
       </section>
-      <section aria-labelledby="channel-pause-title">
-        <h4 id="channel-pause-title">Pause anytime</h4>
-        <Button type="button" variant="outline" aria-pressed={paused} onClick={() => setPaused(value => !value)}>
-          {paused ? 'Show published link' : 'Show link turned off'}
-        </Button>
-        <figure key={paused ? 'paused' : 'published'} className="folio-channel-demo-figure">
-          <figcaption aria-live="polite">{paused ? 'What visitors see when the link is off' : 'What visitors see when the link is published'}</figcaption>
-          <Image src={paused ? unavailableChat : publishedChat} alt={paused
-            ? 'Chat unavailable. This chat is unavailable right now. You can try opening it again.'
-            : 'The published Cedar Clinic chat is open.'} />
-        </figure>
-        <p>Pause the widget separately. Turning your shareable link off keeps its address. Reset it to create a new one.</p>
+
+      <section className="folio-ctrl-card" aria-labelledby="channel-pause-title">
+        <div className="folio-ctrl-card-head">
+          <h4 id="channel-pause-title">Pause each channel independently</h4>
+          <p>Turn off your shareable link or website widget anytime. Turning the link off keeps its address until you reset it.</p>
+        </div>
+
+        <div className="folio-ctrl-switches">
+          <button type="button" role="switch" aria-checked={linkLive} className="folio-ctrl-switch-row"
+            onClick={() => setLinkLive(v => !v)}>
+            <span className="folio-ctrl-switch-info">
+              <Link2 size={16} aria-hidden="true" />
+              <span>
+                <strong>Shareable link</strong>
+                <small>/c/cedar-clinic</small>
+              </span>
+            </span>
+            <span className="folio-ctrl-state-pill" data-live={linkLive || undefined}>
+              <span className="folio-ctrl-dot" aria-hidden="true" />
+              {linkLive ? 'Live' : 'Paused'}
+            </span>
+          </button>
+
+          <button type="button" role="switch" aria-checked={widgetLive} className="folio-ctrl-switch-row"
+            onClick={() => setWidgetLive(v => !v)}>
+            <span className="folio-ctrl-switch-info">
+              <Globe size={16} aria-hidden="true" />
+              <span>
+                <strong>Website widget</strong>
+                <small>cedarclinic.example</small>
+              </span>
+            </span>
+            <span className="folio-ctrl-state-pill" data-live={widgetLive || undefined}>
+              <span className="folio-ctrl-dot" aria-hidden="true" />
+              {widgetLive ? 'Live' : 'Paused'}
+            </span>
+          </button>
+        </div>
+
+        <div className="folio-ctrl-preview" aria-live="polite">
+          <div className="folio-ctrl-preview-bar">
+            <span className="folio-ctrl-doc-name">What visitors see</span>
+          </div>
+          <div className="folio-ctrl-visitor-list">
+            <div className="folio-ctrl-visitor-item" data-live={linkLive || undefined}>
+              {linkLive ? <Check size={15} aria-hidden="true" /> : <PauseCircle size={15} aria-hidden="true" />}
+              <div>
+                <strong>Shareable link: {linkLive ? 'Answering visitors' : 'Paused by owner'}</strong>
+                <span>{linkLive ? 'Visitors can ask questions at /c/cedar-clinic.' : 'Shows “Chat paused” while keeping /c/cedar-clinic.'}</span>
+              </div>
+            </div>
+            <div className="folio-ctrl-visitor-item" data-live={widgetLive || undefined}>
+              {widgetLive ? <Check size={15} aria-hidden="true" /> : <PauseCircle size={15} aria-hidden="true" />}
+              <div>
+                <strong>Website widget: {widgetLive ? 'Showing on site' : 'Hidden from site'}</strong>
+                <span>{widgetLive ? 'Chat button stays ready on your pages.' : 'Widget hides cleanly without removing your embed code.'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </div>
