@@ -20,7 +20,7 @@ const { widgetAppearance, widgetColor, widgetContrast, widgetAccents } = compile
   './folio-brand': brand,
 })
 
-test('uses Folio green for unset accents and preserves saved presets and values', () => {
+test('uses the Folio action color for unset accents and preserves saved presets and values', () => {
   assert.equal(widgetColor(undefined), brand.folioSrgb.action)
   assert.equal(widgetColor('invalid'), brand.folioSrgb.action)
   for (const [key, { color }] of Object.entries(widgetAccents)) {
