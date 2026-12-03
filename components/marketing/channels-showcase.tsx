@@ -125,7 +125,7 @@ function OwnerDemos() {
             ? 'Chat unavailable. This chat is unavailable right now. You can try opening it again.'
             : 'The published Cedar Clinic chat is open.'} />
         </figure>
-        <p>Pause the widget separately. If you turn off the hosted link and publish it again, Folio creates a new link.</p>
+        <p>Pause the widget separately. Turning your shareable link off keeps its address. Reset it to create a new one.</p>
       </section>
     </div>
   </div>
