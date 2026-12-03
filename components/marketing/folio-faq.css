@@ -96,11 +96,13 @@
   font-size: clamp(1rem, 1.2vw, 1.0625rem);
   line-height: 1.65;
 }
-.folio-faq :is(.folio-faq-answer, .folio-faq-repeat) a {
+.folio-faq :is(.folio-faq-answer, .folio-faq-repeat, .folio-faq-byline) a {
   color: var(--faq-accent);
   text-decoration: underline;
   text-underline-offset: .2em;
 }
+.folio-faq-byline a { font-weight: 600; }
+.folio-faq-byline a:hover { color: var(--faq-accent-hover); }
 .folio-faq :is(a, summary):focus-visible {
   outline: 2px solid var(--faq-accent);
   outline-offset: 2px;

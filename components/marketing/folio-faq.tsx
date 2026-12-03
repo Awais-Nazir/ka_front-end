@@ -78,7 +78,9 @@ export function FolioFAQ() {
         <a className="folio-faq-email" href={folioQuestionLink} aria-label={`Email Awais about Folio at ${folioContactEmail}`}>
           {folioContactEmail}
         </a>
-        <p className="folio-faq-byline">I’m Awais, the developer behind Folio.</p>
+        <p className="folio-faq-byline">
+          I’m <a href="https://awaisnazir.tech" target="_blank" rel="noreferrer">Awais</a>, the developer behind Folio.
+        </p>
         <FaqStationeryVignette />
       </div>
       <div>
