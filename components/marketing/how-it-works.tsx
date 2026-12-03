@@ -63,13 +63,6 @@ function ShareIllustration() {
         </div>
         <span className="folio-device-laptop-base" />
       </div>
-      <div className="folio-how-both">
-        <svg viewBox="0 0 300 28" preserveAspectRatio="none" fill="none" aria-hidden="true">
-          <path pathLength={1} d="M50 0C50 22 150 6 150 28" vectorEffect="non-scaling-stroke" />
-          <path pathLength={1} d="M200 0C200 21 150 9 150 28" vectorEffect="non-scaling-stroke" />
-        </svg>
-        <span><FileText size={22} /></span>
-      </div>
     </div>
   </figure>
 }
@@ -98,7 +91,7 @@ export function HowItWorks({ start }: { start: string }) {
           </div></li>
           <li><span className="folio-how-number" aria-hidden="true">3</span><div>
             <h3>Share it</h3>
-            <p>Send a link, add one line to your site, or do both.</p>
+            <p>Send a link, add one chat widget to your site, or do both.</p>
             <ShareIllustration />
           </div></li>
         </ol>
