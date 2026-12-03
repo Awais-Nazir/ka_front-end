@@ -1,15 +1,14 @@
 .folio-how {
   position: relative;
   width: 100%;
-  padding-inline: max(var(--space-4), calc((100% - 1240px) / 2));
-  padding-block: clamp(44px, 6vw, 88px);
+  padding-block: clamp(48px, 6.5vw, 96px);
   border-top: 1px solid var(--home-border);
   background: var(--bg);
   color: var(--how-text);
   font-family: var(--folio-body);
 }
 
-.folio-home .folio-how > h2 {
+.folio-home .folio-how h2 {
   font: var(--weight-display) var(--type-section)/var(--leading-display) var(--folio-display);
   letter-spacing: var(--tracking-display);
 }
@@ -34,7 +33,7 @@
 
 .folio-how-route-wide {
   inset: 0 auto auto 0;
-  width: calc(56% + 44px);
+  width: calc(57.2% + 24px);
   height: 44px;
 }
 
@@ -45,14 +44,18 @@
 .folio-how-steps {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.65fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: clamp(28px, 3.4vw, 48px);
 }
 
 .folio-how-steps > li {
   display: grid;
   align-content: start;
   gap: 11px;
+  min-width: 0;
+}
+
+.folio-how-steps > li > div {
   min-width: 0;
 }
 
@@ -100,7 +103,7 @@
   position: relative;
   display: grid;
   gap: 12px;
-  width: min(100%, 296px);
+  width: 100%;
   padding: 16px 18px 18px;
   border: 1px solid var(--how-border);
   border-radius: 14px;
@@ -151,7 +154,7 @@
 }
 
 .folio-how-upload {
-  width: min(100%, 312px);
+  width: 100%;
   padding: 14px;
   border: 1px solid var(--how-border);
   border-radius: 14px;
@@ -426,13 +429,14 @@
   }
 }
 
-@media (max-width: 840px) {
+@media (max-width: 920px) {
   .folio-how-route-wide { display: none; }
   .folio-how-route-narrow { display: block; inset: 22px auto 14px 1px; width: 42px; height: calc(100% - 36px); }
   .folio-how-steps { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .folio-how-steps > li { grid-template-columns: 44px minmax(0, 1fr); gap: clamp(10px, 3vw, 20px); }
   .folio-how-steps > li > div { min-width: 0; }
   .folio-how-steps figure, .folio-how-signup { margin-top: 14px; }
+  .folio-how-signup, .folio-how-upload { max-width: 380px; }
   .folio-how-share { max-width: 520px; }
 }
 

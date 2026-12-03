@@ -75,32 +75,34 @@ function ShareIllustration() {
 }
 
 export function HowItWorks({ start }: { start: string }) {
-  return <section className="folio-wrap folio-how" data-theme="sage" id="how-it-works" aria-labelledby="how-it-works-title">
-    <h2 id="how-it-works-title">Live in three steps.</h2>
-    <div className="folio-how-route">
-      <svg className="folio-how-route-wide" aria-hidden="true">
-        <line x1="22" y1="22" x2="100%" y2="22" pathLength={1} />
-      </svg>
-      <svg className="folio-how-route-narrow" aria-hidden="true">
-        <line x1="21" y1="0" x2="21" y2="100%" pathLength={1} />
-      </svg>
-      <ol className="folio-how-steps" role="list">
-        <li><span className="folio-how-number" aria-hidden="true">1</span><div>
-          <h3>Create an account</h3>
-          <p>Free. No card needed.</p>
-          <SignupStep start={start} />
-        </div></li>
-        <li><span className="folio-how-number" aria-hidden="true">2</span><div>
-          <h3>Upload your document</h3>
-          <p>Your hours, prices, policies.</p>
-          <UploadIllustration />
-        </div></li>
-        <li><span className="folio-how-number" aria-hidden="true">3</span><div>
-          <h3>Share it</h3>
-          <p>Send a link, add one line to your site, or do both.</p>
-          <ShareIllustration />
-        </div></li>
-      </ol>
+  return <section className="folio-how" data-theme="sage" id="how-it-works" aria-labelledby="how-it-works-title">
+    <div className="folio-wrap">
+      <h2 id="how-it-works-title">Live in three steps.</h2>
+      <div className="folio-how-route">
+        <svg className="folio-how-route-wide" aria-hidden="true">
+          <line x1="22" y1="22" x2="100%" y2="22" pathLength={1} />
+        </svg>
+        <svg className="folio-how-route-narrow" aria-hidden="true">
+          <line x1="21" y1="0" x2="21" y2="100%" pathLength={1} />
+        </svg>
+        <ol className="folio-how-steps" role="list">
+          <li><span className="folio-how-number" aria-hidden="true">1</span><div>
+            <h3>Create an account</h3>
+            <p>Free. No card needed.</p>
+            <SignupStep start={start} />
+          </div></li>
+          <li><span className="folio-how-number" aria-hidden="true">2</span><div>
+            <h3>Upload your document</h3>
+            <p>Your hours, prices, policies.</p>
+            <UploadIllustration />
+          </div></li>
+          <li><span className="folio-how-number" aria-hidden="true">3</span><div>
+            <h3>Share it</h3>
+            <p>Send a link, add one line to your site, or do both.</p>
+            <ShareIllustration />
+          </div></li>
+        </ol>
+      </div>
     </div>
   </section>
 }
