@@ -168,7 +168,7 @@
   width: 100%;
   max-width: none;
   padding: clamp(var(--space-6), 5vw, var(--space-16)) max(var(--space-4), calc((100% - 1120px) / 2));
-  background: var(--neutral-0);
+  background: var(--neutral-3);
   color: var(--text);
   border-bottom: 1px solid var(--divider);
 }
@@ -212,7 +212,7 @@
   min-width: 0;
   border: 1px solid #cbd5e1;
   border-radius: var(--folio-panel-radius);
-  background: var(--neutral-1);
+  background: var(--neutral-0);
   color: var(--folio-ink-strong);
   box-shadow: 0 12px 32px rgba(10, 25, 47, .07);
   overflow: hidden;
@@ -584,7 +584,7 @@
 }
 
 .folio-band {
-  background: linear-gradient(180deg, var(--neutral-0) 0 56%, var(--neutral-2) 56% 100%);
+  background: var(--neutral-0);
   border-block: 1px solid var(--home-border);
 }
 .folio-section { padding-block: clamp(52px, 7vw, 104px); }
