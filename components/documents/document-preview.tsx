@@ -20,7 +20,7 @@ export function DocumentPreview({id, name}: {id: string; name: string}) {
     } catch {setError('Could not load passages. Please try again.')} finally {setLoading(false)}
   }
   return <Dialog onOpenChange={open => {if(open) void load()}}>
-    <DialogTrigger asChild><button className="wrap-anywhere text-left text-primary underline-offset-4 hover:underline">{name}</button></DialogTrigger>
+    <DialogTrigger asChild><button className="wrap-anywhere text-left text-primary underline-offset-4 underline hover:decoration-2">{name}</button></DialogTrigger>
     <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
       <DialogHeader><DialogTitle className="wrap-anywhere pr-5">{name}</DialogTitle><DialogDescription>Preview the text Folio can search in this document.</DialogDescription></DialogHeader>
       {passages.map(passage => <p key={passage.id} className="whitespace-pre-wrap break-words border-b pb-4 text-sm"><span className="block font-medium text-muted-foreground mb-2">{passage.page_number ? `Page ${passage.page_number}` : `Passage ${(passage.chunk_index ?? 0) + 1}`}</span>{passage.content}</p>)}

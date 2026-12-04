@@ -11,6 +11,7 @@ const buttonVariants = cva(
       variant: {
         default: 'folio-button--primary',
         destructive: 'folio-button--destructive',
+        'danger-outline': 'folio-button--danger-outline',
         outline: 'folio-button--outline',
         secondary: 'folio-button--secondary',
         ghost: 'folio-button--ghost',

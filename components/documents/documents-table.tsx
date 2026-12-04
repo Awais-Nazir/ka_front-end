@@ -99,18 +99,18 @@ export function DocumentsTable() {
                   <td className="p-4 text-muted-foreground">
                     {formatDistanceToNow(new Date(doc.created_at), { addSuffix: true })}
                   </td>
-                  <td className="p-4 text-right">
+                  <td className="p-4 text-right"><div className="flex flex-wrap items-center justify-end gap-2">
                     {doc.status === 'READY' && <Button asChild variant="outline" size="sm"><Link href="/dashboard/chat" onClick={() => {startDraft();setDocumentIds([doc.id])}}>Ask about this file</Link></Button>}
                     <Button
-                      variant="ghost"
+                      variant="danger-outline"
                       size="sm"
                       aria-label={`Delete ${doc.original_name || doc.filename}`}
                       onClick={() => setDeleteDocId(doc.id)}
-                      className="text-destructive hover:text-destructive"
+                      title={`Delete ${doc.original_name || doc.filename}`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />Delete
                     </Button>
-                  </td>
+                  </div></td>
                 </tr>
               ))}
             </tbody>

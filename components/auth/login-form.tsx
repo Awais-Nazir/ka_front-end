@@ -87,7 +87,7 @@ export function LoginForm() {
         <Link href="/auth/forgot-password" className="mt-4 block text-sm text-primary underline">Forgot your password?</Link>
         <p className="text-sm text-center text-muted-foreground mt-4">
           Don&apos;t have an account?{' '}
-          <Link href="/auth/register" className="text-primary hover:underline">
+          <Link href="/auth/register" className="text-primary underline decoration-from-font underline-offset-4 hover:decoration-2">
             Sign up
           </Link>
         </p>

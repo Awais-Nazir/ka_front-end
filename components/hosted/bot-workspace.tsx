@@ -11,6 +11,7 @@ import { useDocuments } from '@/lib/documents-context'
 import { handleApiError } from '@/lib/api'
 import { hostedAnswer, HostedRequestError, type AskHosted, type ChatProfile, type ConnectHosted, type HostedSession } from '@/lib/hosted'
 import { notifyUsageChanged } from '@/lib/usage'
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { HostedConversation } from './conversation'
 import { ChatbotHeader } from './chatbot-header'
 import { WebsiteWidget } from './widget-settings'
@@ -256,12 +257,19 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
     </form>
     <section className={panel + ' space-y-3'} aria-label="Try your chat">
       <h2 className="flex items-center gap-2 text-lg font-semibold">{hasSources ? 'Test your chatbot' : '2. Try your chat'}</h2>
-      {showPreview && hasSources ? <HostedConversation key={saved.revision} connect={connectPreview} ask={askPreview} preview />
-        : <>
-          <p className="text-sm text-muted-foreground">Ask a question a visitor might ask. Preview messages use your daily allowance.</p>
-          <Button variant="outline" disabled={!hasSources} onClick={() => setShowPreview(true)}><MessageCircle aria-hidden="true" />Start preview</Button>
-          {!hasSources && <p className="text-sm text-muted-foreground">Save a document to open the preview.</p>}
-        </>}
+      <p className="text-sm text-muted-foreground">Test the widget with your saved visitor documents. Each question uses your daily allowance.</p>
+      <Dialog open={showPreview && hasSources} onOpenChange={setShowPreview}>
+        <DialogTrigger asChild>
+          <Button variant="outline" disabled={!hasSources}><MessageCircle aria-hidden="true" />Open widget preview</Button>
+        </DialogTrigger>
+        <DialogContent showCloseButton={false} aria-describedby={undefined}
+          className="bottom-3 right-3 left-auto top-auto flex h-[min(640px,calc(100dvh-1.5rem))] w-[min(400px,calc(100vw-1.5rem))] max-w-none translate-x-0 translate-y-0 overflow-hidden rounded-2xl p-0 sm:bottom-5 sm:right-5">
+          <DialogTitle className="sr-only">Chat widget preview</DialogTitle>
+          <HostedConversation key={saved.revision} connect={connectPreview} ask={askPreview}
+            preview embedded onClose={() => setShowPreview(false)} />
+        </DialogContent>
+      </Dialog>
+      {!hasSources && <p className="text-sm text-muted-foreground">Save a document to open the preview.</p>}
     </section>
   </div>
   const publishing = <div key="publishing" className="space-y-4">

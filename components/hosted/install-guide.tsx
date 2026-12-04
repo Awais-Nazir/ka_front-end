@@ -54,7 +54,7 @@ export function InstallGuide({ scriptUrl, botId, host }: { scriptUrl: string; bo
       {guide.steps.map(step => <li key={step} className="pl-1">{step}</li>)}
     </ol>
     {'note' in guide && <p className="text-sm text-muted-foreground">{guide.note}</p>}
-    {'docs' in guide && <a className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" href={guide.docs}
+    {'docs' in guide && <a className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 underline hover:decoration-2" href={guide.docs}
       target="_blank" rel="noreferrer">Open {guide.name} instructions <ArrowUpRight size={14} aria-hidden="true" /></a>}
     <textarea aria-label="Website install code" ref={codeField} rows={next ? 6 : 3} readOnly value={snippet}
       onFocus={event => event.target.select()}

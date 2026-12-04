@@ -71,7 +71,7 @@ function DeleteAccount() {
     setError('')
   }}>
     <AlertDialogTrigger asChild>
-      <Button variant="ghost" className="mt-1 text-destructive">Delete account</Button>
+      <Button variant="danger-outline" className="mt-1">Delete account</Button>
     </AlertDialogTrigger>
     <AlertDialogContent>
       <AlertDialogHeader>

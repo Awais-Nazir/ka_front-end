@@ -90,6 +90,17 @@
     --button-hover: var(--danger-hover);
     --button-pressed: var(--danger-pressed);
   }
+  .folio-button--ghost {
+    --button-fill: var(--surface-3);
+    --button-edge: var(--border);
+  }
+  .folio-button--danger-outline {
+    --button-ink: var(--danger);
+    --button-fill: var(--surface-3);
+    --button-edge: var(--error-edge);
+    --button-hover: var(--error-bg);
+    --button-pressed: var(--error-bg);
+  }
   .folio-button--outline {
     --button-fill: var(--surface-3);
     --button-edge: var(--border);
