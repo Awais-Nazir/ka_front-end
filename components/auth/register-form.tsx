@@ -41,6 +41,7 @@ export function RegisterForm() {
     handleSubmit,
     formState: { errors },
   } = useForm<RegisterFormData>({
+    mode: 'onTouched',
     resolver: zodResolver(registerSchema),
   })
 
@@ -67,33 +68,33 @@ export function RegisterForm() {
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="fullName">Full Name</Label>
+            <Label htmlFor="fullName">Full name</Label>
             <Input
-              id="fullName" autoComplete="name"
+              id="fullName" aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? "fullName-error" : undefined} autoComplete="name"
               type="text"
               placeholder="Your name"
               {...register('fullName')}
               disabled={isLoading}
             />
-            {errors.fullName && <p className="text-sm text-destructive">{errors.fullName.message}</p>}
+            {errors.fullName && <p id="fullName-error" role="alert" className="text-sm text-destructive">{errors.fullName.message}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
-              id="email" autoComplete="email"
+              id="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} autoComplete="email"
               type="email"
               placeholder="you@example.com"
               {...register('email')}
               disabled={isLoading}
             />
-            {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+            {errors.email && <p id="email-error" role="alert" className="text-sm text-destructive">{errors.email.message}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
             <Input
-              id="password" autoComplete="new-password"
+              id="password" aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} autoComplete="new-password"
               type="password"
               placeholder="••••••••"
               {...register('password')}
@@ -101,26 +102,26 @@ export function RegisterForm() {
             />
             <p className="text-xs text-muted-foreground">Use at least 8 characters, one uppercase letter, and one number.</p>
             {errors.password && (
-              <p className="text-sm text-destructive">{errors.password.message}</p>
+              <p id="password-error" role="alert" className="text-sm text-destructive">{errors.password.message}</p>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm Password</Label>
+            <Label htmlFor="confirmPassword">Confirm password</Label>
             <Input
-              id="confirmPassword" autoComplete="new-password"
+              id="confirmPassword" aria-invalid={!!errors.confirmPassword} aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined} autoComplete="new-password"
               type="password"
               placeholder="••••••••"
               {...register('confirmPassword')}
               disabled={isLoading}
             />
             {errors.confirmPassword && (
-              <p className="text-sm text-destructive">{errors.confirmPassword.message}</p>
+              <p id="confirmPassword-error" role="alert" className="text-sm text-destructive">{errors.confirmPassword.message}</p>
             )}
           </div>
 
           <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? 'Creating account...' : 'Create Account'}
+            {isLoading ? 'Creating account...' : 'Create account'}
           </Button>
         </form>
 

@@ -121,7 +121,7 @@ export function DocumentsTable() {
       <AlertDialog open={!!deleteDocId} onOpenChange={(open) => !open && setDeleteDocId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Document</AlertDialogTitle>
+            <AlertDialogTitle className="wrap-anywhere">Delete {documents.find(doc => doc.id === deleteDocId)?.original_name || documents.find(doc => doc.id === deleteDocId)?.filename || 'this document'}?</AlertDialogTitle>
             <AlertDialogDescription>
               This permanently removes the file from your library and any chatbot that uses it.
             </AlertDialogDescription>

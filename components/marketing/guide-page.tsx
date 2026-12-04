@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { CompactFooter } from '@/components/folio-footer'
 import { PublicInfoPage } from '@/components/public-info-page'
@@ -46,7 +47,7 @@ export function GuideShell({ title, backToGuides = false, children }: {
 export function GuideActions({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
     <Button asChild>
-      <a href="/auth/register">Create a free chatbot</a>
+      <Link href="/auth/register" prefetch={false}>Create a free chatbot</Link>
     </Button>
     {children}
   </div>

@@ -29,6 +29,7 @@ export function LoginForm() {
     handleSubmit,
     formState: { errors },
   } = useForm<LoginFormData>({
+    mode: 'onTouched',
     resolver: zodResolver(loginSchema),
   })
 
@@ -56,26 +57,26 @@ export function LoginForm() {
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
-              id="email" autoComplete="email"
+              id="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} autoComplete="email"
               type="email"
               placeholder="you@example.com"
               {...register('email')}
               disabled={isLoading}
             />
-            {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+            {errors.email && <p id="email-error" role="alert" className="text-sm text-destructive">{errors.email.message}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
             <Input
-              id="password" autoComplete="current-password"
+              id="password" aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} autoComplete="current-password"
               type="password"
               placeholder="••••••••"
               {...register('password')}
               disabled={isLoading}
             />
             {errors.password && (
-              <p className="text-sm text-destructive">{errors.password.message}</p>
+              <p id="password-error" role="alert" className="text-sm text-destructive">{errors.password.message}</p>
             )}
           </div>
 

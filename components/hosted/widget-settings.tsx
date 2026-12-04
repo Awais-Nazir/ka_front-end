@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { visitorOrigin } from '@/lib/folio-seo'
 import { ArrowUpRight, Check, CircleHelp, Globe2, RefreshCw } from 'lucide-react'
+import { ConfirmButton } from '@/components/ui/confirm-button'
 import { Button } from '@/components/ui/button'
 import { dashboardCard, dashboardInput } from '@/components/dashboard/page-header'
 import { handleApiError } from '@/lib/api'
@@ -155,6 +156,7 @@ export function WebsiteWidget({
         <p id="website-address-help" className="text-sm text-muted-foreground">Open your live homepage and copy the address from the browser. Keep <code>www</code> if the browser shows it.</p>
         <form className="space-y-3" onSubmit={event => {
           event.preventDefault()
+          if (initialSetup) return
           const nextEnabled = (enabled || initialSetup) && !!website.trim()
           void save(nextEnabled, initialSetup ? 'Website bubble enabled. Add the code below to your site.' : 'Website address saved.')
         }}>
@@ -175,7 +177,10 @@ export function WebsiteWidget({
           {addressEdited && saved.origin && <p className="text-sm text-muted-foreground">
             {website.trim() ? 'Saving a different website address changes where your chat can appear.' : 'Removing the address turns off the website bubble.'}
           </p>}
-          <Button disabled={!edited || busy}>{initialSetup ? 'Save and enable bubble' : 'Save website address'}</Button>
+           {initialSetup ? <ConfirmButton label="Save and enable bubble" disabled={busy}
+            description="Visitors to this website can ask questions about your saved visitor documents once the widget is installed."
+            onConfirm={() => void save(true, 'Website bubble enabled. Add the code below to your site.')} />
+            : <Button disabled={!edited || busy}>{busy ? 'Saving…' : 'Save website address'}</Button>}
         </form>
         {!feedbackInStatus && feedback}
       </section>
@@ -203,8 +208,8 @@ export function WebsiteWidget({
         {active ? <>
           <p className="text-sm text-muted-foreground">After publishing the code, open your live website, look for the chat button in the bottom-right corner, and check the status here.</p>
           <div className="flex flex-wrap gap-2">
-            {saved.origin && <Button asChild variant="outline"><a href={saved.origin} target="_blank" rel="noreferrer">Open website <ArrowUpRight aria-hidden="true" /></a></Button>}
-            <Button variant="outline" type="button" disabled={edited || busy} onClick={() => void load(true)}><RefreshCw aria-hidden="true" />Check installation</Button>
+            {saved.origin && <Button asChild variant="link"><a href={saved.origin} target="_blank" rel="noreferrer">Open website <ArrowUpRight aria-hidden="true" /></a></Button>}
+            <Button type="button" disabled={edited || busy} onClick={() => void load(true)}><RefreshCw aria-hidden="true" />Check installation</Button>
           </div>
         </> : <p className="text-sm text-muted-foreground">
           {paused ? 'Try again when public chat resumes.'
@@ -212,10 +217,10 @@ export function WebsiteWidget({
               : !hasSources ? <> <Link className="font-medium text-primary underline" href="/dashboard/chatbot">Choose a visitor document</Link> before enabling the bubble.</>
                 : saved.origin ? 'Enable the bubble before checking your installation.' : 'Save your website address to start.'}
         </p>}
-        {(enabled || saved.origin) && <Button variant="ghost" disabled={edited || busy || (!enabled && !canEnable)} type="button"
-          onClick={() => void save(!enabled, enabled ? 'Website bubble paused.' : 'Website bubble enabled.', true)}>
-          {enabled ? 'Pause website bubble' : 'Enable website bubble'}
-        </Button>}
+        {(enabled || saved.origin) && <ConfirmButton quiet disabled={edited || busy || (!enabled && !canEnable)}
+          label={enabled ? 'Pause website bubble' : 'Enable website bubble'}
+          description={enabled ? 'Visitors will lose access to the chat on your website until you enable it again.' : 'Visitors to your website can ask questions about your selected documents.'}
+          onConfirm={() => void save(!enabled, enabled ? 'Website bubble paused.' : 'Website bubble enabled.', true)} />}
         {feedbackInStatus && feedback}
       </section>
       <section className={dashboardCard + ' space-y-3'}>
@@ -228,7 +233,7 @@ export function WebsiteWidget({
           </ul>
         </details>
         <p className="text-sm text-muted-foreground">You can share your chat while you wait for the website installation.</p>
-        <Button asChild variant="outline"><Link href="/dashboard/chatbot">Go to shareable link</Link></Button>
+        <Button asChild variant="link"><Link href="/dashboard/chatbot">Go to shareable link</Link></Button>
       </section>
     </div>
   </div>

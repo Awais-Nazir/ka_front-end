@@ -7,7 +7,7 @@ export const dashboardCard = 'min-w-0 rounded-xl border border-border bg-card p-
 export const dashboardInput = 'folio-field min-h-11 w-full rounded-md border px-3 py-2 text-base font-normal'
 
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Button asChild variant="ghost" size="sm">
+  return <Button asChild variant="link" size="sm">
     <Link href={href}><ArrowLeft size={16} aria-hidden="true" />{children}</Link>
   </Button>
 }

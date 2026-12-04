@@ -15,7 +15,7 @@ const buttonVariants = cva(
         outline: 'folio-button--outline',
         secondary: 'folio-button--secondary',
         ghost: 'folio-button--ghost',
-        link: 'folio-button--link underline underline-offset-4',
+        link: 'folio-button--link px-1 font-medium underline underline-offset-4',
       },
       size: {
         default: 'min-h-11 px-4 py-2 has-[>svg]:px-3',

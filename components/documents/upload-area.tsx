@@ -100,7 +100,7 @@ export function UploadArea() {
         {isUploading ? 'Uploading…' : 'Choose document'}
       </Button>
 
-      <Button variant="ghost" disabled={isUploading} onClick={async () => {
+      <Button variant="link" disabled={isUploading} onClick={async () => {
         if (isUploading) return
         setIsUploading(true)
         try {
