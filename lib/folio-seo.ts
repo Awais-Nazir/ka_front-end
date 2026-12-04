@@ -2,6 +2,10 @@ import type { Metadata } from 'next'
 
 export const folioOrigin = 'https://folio.awaisnazir.tech'
 
+export function visitorOrigin(origin: string) {
+  return origin === 'https://app.folio.awaisnazir.tech' ? folioOrigin : origin
+}
+
 export const publicPaths = {
   home: '/',
   guides: '/guides',

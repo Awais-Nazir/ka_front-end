@@ -96,9 +96,9 @@ export function FolioHome() {
             <Link href={publicPaths.guides} onClick={closeMenu}>Guides</Link>
           </div>
           <div className="folio-nav-account">
-            {!isAuthenticated && <Link href="/auth/login" onClick={closeMenu}>Sign in</Link>}
+            {!isAuthenticated && <a href="/auth/login" onClick={closeMenu}>Sign in</a>}
             <Button asChild variant="outline" className="folio-secondary">
-              <Link href={start} onClick={closeMenu}>{isAuthenticated ? 'Workspace' : 'Get started'}</Link>
+              <a href={start} onClick={closeMenu}>{isAuthenticated ? 'Workspace' : 'Get started'}</a>
             </Button>
           </div>
         </nav>
@@ -126,7 +126,7 @@ export function FolioHome() {
             Turn approved business documents into a chatbot you can share as a link or embed on your website.
           </p>
           <div className="folio-hero-actions">
-            <Button asChild className="folio-primary"><Link href={start}>{startLabel}<ArrowRight aria-hidden="true" /></Link></Button>
+            <Button asChild className="folio-primary"><a href={start}>{startLabel}<ArrowRight aria-hidden="true" /></a></Button>
             <Button asChild variant="ghost" className="folio-watch"><a href="#walkthrough"><CirclePlay aria-hidden="true" />Watch the demo</a></Button>
           </div>
         </div>

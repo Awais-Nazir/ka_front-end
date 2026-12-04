@@ -8,6 +8,6 @@ export function FolioMark({ size = 28 }: { size?: number }) {
   </svg>
 }
 
-export function Brand() {
-  return <Link href="/" aria-label="Folio home" className="brand"><span><FolioMark /></span>Folio</Link>
+export function Brand({ href = '/' }: { href?: string } = {}) {
+  return <Link href={href} aria-label="Folio home" className="brand"><span><FolioMark /></span>Folio</Link>
 }

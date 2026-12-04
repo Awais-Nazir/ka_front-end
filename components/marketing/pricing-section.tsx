@@ -1,7 +1,6 @@
 'use client'
 
 import { useRef, useState, type MouseEvent } from 'react'
-import Link from 'next/link'
 import { PricingLedgerVignette } from '@/components/marketing/section-art'
 import { SlidingTabsList } from '@/components/marketing/sliding-tabs'
 import { Button } from '@/components/ui/button'
@@ -117,7 +116,7 @@ export function PricingSection() {
           </Button>
           <div className="mt-6">
             <Button asChild className="folio-pricing-primary">
-              <Link href="/onboarding">Try it with your own document</Link>
+              <a href="/onboarding">Try it with your own document</a>
             </Button>
           </div>
           <PricingLedgerVignette />

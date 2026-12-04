@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { visitorOrigin } from '@/lib/folio-seo'
 import { ArrowUpRight, Check, CircleHelp, Globe2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { dashboardCard, dashboardInput } from '@/components/dashboard/page-header'
@@ -142,7 +143,7 @@ export function WebsiteWidget({
   const initialSetup = !saved.origin && !!website.trim() && canEnable
   const active = enabled && canEnable
   const scriptUrl = saved.origin
-    ? new URL('/folio-widget.js', window.location.origin).href
+    ? new URL('/folio-widget.js', visitorOrigin(window.location.origin)).href
     : ''
   const host = saved.origin ? new URL(saved.origin).host : ''
   const lastSeen = saved.last_seen_at && new Date(saved.last_seen_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })

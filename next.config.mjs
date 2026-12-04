@@ -4,6 +4,24 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    const publicHost = 'folio.awaisnazir.tech'
+    const appHost = 'app.folio.awaisnazir.tech'
+    return [
+      ...['/auth/:path*', '/dashboard/:path*', '/onboarding/:path*'].map(source => ({
+        source,
+        has: [{ type: 'host', value: publicHost.replaceAll('.', '[.]') }],
+        destination: `https://${appHost}${source}`,
+        permanent: false,
+      })),
+      {
+        source: '/',
+        has: [{ type: 'host', value: appHost.replaceAll('.', '[.]') }],
+        destination: '/dashboard/chatbot',
+        permanent: false,
+      },
+    ]
+  },
   async headers() {
     return [{
       source: '/demo/cedar-clinic',

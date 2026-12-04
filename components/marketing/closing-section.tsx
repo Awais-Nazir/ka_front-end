@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { ArrowRight, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cedarClinicPassages } from '@/lib/cedar-clinic-example'
@@ -68,7 +67,7 @@ export function ClosingCTA({ start, startLabel }: { start: string; startLabel: s
         <h2 id="final-title">Your first chatbot starts with a document.</h2>
         <div className="folio-closing-actions">
           <Button asChild className="folio-primary">
-            <Link href={start}>{startLabel}<ArrowRight aria-hidden="true" /></Link>
+            <a href={start}>{startLabel}<ArrowRight aria-hidden="true" /></a>
           </Button>
           <a className="folio-closing-demo" href="#demo">Try the demo first</a>
         </div>
