@@ -18,7 +18,7 @@ export function ChatbotHeader({ view }: { view: typeof links[number]['view'] }) 
     <nav aria-label="Visitor chatbot pages" className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1 sm:flex sm:w-fit sm:p-1.5">
       {links.map(({ view: item, label, href, icon: Icon }) => (
         <Link key={href} href={href} aria-current={item === view ? 'page' : undefined}
-          className="folio-workspace-tab flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-md px-1.5 py-1 text-center text-sm leading-tight hover:bg-secondary active:bg-[var(--selection-pressed)] aria-[current=page]:bg-secondary aria-[current=page]:font-bold sm:px-4">
+          className="folio-workspace-tab flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-md px-1.5 py-1 text-center text-sm leading-tight hover:bg-secondary active:bg-[var(--selection-pressed)] sm:px-4">
           <Icon size={15} className="hidden shrink-0 min-[390px]:block" aria-hidden="true" />{label}
         </Link>
       ))}

@@ -110,7 +110,13 @@
     cursor: not-allowed;
     opacity: 1;
   }
-  .folio-button[aria-pressed='true'] { box-shadow: inset 0 -2px var(--action); }
+  .folio-button[aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
+    --button-fill: var(--action);
+    --button-ink: var(--accent-contrast);
+    --button-edge: transparent;
+    --button-hover: var(--action-hover);
+    --button-pressed: var(--action-pressed);
+  }
 }
 
 :is([data-slot='input'], [data-slot='textarea'], .folio-field) {
