@@ -1,6 +1,7 @@
 'use client'
 
 import { SignIn, SignUp } from '@clerk/react'
+import { paidPlanNames, planAuthHref, planPaymentHref, type PaidPlan } from '@/lib/paid-plan-flow'
 
 const appearance = {
   variables: {
@@ -18,10 +19,13 @@ const appearance = {
   },
 }
 
-export function ClerkForm({ register }: { register?: boolean }) {
-  if (register) {
-    return <SignUp path="/auth/register" routing="path" signInUrl="/auth/login" fallbackRedirectUrl="/dashboard/chatbot" appearance={appearance} />
-  }
-
-  return <SignIn path="/auth/login" routing="path" signUpUrl="/auth/register" fallbackRedirectUrl="/dashboard/chatbot" appearance={appearance} />
+export function ClerkForm({ register, selectedPlan = null }: { register?: boolean; selectedPlan?: PaidPlan | null }) {
+  const destination = selectedPlan ? planPaymentHref(selectedPlan) : undefined
+  const form = register
+    ? <SignUp path="/auth/register" routing="path" signInUrl={planAuthHref('login', selectedPlan)} forceRedirectUrl={destination} signInForceRedirectUrl={destination} fallbackRedirectUrl="/dashboard/chatbot" appearance={appearance} />
+    : <SignIn path="/auth/login" routing="path" signUpUrl={planAuthHref('register', selectedPlan)} forceRedirectUrl={destination} signUpForceRedirectUrl={destination} fallbackRedirectUrl="/dashboard/chatbot" appearance={appearance} />
+  return <div className="space-y-4">
+    {selectedPlan && <p className="text-sm text-muted-foreground">Continue with <strong className="text-foreground">{paidPlanNames[selectedPlan]}</strong>. Your plan and payment instructions will be shown after {register ? 'signup' : 'sign-in'}.</p>}
+    {form}
+  </div>
 }

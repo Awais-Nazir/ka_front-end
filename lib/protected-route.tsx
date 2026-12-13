@@ -5,6 +5,7 @@ import { useAuth } from './auth-context'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { folioQuestionLink } from './folio-contact'
+import { parsePaidPlan, planAuthHref } from './paid-plan-flow'
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading, authError, logout } = useAuth()
@@ -12,7 +13,9 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated && !authError) {
-      router.push('/auth/login')
+      const plan = window.location.pathname === '/dashboard/upgrade'
+        ? parsePaidPlan(new URLSearchParams(window.location.search).get('plan')) : null
+      router.push(planAuthHref('login', plan))
     }
   }, [isAuthenticated, isLoading, authError, router])
 

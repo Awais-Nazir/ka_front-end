@@ -16,6 +16,7 @@ import { HostedConversation } from './conversation'
 import { ConfirmButton } from '@/components/ui/confirm-button'
 import { ChatbotHeader } from './chatbot-header'
 import { WebsiteWidget } from './widget-settings'
+import { PendingActivationMessage, useActivation } from '@/lib/activation-context'
 
 interface BotSettings extends ChatProfile {
   source_ids: string[]
@@ -28,6 +29,8 @@ interface BotSettings extends ChatProfile {
 
 export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 'appearance' }) {
   const api = useApiClient()
+  const { activation } = useActivation()
+  const activationPending = activation?.status === 'pending'
   const { getToken } = useAuth()
   const { documents, isLoading: loadingDocuments, error: documentsError, fetchDocuments } = useDocuments()
   const [saved, setSaved] = useState<BotSettings>()
@@ -59,6 +62,18 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
     void load()
     if (view === 'setup') void fetchDocuments()
   }, [load, fetchDocuments, view])
+
+  useEffect(() => {
+    if (activation?.status !== 'active') return
+    const controller = new AbortController()
+    void api.get<BotSettings>('/bot', { signal: controller.signal }).then(({ data }) => {
+      if (controller.signal.aborted) return
+      // Refresh launch permission without overwriting setup edits in progress.
+      setSaved(current => current ? { ...current, can_publish: data.can_publish } : current)
+      setForm(current => current ? { ...current, can_publish: data.can_publish } : current)
+    }).catch(() => {})
+    return () => controller.abort()
+  }, [activation?.status, api])
 
   const waitingForDocuments = view === 'setup' && documents.some(document =>
     document.status === 'PENDING' || document.status === 'PROCESSING')
@@ -111,8 +126,8 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
   const href = saved.hosted_slug ? '/c/' + saved.hosted_slug : ''
   const shareLink = href ? new URL(href, visitorOrigin(window.location.origin)).href : ''
   const hasSources = saved.source_ids.length > 0
-  const published = saved.enabled && !!shareLink && hasSources && !saved.paused && saved.can_publish
-  const publishHint = saved.paused ? 'Public chat is paused across Folio.'
+  const published = !activationPending && saved.enabled && !!shareLink && hasSources && !saved.paused && saved.can_publish
+  const publishHint = activationPending ? 'Activation is pending. You can finish setup and test privately while we review your workspace.' : saved.paused ? 'Public chat is paused across Folio.'
     : !saved.can_publish ? 'Verify your sign-in email before publishing.'
       : sourcesChanged ? 'Save your document changes before publishing.'
         : !hasSources ? 'Choose and save a document before publishing.'
@@ -212,7 +227,7 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
           <Button type="submit" disabled={working || !appearanceChanged}>{working ? 'Saving…' : 'Save chat details'}</Button>
         </fieldset>
       </form>
-      <WebsiteWidget hasSources={hasSources} canPublish={saved.can_publish} paused={saved.paused} appearance={form} />
+      {activationPending ? <PendingActivationMessage /> : <WebsiteWidget hasSources={hasSources} canPublish={saved.can_publish} paused={saved.paused} appearance={form} />}
     </div>
   </div>
 
@@ -272,6 +287,7 @@ export function BotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' | 
   </div>
   const publishing = <div key="publishing" className="space-y-4">
     <section className={panel + ' space-y-4'} aria-label="Share your chat">
+      {activationPending && <PendingActivationMessage />}
       <h2 className="text-lg font-semibold">{published ? 'Share your chatbot' : hasSources ? 'Publish your chatbot' : '3. Publish your chatbot'}</h2>
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"><Link2 size={18} aria-hidden="true" /></span>

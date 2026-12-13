@@ -12,6 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import { paidPlanNames, planAuthHref, type PaidPlan } from '@/lib/paid-plan-flow'
 
 const registerSchema = z
   .object({
@@ -32,7 +33,7 @@ const registerSchema = z
 
 type RegisterFormData = z.infer<typeof registerSchema>
 
-export function RegisterForm() {
+export function RegisterForm({ selectedPlan = null }: { selectedPlan?: PaidPlan | null }) {
   const router = useRouter()
   const { register: authRegister } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
@@ -50,7 +51,7 @@ export function RegisterForm() {
     try {
       await authRegister(data.email, data.fullName, data.password)
       toast.success('Account created! Please log in.')
-      router.push('/auth/login')
+      router.push(planAuthHref('login', selectedPlan))
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Registration failed'
       toast.error(errorMessage)
@@ -63,7 +64,7 @@ export function RegisterForm() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle><h1>Create your workspace.</h1></CardTitle>
-        <CardDescription>Create an account to upload documents and start a chat.</CardDescription>
+        <CardDescription>{selectedPlan ? `Create your account to continue with ${paidPlanNames[selectedPlan]}. Sign in afterward to view your plan and payment instructions.` : 'Create an account to upload documents and start a chat.'}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -127,7 +128,7 @@ export function RegisterForm() {
 
         <p className="text-sm text-center text-muted-foreground mt-4">
           Already have an account?{' '}
-          <Link href="/auth/login" className="text-primary underline decoration-from-font underline-offset-4 hover:decoration-2">
+          <Link href={planAuthHref('login', selectedPlan)} className="text-primary underline decoration-from-font underline-offset-4 hover:decoration-2">
             Sign in
           </Link>
         </p>

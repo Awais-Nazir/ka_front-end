@@ -12,6 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import { paidPlanNames, planAuthHref, planPaymentHref, type PaidPlan } from '@/lib/paid-plan-flow'
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -20,7 +21,7 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>
 
-export function LoginForm() {
+export function LoginForm({ selectedPlan = null }: { selectedPlan?: PaidPlan | null }) {
   const router = useRouter()
   const { login } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
@@ -37,7 +38,7 @@ export function LoginForm() {
     setIsLoading(true)
     try {
       await login(data.email, data.password)
-      router.push('/dashboard')
+      router.push(selectedPlan ? planPaymentHref(selectedPlan) : '/dashboard')
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Login failed'
       toast.error(errorMessage)
@@ -50,7 +51,7 @@ export function LoginForm() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle><h1>Welcome back.</h1></CardTitle>
-        <CardDescription>Sign in to your document library and conversations.</CardDescription>
+        <CardDescription>{selectedPlan ? `Sign in to continue with ${paidPlanNames[selectedPlan]} and view payment instructions.` : 'Sign in to your document library and conversations.'}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -88,7 +89,7 @@ export function LoginForm() {
         <Link href="/auth/forgot-password" className="mt-4 block text-sm text-primary underline">Forgot your password?</Link>
         <p className="text-sm text-center text-muted-foreground mt-4">
           Don&apos;t have an account?{' '}
-          <Link href="/auth/register" className="text-primary underline decoration-from-font underline-offset-4 hover:decoration-2">
+          <Link href={planAuthHref('register', selectedPlan)} className="text-primary underline decoration-from-font underline-offset-4 hover:decoration-2">
             Sign up
           </Link>
         </p>
