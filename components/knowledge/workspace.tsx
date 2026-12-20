@@ -44,7 +44,11 @@ export function KnowledgeWorkspace({onChanged,guided=false,businessIntro}:{onCha
   async function saved(){setEditing(undefined);await fetchDocuments();onChanged?.()}
   const matching=documents.filter(d=>(kind==='all'||(kind==='files'?!['faq','correction'].includes(d.source_kind||''):['faq','correction'].includes(d.source_kind||'')))&&(d.question||d.original_name).toLocaleLowerCase().includes(query.toLocaleLowerCase()))
   return <div className="space-y-5 knowledge-workspace">
-    <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="library-toolbar flex flex-wrap items-start justify-between gap-4">
+      {!guided && <div><h2>Knowledge sources</h2>
+        <p className="workspace-caption" role="status">{isLoading ? 'Updating library…' : error ? 'Library unavailable' :
+          (query || kind !== 'all' ? matching.length + ' of ' : '') + documents.length + (documents.length === 1 ? ' source' : ' sources') +
+          (visibilityError ? '' : ' · ' + publicIds.length + ' selected for visitors')}</p></div>}
 
       <div className="flex flex-wrap gap-2"><WebsiteImport onSaved={()=>void saved()}/><UploadArea compact showSample={!documents.length} onUploaded={()=>void saved()}/><Button variant="outline" onClick={()=>setEditing(null)}><Plus size={16}/>Add question &amp; answer</Button></div>
     </div>

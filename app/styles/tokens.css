@@ -1,19 +1,41 @@
-/* Fresh app system. No aliases to the historical Folio palette or components. */
+:root {
+  --studio-ink: #101d3b;
+  --studio-copy: #344568;
+  --studio-muted: #566582;
+  --studio-paper: #ffffff;
+  --studio-canvas: #f6f8fe;
+  --studio-line: #dfe5f2;
+  --studio-control: #7b89a5;
+  --studio-blue: #284bef;
+  --studio-hover: #1c39cd;
+  --studio-down: #162eac;
+  --studio-wash: #eaf0ff;
+  --studio-tint: #f2f5ff;
+  --studio-glow: #becdff;
+  --studio-shadow: 0 4px 20px -6px rgb(20 48 110 / 9%), 0 1px 2px rgb(20 48 110 / 3%);
+  --studio-float: 0 12px 36px -8px rgb(20 48 110 / 16%);
+  --studio-action-shadow: 0 5px 14px -4px rgb(33 73 235 / 35%);
+  --studio-panel: 20px;
+  --studio-field: 12px;
+  --studio-pill: 999px;
+  --studio-ease: cubic-bezier(.2,.8,.2,1);
+  --studio-fast: 160ms;
+}
 .folio-ui, .folio-ui-portal, .folio-shell {
   color-scheme: light;
-  --background: #f8f8f8;
+  --background: #f6f8fe;
   --surface: #ffffff;
-  --surface-muted: #f1f1f1;
-  --surface-hover: #e9e9e9;
-  --border: #d9d9d9;
-  --border-control: #737373;
-  --foreground: #181818;
-  --text-secondary: #555555;
-  --text-placeholder: #686868;
-  --accent: #0a3058;
+  --surface-muted: #f2f5ff;
+  --surface-hover: #eaf0ff;
+  --border: #dfe5f2;
+  --border-control: #7784a0;
+  --foreground: #101d3b;
+  --text-secondary: #566582;
+  --text-placeholder: #5c6a83;
+  --accent: #284bef;
   --accent-foreground: #ffffff;
-  --accent-hover: #082746;
-  --accent-active: #061e36;
+  --accent-hover: #1c39cd;
+  --accent-active: #162eac;
   --success: #166534;
   --success-muted: #f0f8f2;
   --success-border: #a9c9b1;
@@ -26,7 +48,7 @@
   --danger-hover: #991b1b;
   --danger-active: #7f1d1d;
   --disabled-background: #ebebeb;
-  --disabled-foreground: #686868;
+  --disabled-foreground: #5c6a83;
   --overlay: rgb(0 0 0 / 42%);
   --shadow-low: 0 1px 2px rgb(0 0 0 / 4%);
   --shadow-overlay: 0 8px 24px rgb(0 0 0 / 12%);

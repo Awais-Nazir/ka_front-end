@@ -59,7 +59,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       setDocuments(items)
       setError('')
     } catch {
-      setError('Couldnâ€™t load your documents.')
+      setError('Couldn’t load your documents.')
     } finally {
       setIsLoading(false)
     }

@@ -9,7 +9,7 @@ export function PublicInfoPage({ title, backHref = folioMarketingUrl, backLabel 
   backLabel?: string
   children: ReactNode
 }) {
-  return <div className="site">
+  return <div className="site studio-info">
     <header className="site-header"><div className="site-wrap header-inner"><Brand /></div></header>
     <main className="site-wrap max-w-3xl space-y-8 py-10 sm:py-16">
       <BackLink href={backHref}>{backLabel}</BackLink>

@@ -1,0 +1,279 @@
+/* Product surfaces share the studio palette. Embedded answers keep their own brand. */
+.folio-product :is(.app-legacy-content,.studio-auth,.studio-info,.setup-main,.setup-header,.folio-workspace,.workspace-more),
+.folio-product > [role=dialog],.folio-product > [role=alertdialog] {
+  --bg:var(--studio-canvas);
+  --background:var(--studio-canvas);
+  --text:var(--studio-ink);
+  --foreground:var(--studio-ink);
+  --text-body:var(--studio-copy);
+  --text-muted:var(--studio-muted);
+  --muted-foreground:var(--studio-muted);
+  --muted:var(--studio-tint);
+  --surface-1:var(--studio-paper);
+  --surface-2:var(--studio-tint);
+  --surface-3:var(--studio-paper);
+  --border:var(--studio-line);
+  --input:var(--studio-control);
+  --action:var(--studio-blue);
+  --primary:var(--studio-blue);
+  --action-hover:var(--studio-hover);
+  --action-pressed:var(--studio-down);
+  --selection:var(--studio-wash);
+  --selection-pressed:var(--studio-glow);
+  --focus-ring:var(--studio-blue);
+  --folio-button-radius:var(--studio-pill);
+  --folio-control-radius:var(--studio-field);
+  --folio-panel-radius:var(--studio-panel);
+  --folio-shadow:var(--studio-shadow);
+  --weight-display:650;
+  color:var(--studio-ink);
+}
+.folio-product :is(.studio-auth,.studio-info,.app-legacy-content,.app-main,.folio-shell) { background:var(--studio-canvas); }
+.folio-product :is(.ui-button,.folio-button):not(.folio-chat-send) {
+  border-radius:var(--studio-pill);
+  font-weight:550;
+  letter-spacing:-.012em;
+}
+.folio-product .ui-button[data-variant=tertiary]:not([aria-disabled=true]) { background:transparent; border-color:transparent; color:var(--studio-copy); }
+.folio-product .ui-button[data-variant=tertiary]:hover:not([aria-disabled=true]) { background:var(--studio-wash); color:var(--studio-hover); }
+.folio-product :is(.ui-button[data-variant=secondary],.folio-button--outline):not(:disabled,[aria-disabled=true]) {
+  border-color:color-mix(in srgb,var(--studio-control) 50%,var(--studio-paper));
+  color:var(--studio-ink);
+  background:var(--studio-paper);
+}
+.folio-product :is(.ui-button[data-variant=secondary],.folio-button--outline):hover:not(:disabled,[aria-disabled=true]) { background:var(--studio-tint); border-color:var(--studio-control); }
+.folio-product :is(.ui-button[data-variant=primary],.folio-button--primary):not(:disabled,[aria-disabled=true],.folio-chat-send) { box-shadow:var(--studio-action-shadow); }
+.folio-product .folio-button--link { text-underline-offset:.24em; text-decoration-color:var(--studio-glow); }
+.folio-product :is(.ui-input,.ui-textarea,.ui-select,.folio-field,[data-slot=input],[data-slot=textarea]) {
+  border-radius:var(--studio-field);
+  border-color:var(--studio-control);
+  color:var(--studio-ink);
+  background:var(--studio-paper);
+  min-height:44px;
+}
+.folio-product :is(.ui-input,.ui-textarea,.ui-select,.folio-field,[data-slot=input],[data-slot=textarea]):focus-visible {
+  outline:2px solid var(--studio-blue); outline-offset:1px; box-shadow:0 0 0 5px var(--studio-wash);
+}
+.folio-product :is(input,textarea)[aria-invalid=true] { border-color:var(--error-ink); }
+.folio-product :is(.ui-card,.ui-modal,.inquiries-summary,.inquiries-surface,.agenda>section,.workspace-page .bg-card.rounded-xl,[data-slot=dialog-content],[data-slot=alert-dialog-content]) {
+  border-radius:var(--studio-panel); box-shadow:var(--studio-shadow);
+}
+.folio-product :is(.ui-modal,[data-slot=dialog-content],[data-slot=alert-dialog-content]) { box-shadow:var(--studio-float); }
+.folio-product :is(.ui-menu,.ui-menu-item,.ui-dropdown,.ui-badge) { border-radius:var(--studio-field); }
+.folio-product .ui-badge { padding-inline:var(--space-2); }
+.folio-product .ui-menu { box-shadow:var(--studio-float); }
+.folio-product .folio-shell .app-sidebar { margin:var(--space-3) 0 var(--space-3) var(--space-3); border:1px solid var(--border); border-radius:var(--studio-panel); box-shadow:var(--studio-shadow); overflow:hidden; }
+.folio-product .app-brand { font-size:var(--text-xl); letter-spacing:-.05em; font-weight:700; gap:var(--space-2); }
+.folio-product :is(.app-brand,.brand) svg { color:var(--studio-blue); }
+.folio-product .app-sidebar-top { padding:var(--space-4) var(--space-4) var(--space-4) var(--space-6); }
+.folio-product .app-nav-label { font-size:var(--text-xs); font-weight:550; letter-spacing:.07em; text-transform:uppercase; }
+.folio-product .app-navigation a { color:var(--studio-copy); font-weight:500; border-radius:var(--studio-field); }
+.folio-product .app-navigation a[aria-current=page] { color:var(--studio-hover); background:var(--studio-wash); box-shadow:none; font-weight:620; }
+.folio-product .folio-shell .app-topbar { background:transparent; border:0; padding-inline:var(--space-8); }
+.folio-product .app-workspace-name { display:flex; gap:var(--space-3); align-items:center; font-weight:580; color:var(--studio-ink); }
+.app-workspace-name>span:first-child { color:var(--studio-muted); font-weight:450; }
+.app-workspace-name>span:nth-child(2) { color:var(--studio-control); }
+.folio-product .app-topbar .app-account[data-variant=tertiary] { background:var(--studio-paper); border:1px solid var(--studio-line); box-shadow:var(--studio-shadow); padding:var(--space-1) var(--space-3) var(--space-1) var(--space-1); }
+.folio-product .app-avatar { width:var(--control-sm); height:var(--control-sm); border-radius:50%; color:var(--studio-hover); background:var(--studio-wash); font-weight:650; }
+.folio-product .app-private-chats>.ui-button { font-size:var(--text-sm); }
+.folio-product .app-sidebar-scroll,.folio-product .app-main { scrollbar-width:thin; scrollbar-color:var(--studio-glow) transparent; }
+.folio-product .app-main :is(.workspace-page-heading h1,.ui-page-header h1,.library-title),.folio-product .setup-main>h1 { font-size:var(--text-2xl,2rem); font-weight:650; letter-spacing:-.045em; line-height:1.2; color:var(--studio-ink); overflow-wrap:anywhere; }
+.folio-product .app-main :is(.ui-page-header,.workspace-page-heading) { border:0; background:transparent; margin:0; }
+.folio-product .app-main .ui-page-header { max-width:var(--content-width); margin-inline:auto; padding:var(--space-6) var(--space-8) 0; }
+.folio-product .app-main :is(.agenda,.inquiries-content) { padding:var(--space-6) var(--space-8); }
+.folio-product .app-main .workspace-page { padding-top:var(--space-6); gap:var(--space-6); }
+.folio-product .workspace-page :is(h2,h3),.folio-product .ui-card h2 { letter-spacing:-.025em; font-weight:600; }
+.folio-product .ui-tabs-trigger[data-state=active] { color:var(--studio-hover); border-color:var(--studio-blue); }
+.folio-product .agenda>section { background:var(--surface); border:1px solid var(--border); padding:var(--space-4) var(--space-6) 0; }
+.folio-product .agenda .ui-tabs-content { padding:0; }
+.folio-product .agenda .ui-tabs-content>[role=status] { padding-block:var(--space-6); }
+.folio-product .appointment-row:last-child { border:0; }
+.folio-product .appointment-row time { background:var(--studio-tint); border:0; border-radius:var(--studio-field); padding:var(--space-3); box-shadow:none; }
+.folio-product .appointment-actions { gap:var(--space-2); }
+.folio-product .appointment-actions [aria-label="Delete booking"]:hover { color:var(--danger); background:var(--danger-muted); }
+.folio-product .inquiries-summary dd { font-weight:620; letter-spacing:-.035em; color:var(--studio-ink); }
+.folio-product .inquiries-summary > div:first-child dd { color:var(--studio-blue); }
+.folio-product .inquiries-surface :is(th,thead) { background:var(--studio-tint); }
+.folio-product .workspace-page :is(.workspace-settings-links,.workspace-settings-section,.workspace-settings-sections>section,.workspace-usage-section,.workspace-state,.capture-form-preview,.workspace-insight-summary,.workspace-next,.publishing-section,.library-business-intro,.workspace-message),
+.folio-product .setup-task,.folio-product .workspace-page .workspace-stats>div {
+  border:1px solid var(--studio-line); border-radius:var(--studio-panel); background:var(--studio-paper); padding:var(--space-6,24px); box-shadow:var(--studio-shadow); min-width:0;
+}
+.folio-product .workspace-page .workspace-settings-links { padding-block:0; }
+.folio-product .workspace-settings-links a { min-height:64px; color:var(--studio-copy); font-weight:550; }
+.folio-product .workspace-settings-links a:hover { color:var(--studio-blue); }
+.folio-product .workspace-settings-links a:last-child { border-bottom:0; }
+.folio-product .workspace-settings-sections { display:grid; gap:var(--space-4); }
+.folio-product .workspace-stats { padding-bottom:0; border:0; gap:var(--space-4); }
+.folio-product .workspace-stats dd { font-weight:600; letter-spacing:-.045em; }
+.folio-product .workspace-page .library-upload { border:1px dashed var(--studio-control); border-radius:var(--studio-panel); background:var(--studio-tint); padding-block:var(--space-8); }
+.folio-product .setup-header { background:var(--studio-paper); }
+.folio-product .setup-layout nav button[aria-current=step] { color:var(--studio-hover); background:var(--studio-wash); border-radius:var(--studio-field); }
+.folio-product .setup-live-test { background:var(--studio-paper); border-color:var(--studio-line); box-shadow:var(--studio-shadow); border-radius:var(--studio-panel); }
+.folio-product .thread-header { border-color:var(--studio-line); color:var(--studio-ink); background:var(--studio-paper); border-radius:var(--studio-panel) var(--studio-panel) 0 0; }
+.folio-product .private-chat-empty h2 { font-weight:650; letter-spacing:-.045em; }
+.folio-product .private-suggestions button { border-color:var(--studio-line); border-radius:var(--studio-field); background:var(--studio-paper); color:var(--studio-copy); }
+.folio-product .private-suggestions button:hover { background:var(--studio-wash); }
+.folio-product .private-question { border-radius:var(--studio-panel) var(--studio-panel) 4px var(--studio-panel); }
+.folio-product .private-composer { border-color:var(--studio-line); box-shadow:var(--studio-float); border-radius:var(--studio-panel); }
+.paper-wave { color:var(--studio-blue); display:block; width:100%; height:auto; overflow:visible; pointer-events:none; }
+.folio-product :is(.studio-auth,.studio-info) .site-header { position:relative; top:auto; background:var(--studio-paper); border:1px solid var(--studio-line); border-radius:var(--studio-pill); margin:20px auto 0; width:min(1180px,94%); box-shadow:var(--studio-shadow); }
+.folio-product :is(.studio-auth,.studio-info) .header-inner { width:100%; min-height:64px; padding-inline:24px; }
+.folio-product .studio-auth .auth-shell { display:grid; grid-template-columns:1fr minmax(360px,460px); align-items:center; justify-content:center; max-width:1080px; gap:clamp(32px,6vw,96px); padding:48px 0; }
+.auth-art { width:100%; color:var(--studio-ink); }
+.auth-art p { font-size:clamp(40px,4.45vw,64px); line-height:1.07; letter-spacing:-.065em; font-weight:640; margin:20px 0 0; }
+.auth-art em { font-family:Georgia,serif; color:var(--studio-blue); font-weight:400; letter-spacing:-.055em; }
+.folio-product .studio-auth .auth-form { background:var(--studio-paper); border:1px solid var(--studio-line); border-radius:var(--studio-panel); box-shadow:var(--studio-float); width:100%; max-width:460px; padding:clamp(20px,3vw,40px); }
+.folio-product .auth-form>section { padding:0; }
+.folio-product .auth-form [data-slot=card] { padding:0; box-shadow:none; border:0; background:transparent; }
+.folio-product .auth-form [data-slot=card]>div { padding-inline:0; }
+.folio-product .auth-form :is(h1,[data-slot=card-title]) { letter-spacing:-.045em; font-weight:650; color:var(--studio-ink); }
+.folio-product .auth-form label { font-weight:550; color:var(--studio-copy); font-size:14px; }
+.folio-product .auth-form a:not(.folio-button) { color:var(--studio-hover); text-underline-offset:4px; }
+.folio-product .studio-info main { padding-inline:16px; }
+.folio-product .studio-info article { color:var(--studio-copy); }
+.folio-product .studio-info h2 { color:var(--studio-ink); letter-spacing:-.03em; }
+.folio-product .folio-chat-page { background:var(--studio-canvas); }
+.folio-product .folio-conversation { --folio-button-radius:var(--studio-pill); --folio-control-radius:var(--studio-field); --folio-panel-radius:var(--studio-panel); }
+.folio-product .folio-chat-identity :is(h1,h3) { font-weight:620; letter-spacing:-.035em; }
+.folio-product .folio-conversation .folio-chat-avatar { border-radius:50%; }
+.folio-product .folio-chat-header .folio-button,.folio-product .folio-conversation .folio-chat-send { border-radius:var(--studio-pill); }
+.folio-product .folio-conversation .folio-chat-entry { border-radius:var(--studio-panel); background:var(--studio-paper); }
+.folio-product .folio-conversation .folio-chat-bubble { border-radius:4px 18px 18px; }
+.folio-product .folio-conversation .folio-chat-bubble--question { border-radius:18px 4px 18px 18px; }
+.folio-product .booking-launch dialog { border-radius:var(--studio-panel); box-shadow:var(--studio-float); }
+.folio-product .booking-launch dialog :is(select,input) { border-radius:var(--studio-field); background:var(--studio-paper); border-color:var(--studio-control); }
+@media(min-width:601px) {
+ .folio-product .folio-chat-page .folio-conversation--hosted { border-radius:24px; box-shadow:var(--studio-float); }
+}
+@media(max-width:900px) {
+ .folio-product .studio-auth .auth-shell { grid-template-columns:minmax(0,460px); padding:32px 0; align-content:center; }
+ .auth-art { display:none; }
+}
+@media(max-width:760px) {
+ .folio-product .folio-shell .app-topbar { padding:var(--space-2) var(--space-4); min-height:60px; }
+ .folio-product .app-main .ui-page-header { padding:var(--space-4) var(--space-4) 0; }
+ .folio-product .app-main :is(.agenda,.inquiries-content) { padding:var(--space-4); }
+ .folio-product .app-main :is(.workspace-page-heading h1,.ui-page-header h1,.library-title),.folio-product .setup-main>h1 { font-size:var(--text-xl,24px); }
+ .folio-product .workspace-page :is(.workspace-settings-section,.workspace-settings-sections>section,.workspace-usage-section,.publishing-section,.capture-form-preview),.folio-product .setup-task,.folio-product .agenda>section { padding:var(--space-4,16px); }
+ .folio-product .workspace-page .workspace-stats>div { padding:var(--space-3); }
+ .folio-product .workspace-stats { gap:var(--space-2); }
+ .folio-product .studio-auth .auth-header,.folio-product .studio-info .site-header { margin-top:12px; }
+ .folio-product :is(.studio-auth,.studio-info) .header-inner { padding-inline:16px; min-height:56px; }
+ .folio-product .auth-form input:not([type=checkbox]) { font-size:16px; }
+ .folio-product .appointment-row { gap:var(--space-3); }
+}
+@media(max-width:480px) {
+ .app-workspace-name>span { display:none; }
+ .folio-product .app-topbar-leading { gap:var(--space-2); }
+ .folio-product .app-account { flex-shrink:0; }
+ .folio-product .agenda>section { padding-inline:var(--space-3); }
+ .folio-product .appointment-actions .ui-button[data-size=default] { padding-inline:var(--space-2); }
+}
+@keyframes studio-in { from { opacity:0; translate:0 6px; } to { opacity:1; translate:0 0; } }
+@keyframes paper-unfold { from { opacity:0; transform:translateY(8%) rotate(-6deg) scale(.91); } to { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:no-preference) {
+ .folio-product :is(.ui-button,.folio-button,.app-navigation a,.overview-metrics>a,.private-suggestions button) {
+   transition:color var(--studio-fast),background-color var(--studio-fast),border-color var(--studio-fast),box-shadow var(--studio-fast),transform var(--studio-fast) var(--studio-ease);
+ }
+ .folio-product .app-sidebar { transition:width 240ms var(--studio-ease); }
+ .folio-product :is(.ui-button,.folio-button):active:not([aria-disabled=true],:disabled) { transform:scale(.975); }
+ .folio-product :is(.ui-button,.folio-button,.overview-review a,.overview-lists header a) svg:not(.ui-spinner) { transition:transform 180ms var(--studio-ease); }
+ .folio-product :is(.overview-review a,.overview-lists header a,.overview-mast a:first-child):hover svg { transform:translateX(3px); }
+ .folio-product :is(.overview-mast,.overview-metrics,.overview-lists,.workspace-page-heading,.auth-form,.setup-task,.ui-tabs-content[data-state=active],.folio-chat-turn:last-child) { animation:studio-in 320ms var(--studio-ease) backwards; }
+ .folio-product .overview-metrics { animation-delay:55ms; }
+ .folio-product .overview-lists { animation-delay:100ms; }
+ .paper-wave { animation:paper-unfold 900ms var(--studio-ease) backwards; transform-origin:center; }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .folio-product :is(.ui-button[data-variant=primary],.folio-button--primary,.overview-metrics>a):hover:not(:disabled,[aria-disabled=true]) { transform:translateY(-2px); }
+}
+
+
+/* Source selection, pricing and long forms */
+.folio-product .studio-auth .folio-compact-footer { background:transparent; border-top:1px solid var(--studio-line); }
+.folio-product .app-main .workspace-page-heading { margin-bottom:revert-layer; }
+.folio-product .app-main .workspace-page>.workspace-page-heading { margin:0; }
+.folio-product .app-main .workspace-page-heading+section { margin-block-start:var(--space-4); }
+.folio-product .app-main .workspace-page>.workspace-page-heading+section { margin-block-start:0; }
+.folio-product :is(.knowledge-workspace>ul,.workspace-plan-options>section,.workspace-insight-gaps,.capture-editor-layout>form,.workspace-page>section.rounded-xl,.app-legacy-content .bg-card.rounded-xl,.workspace-usage-section:not(.workspace-page .workspace-usage-section)) {
+  background:var(--studio-paper); border:1px solid var(--studio-line); box-shadow:var(--studio-shadow); border-radius:var(--studio-panel); padding:var(--space-6,24px); min-width:0;
+}
+.folio-product .library-toolbar { align-items:center; }
+.folio-product .library-toolbar h2 { font-size:var(--text-lg,20px); letter-spacing:-.025em; font-weight:600; }
+.library-toolbar .workspace-caption { margin-top:4px; }
+.folio-product .knowledge-workspace>ul { padding-block:0; }
+.folio-product .knowledge-workspace>ul>li { padding:var(--space-6,24px) 0; align-items:center; }
+.folio-product .knowledge-workspace>ul>li>svg { width:44px; height:44px; padding:12px; background:var(--studio-tint); border-radius:var(--studio-field); color:var(--studio-blue); }
+.folio-product .knowledge-workspace>ul h3 { font-size:16px; }
+.folio-product .knowledge-workspace .workspace-filters { border:0; padding-block:0; }
+.folio-product .workspace-filters :is(input,select),.folio-product .capture-editor-layout :is(input:not([type=checkbox]),select,textarea) { background:var(--studio-paper); border:1px solid var(--studio-control); border-radius:var(--studio-field); }
+.folio-product .workspace-filters label { font-weight:550; color:var(--studio-copy); }
+.folio-product .workspace-page .capture-editor-layout { gap:var(--space-6); }
+.folio-product .workspace-plan-options { gap:var(--space-4); }
+.folio-product .workspace-plan-options>section>h2 { color:var(--studio-hover); font-weight:620; }
+.folio-product .workspace-plan-options>section>a:last-child { margin-top:auto; }
+.folio-product .workspace-plan-options>section>p:last-of-type { margin-bottom:var(--space-6); }
+.folio-product .workspace-settings-section label,.folio-product .workspace-settings-section form { max-width:100%; }
+.folio-product :is(.workspace-settings-section,.workspace-settings-links,.app-account,.capture-editor-layout) { overflow-wrap:anywhere; }
+.folio-product .workspace-settings-section form { min-width:0; }
+.folio-product .app-legacy-content .workspace-page .workspace-state>svg { color:var(--studio-blue); }
+.folio-product .workspace-page .workspace-insight-summary dl { gap:var(--space-4); }
+.folio-product .workspace-page :is(input[type=checkbox],input[type=radio]) { accent-color:var(--studio-blue); }
+.folio-product .workspace-usage-grid { gap:var(--space-4); }
+.folio-product .workspace-usage-grid>section { min-width:0; }
+.folio-product .workspace-page :is(.workspace-usage-grid,.workspace-plan-options) h2 { letter-spacing:-.02em; }
+.folio-product .app-main .setup-main { padding-top:var(--space-6); }
+
+/* The private thread and public conversation keep separate action colors. */
+.folio-product .folio-shell[data-screen=chat] .app-legacy-content { display:flex; padding:0 var(--space-6) var(--space-6); }
+.folio-product .folio-shell[data-screen=chat] .app-legacy-content>div {
+  flex:1; min-width:0; overflow:hidden; background:var(--studio-paper); border:1px solid var(--studio-line);
+  border-radius:var(--studio-panel); box-shadow:var(--studio-shadow);
+}
+.folio-product .thread-header h1 { font-size:var(--text-lg); letter-spacing:-.03em; font-weight:620; }
+.folio-product .private-chat-sources { background:var(--studio-tint); }
+.folio-product .private-chat-empty { align-items:center; text-align:center; gap:var(--space-4); }
+.private-chat-empty .paper-wave { width:clamp(124px,19vw,216px); }
+.folio-product .private-chat-empty h2 { font-size:var(--text-xl); }
+.folio-product .private-suggestions { justify-content:center; }
+.folio-product .private-suggestions button { border-radius:var(--studio-pill); padding-inline:var(--space-4); text-align:center; }
+.folio-product .private-composer { padding-top:var(--space-2); background:var(--studio-paper); box-shadow:none; }
+.folio-product .private-composer>div>div { background:var(--studio-paper); padding:var(--space-2); border:1px solid var(--studio-control); border-radius:var(--studio-panel); box-shadow:var(--studio-shadow); align-items:center; }
+.folio-product .private-composer>div>div:focus-within { border-color:var(--studio-blue); box-shadow:0 0 0 4px var(--studio-wash); }
+.folio-product .private-composer textarea { border:0; outline:0; min-height:44px; line-height:1.5; padding:10px 12px; }
+.folio-product .folio-chat-page .folio-conversation,.folio-product .folio-chat-frame .folio-conversation { border-color:var(--studio-line); }
+.folio-product .folio-conversation :is(.folio-chat-compose,.folio-chat-footer) { background:var(--studio-paper); border-color:var(--studio-line); }
+.folio-product .folio-conversation .folio-chat-entry { align-items:center; }
+.folio-product .folio-chat-entry :is(textarea,input[role=combobox]) { background:var(--studio-paper); border-radius:var(--studio-panel); border-color:var(--studio-control); }
+.folio-product .folio-conversation .folio-chat-bubble:not(.folio-chat-bubble--question) { background:var(--studio-tint); color:var(--studio-ink); border:0; }
+.folio-product .booking-launch { padding-bottom:12px; }
+.folio-product .folio-conversation .booking-launch>button[data-slot=button]:not(:disabled) {
+  background:var(--folio-chat-accent); color:var(--folio-chat-on-accent); border-color:transparent;
+}
+.folio-product .folio-conversation .booking-launch>button[data-slot=button]:hover:not(:disabled) { box-shadow:var(--studio-float); }
+.folio-product .folio-conversation .booking-launch>button.folio-button--primary:not(:disabled) { box-shadow:0 0 0 4px color-mix(in srgb,var(--folio-chat-accent) 16%,transparent); }
+@media(max-width:760px) {
+  .folio-product .folio-shell[data-screen=chat] .app-legacy-content { padding:0; }
+  .folio-product .folio-shell[data-screen=chat] .app-legacy-content>div { border-radius:var(--studio-panel) var(--studio-panel) 0 0; border-bottom:none; }
+  .folio-product .private-chat-empty { padding-block:var(--space-6); }
+  .folio-product .private-chat-empty h2 { font-size:var(--text-lg); }
+  .folio-product .private-composer { padding:var(--space-3) var(--space-3) max(var(--space-3),env(safe-area-inset-bottom)); }
+  .folio-product :is(.knowledge-workspace>ul,.workspace-plan-options>section,.workspace-insight-gaps,.capture-editor-layout>form,.app-legacy-content .bg-card.rounded-xl) { padding:var(--space-4,16px); }
+  .folio-product .knowledge-workspace>ul { padding-block:0; }
+  .folio-product .knowledge-workspace>ul>li { padding-block:var(--space-4,16px); }
+  .folio-product .knowledge-workspace>ul>li>svg { display:none; }
+  .folio-product .workspace-page :is(input:not([type=checkbox],[type=radio]),textarea,select) { font-size:16px; }
+}
+@media(max-height:590px) {
+  .private-chat-empty .paper-wave { display:none; }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .paper-wave path { transition:transform 680ms var(--studio-ease); transform-origin:center; }
+  :is(.overview-mast,.auth-art,.private-chat-empty):hover .paper-wave path { transform:rotate(-4deg) scale(.96); }
+  :is(.overview-mast,.auth-art,.private-chat-empty):hover .paper-wave path:nth-child(n+18) { transition-delay:45ms; }
+  :is(.overview-mast,.auth-art,.private-chat-empty):hover .paper-wave path:nth-child(n+35) { transition-delay:90ms; }
+  :is(.overview-mast,.auth-art,.private-chat-empty):hover .paper-wave path:nth-child(n+52) { transition-delay:135ms; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .folio-product :is(.folio-button,.private-suggestions button,.booking-launch button,.app-navigation a,.ui-button,.paper-wave) { transition:none!important; animation:none!important; transform:none!important; }
+}

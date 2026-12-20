@@ -7,6 +7,8 @@ import './folio-colors.css'
 import './editorial.css'
 import './folio-tokens.css'
 import './workspace.css'
+import './styles/tokens.css'
+import './styles/studio.css'
 import '@/components/hosted/conversation.css'
 import { AppProviders } from '@/components/app-providers'
 
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en" className={geist.variable} style={{ colorScheme: 'light' }}>
-    <body className="font-sans antialiased">
+    <body className="folio-product font-sans antialiased">
       <AppProviders>{children}</AppProviders>
     </body>
   </html>

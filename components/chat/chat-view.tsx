@@ -1,5 +1,7 @@
 'use client'
 
+import { PaperWave } from '@/components/paper-wave'
+
 import Link from 'next/link'
 import { useDocuments } from '@/lib/documents-context'
 import { useChat } from '@/lib/chat-context'
@@ -28,6 +30,7 @@ export function ChatView() {
     <div ref={scrollArea} onScroll={event=>{const area=event.currentTarget;followsMessages.current=area.scrollHeight-area.scrollTop-area.clientHeight<80}} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-8">
       <div className="max-w-3xl mx-auto space-y-8">
         {!messages.length?<section className="private-chat-empty">
+          <PaperWave/>
           {!ready.length?<><h2>{processing?'Your file is processing':'Add a source to start'}</h2>{documentsLoading?<p role="status">Loading sources…</p>:processing?<p role="status">You can ask a question when it is ready.</p>:<Button asChild><Link href="/dashboard/knowledge">Open library</Link></Button>}</>:<><h2>What would you like to know?</h2><div className="private-suggestions" aria-label="Suggested questions">{['Summarize this information.','What are the key dates and requirements?'].map(question=><Button type="button" key={question} variant="outline" disabled={isMessageLoading} onClick={()=>void send(question).catch(()=>{})}>{question}</Button>)}</div></>}
         </section>:messages.map((message,index)=><ChatMessage key={message.id} message={message} pending={isMessageLoading&&message.role==='assistant'&&index===messages.length-1}/>)}
         {isMessageLoading&&!messages.length&&<p role="status">Loading conversation…</p>}
