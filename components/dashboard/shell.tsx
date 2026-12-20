@@ -27,9 +27,11 @@ import { useChat, type ChatSession } from '@/lib/chat-context'
 import { SystemScope, Button, Input, Field, Dialog, DialogTrigger, DialogContent, DialogHeader, DialogBody, DialogFooter, DialogClose, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, Toast, Tooltip } from '@/components/ui/system'
 import './shell.css'
 
+import { WhatsappLogoIcon } from '@phosphor-icons/react/dist/csr/WhatsappLogo'
+
 const groups = [
   { label:'Workspace', entries:[{title:'Overview',href:'/dashboard',icon:HouseIcon},{title:'Library',href:'/dashboard/knowledge',icon:BooksIcon},{title:'Inquiries',href:'/dashboard/leads',icon:TrayIcon},{title:'Appointments',href:'/dashboard/appointments',icon:CalendarDotsIcon}] },
-  { label:'Chatbot', entries:[{title:'Private chat',href:'/dashboard/chat',icon:ChatCircleIcon},{title:'Test & publish',href:'/dashboard/chatbot',icon:RocketLaunchIcon},{title:'Visitor questions',href:'/dashboard/chatbot/questions',icon:ChatCircleIcon},{title:'Insights',href:'/dashboard/insights',icon:ChartBarIcon}] },
+  { label:'Chatbot', entries:[{title:'Private chat',href:'/dashboard/chat',icon:ChatCircleIcon},{title:'Test & publish',href:'/dashboard/chatbot',icon:RocketLaunchIcon},{title:'WhatsApp',href:'/dashboard/whatsapp',icon:WhatsappLogoIcon},{title:'Visitor questions',href:'/dashboard/chatbot/questions',icon:ChatCircleIcon},{title:'Insights',href:'/dashboard/insights',icon:ChartBarIcon}] },
   { label:'Manage', entries:[{title:'Usage & plan',href:'/dashboard/usage',icon:GaugeIcon},{title:'Settings',href:'/dashboard/settings',icon:GearSixIcon}] },
 ]
 export function isWorkspaceRouteActive(path:string,href:string) {

@@ -211,6 +211,9 @@ export function PublishPanel({
           <Button asChild variant="outline">
             <Link href="/dashboard/chatbot/website">Add to a website</Link>
           </Button>
+          <Button asChild variant="outline">
+            <Link href="/dashboard/whatsapp">Set up WhatsApp</Link>
+          </Button>
           <Button asChild variant="ghost">
             <Link href="/dashboard/settings/appearance">Chat appearance</Link>
           </Button>

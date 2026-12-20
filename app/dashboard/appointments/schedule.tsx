@@ -86,7 +86,7 @@ export function Schedule() {
   }
   const pending = groups.Booked.filter(s => !s.contacted).length
   return <SystemScope className="appointments-page">
-    <PageHeader title="Appointments" description={pending ? pending + ' upcoming ' + (pending === 1 ? 'visitor needs' : 'visitors need') + ' meeting details.' : 'Manage bookings from your chat link and website.'}
+    <PageHeader title="Appointments" description={pending ? pending + ' upcoming ' + (pending === 1 ? 'visitor needs' : 'visitors need') + ' meeting details.' : 'Manage bookings from your chat link, website and WhatsApp.'}
       action={<Button variant="secondary" disabled={busy} onClick={() => void refresh()}><ArrowClockwiseIcon size={16}/>Refresh schedule</Button>} />
     <div className="agenda">
       {error && <p className="ui-error" role="alert">{error}</p>}
@@ -115,7 +115,7 @@ export function Schedule() {
                   <p>{localTime(s.starts_at)} · 30 min</p>
                   {s.email && <>
                     <p>{s.topic}</p>
-                    <p className="appointment-meta">{s.email} · {s.channel === 'widget_chat' ? 'Website' : 'Chat link'}</p>
+                    <p className="appointment-meta">{s.email} · {s.channel === 'whatsapp' ? 'WhatsApp' : s.channel === 'widget_chat' ? 'Website' : 'Chat link'}</p>
                   </>}
                 </div>
                 <div className="appointment-actions" data-booked={!!s.email}>

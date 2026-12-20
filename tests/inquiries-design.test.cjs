@@ -75,3 +75,11 @@ test('workspace navigation keeps existing aliases, exact home and distinct neste
  assert.doesNotMatch(html,/Product website|saswares.com\/products/)
  assert.equal((html.match(/<h1\b/g)||[]).length,1)
 })
+
+test('WhatsApp inquiries have a dedicated source and support follow-up filters',()=>{
+ const request={...leads[0],id:'wa',source_channel:'whatsapp'}
+ assert.equal(view.channelLabel(request.source_channel),'WhatsApp')
+ assert.equal(view.filterInquiries([...leads,request],'','pending','whatsapp').map(l=>l.id).join(','),'wa')
+ assert.equal(shell.isWorkspaceRouteActive('/dashboard/whatsapp','/dashboard/whatsapp'),true)
+ assert.equal(shell.isWorkspaceRouteActive('/dashboard/whatsapp','/dashboard/chatbot'),false)
+})
