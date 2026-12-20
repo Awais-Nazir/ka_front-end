@@ -1,0 +1,4 @@
+.folio-shell .inquiry-review-tools { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-3); padding:var(--space-3) var(--space-6); border-bottom:var(--rule) solid var(--border); min-height:0; background:var(--surface-muted); }
+.inquiry-review-tools .ui-select-trigger { width:192px; }
+.inquiry-review-tools p { font-size:var(--text-xs); color:var(--text-secondary); }
+@media(max-width:640px) { .folio-shell .inquiry-review-tools { padding:var(--space-3) var(--space-4); } .inquiry-review-tools p { width:100%; } }

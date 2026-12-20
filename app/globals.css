@@ -1,0 +1,198 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@theme inline {
+  --font-sans: var(--folio-body);
+  --font-mono: var(--folio-code);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface-1);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface-4);
+  --color-popover-foreground: var(--text);
+  --color-control: var(--surface-3);
+  --color-primary: var(--action);
+  --color-primary-foreground: var(--accent-contrast);
+  --color-secondary: var(--selection);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--selection);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--error-ink);
+  --color-destructive-foreground: var(--danger-contrast);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--focus-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: var(--folio-tight-radius);
+  --radius-md: var(--folio-control-radius);
+  --radius-lg: var(--folio-control-radius);
+  --radius-xl: var(--folio-panel-radius);
+  --radius-2xl: var(--folio-panel-radius);
+  --radius-3xl: var(--folio-overlay-radius);
+  --shadow-xs: 0 0 transparent;
+  --shadow-sm: 0 0 transparent;
+  --shadow-md: var(--folio-shadow);
+  --shadow-lg: var(--folio-shadow);
+  --shadow-xl: var(--folio-shadow);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * { border-color: var(--divider); }
+  html { scroll-behavior: smooth; color-scheme: light; }
+  body { background: var(--bg); color: var(--text); }
+  a, button { -webkit-tap-highlight-color: transparent; }
+  button:enabled, [role='button'] { cursor: pointer; }
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  :where(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
+  ::selection { background: var(--selection); color: var(--text); }
+}
+
+/* Shared state roles also apply to controls in workspace forms and Radix portals. */
+@layer components {
+  .folio-button {
+    --button-fill: transparent;
+    --button-ink: var(--text);
+    --button-edge: transparent;
+    --button-hover: var(--selection);
+    --button-pressed: var(--selection-pressed);
+    background: var(--button-fill);
+    color: var(--button-ink);
+    border: 1px solid var(--button-edge);
+    transition: background-color var(--folio-transition), border-color var(--folio-transition), color var(--folio-transition);
+  }
+  .folio-button--primary {
+    --button-fill: var(--action);
+    --button-ink: var(--accent-contrast);
+    --button-hover: var(--action-hover);
+    --button-pressed: var(--action-pressed);
+  }
+  .folio-button--destructive {
+    --button-fill: var(--danger);
+    --button-ink: var(--danger-contrast);
+    --button-edge: var(--error-edge);
+    --button-hover: var(--danger-hover);
+    --button-pressed: var(--danger-pressed);
+  }
+  .folio-button--ghost {
+    --button-fill: transparent;
+    --button-edge: transparent;
+    --button-hover: var(--surface-2);
+  }
+  .folio-button--danger-outline {
+    --button-ink: var(--danger);
+    --button-fill: var(--surface-3);
+    --button-edge: var(--error-edge);
+    --button-hover: var(--error-bg);
+    --button-pressed: var(--error-bg);
+  }
+  .folio-button--outline {
+    --button-fill: var(--surface-1);
+    --button-edge: var(--border);
+  }
+  .folio-button--secondary {
+    --button-fill: var(--selection);
+    --button-edge: var(--border);
+    --button-hover: var(--selection-pressed);
+    --button-pressed: var(--surface-2);
+  }
+  .folio-button--link { --button-ink: var(--action); }
+  .folio-button:where(:hover):not(:disabled, [aria-disabled='true']) { background: var(--button-hover); }
+  .folio-button:where(:active):not(:disabled, [aria-disabled='true']) { background: var(--button-pressed); }
+  .folio-button:is(:disabled, [aria-disabled='true']) {
+    background: var(--disabled);
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    cursor: not-allowed;
+    opacity: 1;
+  }
+  .folio-button[aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
+    --button-fill: var(--action);
+    --button-ink: var(--accent-contrast);
+    --button-edge: transparent;
+    --button-hover: var(--action-hover);
+    --button-pressed: var(--action-pressed);
+  }
+}
+
+:is([data-slot='input'], [data-slot='textarea'], .folio-field) {
+  background-color: var(--surface-3);
+  color: var(--text);
+  border-color: var(--border);
+  transition: background-color var(--folio-transition), border-color var(--folio-transition);
+}
+:is([data-slot='input'], [data-slot='textarea'], .folio-field):hover:enabled {
+  border-color: var(--action);
+}
+:is(input, textarea, select)[aria-invalid='true'] { border-color: var(--error-edge); }
+:is([data-slot='input'], [data-slot='textarea'], .folio-field):disabled {
+  background: var(--disabled);
+  color: var(--disabled-ink);
+  opacity: 1;
+}
+:is([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'], [data-slot='sheet-overlay'], [data-slot='drawer-overlay']) {
+  background: var(--overlay-scrim);
+}
+:is([data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='sheet-content'],
+    [data-slot='popover-content'], [data-slot='dropdown-menu-content'], [data-slot='select-content'], [data-slot='drawer-content']) {
+  background: var(--surface-4);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: var(--folio-shadow);
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  --normal-bg: var(--surface-4);
+  --normal-text: var(--text);
+  --normal-border: var(--border);
+  box-shadow: var(--folio-shadow);
+}
+[data-sonner-toaster] [data-sonner-toast][data-type='success'] {
+  background: var(--success-bg);
+  color: var(--success-ink);
+  border-color: var(--success-edge);
+}
+[data-sonner-toaster] [data-sonner-toast][data-type='error'] {
+  background: var(--error-bg);
+  color: var(--error-ink);
+  border-color: var(--error-edge);
+}
+
+.folio-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: .125rem var(--space-2);
+  border: 1px solid var(--status-edge);
+  border-radius: var(--folio-pill-radius);
+  background: var(--status-bg);
+  color: var(--status-ink);
+  font-weight: var(--weight-label);
+}
+.folio-status[data-tone='success'] { --status-edge: var(--success-edge); --status-bg: var(--success-bg); --status-ink: var(--success-ink); }
+.folio-status[data-tone='warning'] { --status-edge: var(--warning-edge); --status-bg: var(--warning-bg); --status-ink: var(--warning-ink); }
+.folio-status[data-tone='error'] { --status-edge: var(--error-edge); --status-bg: var(--error-bg); --status-ink: var(--error-ink); }
+.folio-status[data-tone='info'] { --status-edge: var(--info-edge); --status-bg: var(--info-bg); --status-ink: var(--info-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

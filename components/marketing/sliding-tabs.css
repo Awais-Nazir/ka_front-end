@@ -1,0 +1,31 @@
+.folio-sliding-tabs-list {
+  position: relative;
+}
+
+.folio-sliding-tabs-list > [data-slot='tabs-trigger'] {
+  position: relative;
+  z-index: 1;
+}
+
+.folio-tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 6px;
+  background: var(--sliding-tab-fill, var(--action));
+  pointer-events: none;
+  transition: transform var(--folio-motion-detail-duration) var(--folio-motion-ease),
+    width var(--folio-motion-detail-duration) var(--folio-motion-ease);
+}
+
+.folio-sliding-tabs-list[data-indicator-ready='true'] > [data-slot='tabs-trigger'][data-state='active'],
+.folio-sliding-tabs-list[data-indicator-ready='true'] > [data-slot='tabs-trigger'][data-state='active']:hover {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folio-tab-indicator {
+    transition: none;
+  }
+}

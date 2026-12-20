@@ -1,0 +1,44 @@
+.folio-device-phone {
+  display: grid;
+  justify-self: center;
+  width: min(100%, 222px);
+  aspect-ratio: 10 / 19;
+  padding: 5px;
+  border: 1px solid var(--device-phone-frame-border);
+  border-radius: var(--folio-overlay-radius);
+  background: var(--device-phone-frame-background);
+  font-size: 14px;
+}
+
+.folio-device-phone-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 32px clamp(9px, 1.2vw, 14px) 28px;
+  border-radius: var(--folio-panel-radius);
+  background: var(--device-screen-background);
+}
+
+.folio-device-phone-screen::before,
+.folio-device-phone-screen::after {
+  position: absolute;
+  inset-inline: 0;
+  width: 34px;
+  height: 9px;
+  margin-inline: auto;
+  border-radius: var(--folio-pill-radius);
+  background: var(--device-phone-frame-background);
+  content: '';
+}
+
+.folio-device-phone-screen::before { top: 8px; }
+.folio-device-phone-screen::after { bottom: 8px; width: 42%; height: 4px; background: var(--device-home-indicator); }
+
+.folio-device-laptop { position: relative; min-width: 0; }
+.folio-device-laptop-screen { margin-inline: 4%; padding: 7px 7px 9px; border: 1px solid var(--device-laptop-screen-border); border-radius: var(--folio-panel-radius) var(--folio-panel-radius) var(--folio-tight-radius) var(--folio-tight-radius); background: var(--device-laptop-screen-background); }
+.folio-device-laptop-screen::before { display: block; width: 5px; height: 5px; margin: -3px auto 4px; border-radius: var(--folio-pill-radius); background: var(--device-laptop-camera-highlight); content: ''; }
+
+.folio-device-laptop-base { position: relative; display: block; height: clamp(12px, 1.4vw, 18px); border-radius: 0 0 var(--folio-overlay-radius) var(--folio-overlay-radius); background: var(--device-laptop-base-face); }
+.folio-device-laptop-base::before { display: block; width: 19%; height: 5px; margin-inline: auto; border-radius: 0 0 var(--folio-control-radius) var(--folio-control-radius); background: var(--device-laptop-notch-top); content: ''; }

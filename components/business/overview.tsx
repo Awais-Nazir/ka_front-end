@@ -1,0 +1,20 @@
+'use client'
+import Link from 'next/link'
+import { useEffect,useState } from 'react'
+import { ArrowRight, Inbox, ChevronRight, BookOpen } from 'lucide-react'
+import { useBusiness } from '@/lib/business'
+import { useApiClient } from '@/lib/auth-context'
+import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/dashboard/page-header'
+type Lead={id:string;name:string;message?:string;created_at:string;needs_follow_up:boolean}
+export function BusinessOverview(){
+ const {state,loading,error,refresh}=useBusiness();const api=useApiClient();const [leads,setLeads]=useState<Lead[]>();const [leadError,setLeadError]=useState(false);const [version,setVersion]=useState(0)
+ useEffect(()=>{const controller=new AbortController();setLeadError(false);void api.get<Lead[]>('/bot/leads',{timeout:10000,signal:controller.signal}).then(({data})=>setLeads(data)).catch(()=>{if(!controller.signal.aborted)setLeadError(true)});return()=>controller.abort()},[api,version])
+ const pending=leads?.filter(l=>l.needs_follow_up)
+ return <div className="workspace-page"><PageHeader title={state?.profile?.name||'Overview'} actions={<Button asChild variant="outline"><Link href="/dashboard/chatbot">Test & publish<ArrowRight size={16}/></Link></Button>}/>{loading?<div className="workspace-state" role="status">Loading your workspace…</div>:error?<div className="workspace-alert" role="alert"><p>{error}</p><Button variant="outline" onClick={()=>void refresh()}>Try again</Button></div>:state&&<>
+ {!state.setup.completed_at&&<section className="workspace-next"><div><h2>Finish setting up your business</h2><p>{!state.setup.business_saved?'Add your business details.':!state.setup.ready_sources?'Add your first knowledge source.':!state.setup.answer_tested?'Test an answer before sharing.':'Choose where customers will find your assistant.'}</p></div><Button asChild><Link href="/onboarding">Continue setup<ArrowRight size={16}/></Link></Button></section>}
+ <dl className="workspace-stats"><div><dt>Ready sources</dt><dd>{state.setup.ready_sources}</dd></div><div><dt>Customer sources</dt><dd>{state.setup.selected_sources}</dd></div><div><dt>Assistant</dt><dd><Link href="/dashboard/chatbot">{state.setup.published?'Published':'Draft'}<ArrowRight size={14} className="inline ml-2"/></Link></dd></div></dl>
+ <section><div className="workspace-section-title"><h2>Needs follow-up{pending&&!leadError?` · ${pending.length}`:''}</h2><Link href="/dashboard/leads?status=pending">Open inbox<ArrowRight size={15}/></Link></div>{leadError?<div className="workspace-alert" role="alert"><p>Couldn’t load inquiries.</p><Button variant="outline" onClick={()=>setVersion(v=>v+1)}>Try again</Button></div>:!pending?<p role="status">Loading inquiries…</p>:pending.length?<><div className="workspace-overview-queue">{pending.slice(0,5).map(l=><Link key={l.id} href={`/dashboard/leads?status=pending&lead=${encodeURIComponent(l.id)}`}><Inbox size={19} aria-hidden="true"/><div><strong>{l.name||'Visitor request'}</strong><p dir="auto">{l.message||'Contact details submitted for follow-up'}</p></div><time dateTime={l.created_at}>{new Date(l.created_at).toLocaleDateString()}</time><ChevronRight size={16}/></Link>)}</div><p className="workspace-caption mt-3">Latest 100 retained inquiries. Open a request to see its expiry date.</p></>:<div className="workspace-state"><Inbox size={28} aria-hidden="true"/><h3>No inquiries waiting</h3><p>Visitors who choose to leave their details will appear here.</p><Button asChild variant="outline"><Link href="/dashboard/leads/settings">Configure capture form</Link></Button></div>}</section>
+ <section><div className="workspace-section-title"><h2>Keep your answers useful</h2><Link href="/dashboard/knowledge">Open library<ArrowRight size={15}/></Link></div><div className="workspace-actions"><Button asChild variant="outline"><Link href="/dashboard/knowledge"><BookOpen size={16}/>Review sources</Link></Button><Button asChild variant="ghost"><Link href="/dashboard/chatbot/questions">Review visitor questions<ArrowRight size={15}/></Link></Button></div></section></>}
+ </div>
+}
