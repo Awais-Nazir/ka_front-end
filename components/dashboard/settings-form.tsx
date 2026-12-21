@@ -22,7 +22,7 @@ export function SettingsForm() {
         <h2 className="text-lg font-semibold">Chat appearance</h2>
         <p className="text-sm text-muted-foreground">Set the greeting, fallback, and theme for both public chats.</p>
       </div>
-      <Button asChild><Link href="/dashboard/settings/appearance">Edit chat appearance</Link></Button>
+      <Button asChild variant="outline"><Link href="/dashboard/settings/appearance">Edit chat appearance</Link></Button>
     </section>
     <section className={'workspace-settings-section space-y-3'}>
       <h2 className="text-lg font-semibold">Account</h2>

@@ -86,8 +86,8 @@ export function Schedule() {
   }
   const pending = groups.Booked.filter(s => !s.contacted).length
   return <SystemScope className="appointments-page">
-    <PageHeader title="Appointments" description={pending ? pending + ' upcoming ' + (pending === 1 ? 'visitor needs' : 'visitors need') + ' meeting details.' : 'Manage bookings from your chat link, website and WhatsApp.'}
-      action={<Button variant="secondary" disabled={busy} onClick={() => void refresh()}><ArrowClockwiseIcon size={16}/>Refresh schedule</Button>} />
+    <PageHeader title="Appointments" description={pending ? pending + ' upcoming ' + (pending === 1 ? 'visitor needs' : 'visitors need') + ' meeting details.' : undefined}
+      action={<Button variant="secondary" disabled={busy} onClick={() => void refresh()}><ArrowClockwiseIcon size={16}/>Refresh</Button>} />
     <div className="agenda">
       {error && <p className="ui-error" role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
@@ -126,7 +126,7 @@ export function Schedule() {
                     })}>{s.contacted ? 'Undo contact' : 'Mark contacted'}</Button>
                     <Button asChild variant="tertiary" size="icon" title="Add to calendar"><a aria-label="Add to calendar" href={calendarFile(s)} download="appointment.ics"><CalendarPlusIcon size={18}/></a></Button>
                   </>}
-                  <Button variant="tertiary" size={s.email ? 'icon' : 'default'} title={s.email ? 'Delete booking' : 'Remove time'} aria-label={s.email ? 'Delete booking' : 'Remove time'} disabled={busy} onClick={() => setRemoving(s)}>
+                  <Button className="danger-action" variant="tertiary" size={s.email ? 'icon' : 'default'} title={s.email ? 'Delete booking' : 'Remove time'} aria-label={s.email ? 'Delete booking' : 'Remove time'} disabled={busy} onClick={() => setRemoving(s)}>
                     <TrashIcon size={18}/>{!s.email && 'Remove time'}
                   </Button>
                 </div>

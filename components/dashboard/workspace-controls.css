@@ -1,0 +1,125 @@
+/* Limit compact controls to the signed-in workspace. */
+.folio-product .folio-shell {
+  --work-control: 40px;
+  --work-gap: 16px;
+}
+.folio-product .folio-shell .app-topbar {
+  min-height: 64px;
+  padding: 10px max(32px, calc((100% - var(--content-width)) / 2 + 32px));
+  border-bottom: 1px solid var(--studio-line);
+  gap: 12px;
+}
+.folio-shell .app-topbar-leading { flex: 1; }
+.folio-shell .app-workspace-name { min-width: 0; }
+.folio-shell .app-workspace-name a { color: var(--studio-muted); font-size: 14px; white-space: nowrap; }
+.folio-shell .app-workspace-name a:hover { color: var(--studio-blue); text-decoration: underline; }
+.app-workspace-name a::after { content: "/"; display: inline-block; color: var(--studio-control); margin-left: 12px; }
+.folio-shell .app-workspace-name h1 { font-size: 20px; line-height: 1.2; letter-spacing: -.035em; font-weight: 650; }
+.workspace-actions, .source-actions, .inbox-status, .inbox-status a { display: flex; align-items: center; gap: 8px; }
+.workspace-actions:empty, .library-upload-actions:not(:has(button,p)) { display: none; }
+.folio-product .folio-shell :is(.ui-button,.folio-button):not(.folio-chat-send) {
+  min-height: var(--work-control);
+  font-size: 14px;
+  padding-block: 7px;
+}
+.folio-product .folio-shell .ui-button[data-size=icon] { width: var(--work-control); }
+.folio-product .folio-shell .ui-button.danger-action[data-variant] { color: var(--danger,#b42318); }
+.folio-product .folio-shell .ui-button.danger-action:hover { background: #fff1f0; }
+.folio-shell .app-account .app-avatar { width: 32px; height: 32px; }
+.folio-product .folio-shell .app-topbar .app-account[data-variant] { padding-block: 4px; }
+.folio-shell .app-navigation .wa-brand { width: 21px; height: 21px; }
+.folio-product .folio-shell .app-main :is(.workspace-page,.agenda,.wa-layout,.overview-content,.inquiries-content) {
+  padding: var(--work-gap) 32px 32px;
+  gap: var(--work-gap);
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+.folio-shell .workspace-context { font-size: 14px; color: var(--studio-muted); }
+.folio-shell .appointments-page > .workspace-context {
+  max-width: var(--content-width);
+  margin: auto;
+  padding: 12px 32px 0;
+}
+.folio-shell .app-main .ui-filter-bar { padding: 12px 0; margin: 0; }
+.folio-shell .knowledge-workspace .ui-filter-bar { border: 0; padding: 0; }
+.folio-shell .ui-filter-controls label {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+.folio-shell .ui-filter-controls :is(.ui-filter-search>div,.ui-select-trigger) { margin-top: 0; }
+.folio-product .folio-shell .app-main .ui-filter-bar :is(input,.ui-select-trigger) {
+  height: var(--work-control);
+  min-height: var(--work-control);
+  border: 1px solid var(--studio-control);
+  border-radius: 11px;
+  background: var(--studio-paper);
+  font-size: 14px;
+}
+.folio-product .folio-shell .app-main .ui-filter-search input[type=search] { padding-inline-start: 36px; }
+.folio-shell .ui-filter-search { max-width: 460px; }
+.folio-shell .ui-filter-summary { margin-top: 8px; justify-content: flex-start; }
+.folio-shell .ui-filter-summary p { font-size: 13px; }
+.folio-product .folio-shell .knowledge-workspace .source-list {
+  padding: 0 20px; margin: 14px 0 0; list-style: none;
+}
+.folio-product .folio-shell .source-list > li {
+  display: grid; grid-template-columns: 40px minmax(0,1fr) 126px 165px 196px;
+  padding: 16px 0; align-items: center; gap: 12px; border-bottom: 1px solid var(--studio-line);
+}
+.folio-shell .source-list > li:last-child { border-bottom: 0; }
+.folio-shell .source-list .ui-badge { justify-self: start; }
+.source-actions { justify-content: flex-end; }
+.source-name, .source-name button { overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+.folio-shell .source-name h3 button { text-decoration: none; color: var(--studio-ink); font-weight: 600; cursor: pointer; }
+.folio-shell .source-name h3 button:hover { color: var(--studio-blue); text-decoration: underline; }
+.source-name p, .source-access, .inbox-status a { color: var(--studio-muted); font-size: 13px; }
+.inbox-status { flex-wrap: wrap; }
+.inbox-status a { margin-left: auto; }
+.folio-product .folio-shell .inbox-status .ui-button[aria-pressed=true] { background: var(--studio-wash); color: var(--studio-hover); }
+.folio-product .folio-shell .inquiries-toolbar { padding: 10px 20px; align-items: center; }
+.folio-shell .inquiries-toolbar .ui-help { font-size: 13px; }
+.folio-shell .inquiries-filter-wrap { padding: 0 20px; }
+@media(max-width: 960px) {
+  .folio-product .folio-shell .source-list > li { grid-template-columns: auto 1fr auto; gap: 6px 12px; }
+  .source-list .source-name { grid-column: 1 / 3; }
+  .source-list li > svg { display: none; }
+  .source-actions { grid-area: 1 / 3 / 3 / 4; }
+  .folio-shell .app-account-name { display:none; }
+}
+@media(max-width: 767px) {
+  .folio-product .folio-shell { --work-control:44px; }
+  .folio-product .folio-shell .app-topbar { padding: 8px 12px; gap: 6px; flex-wrap:wrap; min-height: 60px; }
+  .folio-shell .app-topbar-leading { flex: 1 0 auto; }
+  .folio-shell .app-workspace-name a { display:none; }
+  .folio-shell .app-workspace-name h1 { font-size:18px; }
+  .folio-shell .app-topbar .app-account > svg { display:none; }
+  .folio-product .folio-shell .app-topbar .app-account[data-variant] { padding: 4px; }
+  .folio-product .folio-shell .app-main :is(.workspace-page,.agenda,.wa-layout,.overview-content,.inquiries-content) { padding: 14px; }
+  .folio-product .folio-shell .app-main .ui-filter-bar input { font-size: 16px; }
+  .folio-shell .ui-filter-select { width:100%; }
+  .inbox-status { gap: 4px; }
+  .inbox-status a { margin-left:0; }
+  .inquiries-page[data-detail=true] .inbox-status { display:none; }
+  .folio-product .folio-shell .inbox-status .ui-button { font-size:13px; padding-inline:6px; }
+  .folio-product .folio-shell .inquiries-toolbar { flex-direction: column; align-items:flex-start; padding:12px; gap:6px; }
+  .folio-shell .inquiries-filter-wrap { padding-inline:12px; }
+}
+@media(max-width: 560px) {
+  .folio-product .folio-shell .knowledge-workspace .source-list { padding-inline:14px; }
+  .folio-product .folio-shell .source-list > li { grid-template-columns:auto minmax(0,1fr); }
+  .source-actions { grid-area: auto / 1 / auto / -1; justify-content:space-between; }
+  .folio-shell .workspace-actions .ui-button { padding-inline:10px; }
+}
+
+.folio-product .folio-shell .source-list.inline-controls {
+  background: var(--studio-paper);
+}
+.folio-shell .app-topbar-leading { min-width: 0; }
+@media(max-width: 767px) {
+  .folio-shell .workspace-actions:has(> :nth-child(2)) { order:3; width:100%; }
+  .folio-shell .app-topbar-leading { flex-basis:auto; }
+  .folio-shell .app-workspace-name a:not(:first-child) { display:inline; font-size:13px; }
+  .folio-shell .ui-filter-controls:has(.ui-filter-toggle) > .ui-button:last-child { flex-basis:100%; }
+  .folio-shell .app-main .inquiries-toolbar { flex-direction:row; align-items:center; }
+}
+
+@media(min-width:768px) { .folio-shell .app-main .workspace-back { display:none; } }

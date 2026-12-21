@@ -10,7 +10,7 @@ export function ChatWorkspace() {
   return <div className="flex h-full min-h-0 flex-col">
     <header className="thread-header">
       <MessagesSquare size={17}/>
-      <h1>Private chat</h1>{session&&<span className="thread-topic" title={session.title}>{session.title}</span>}
+      {!session&&<span>New conversation</span>}{session&&<span className="thread-topic" title={session.title}>{session.title}</span>}
     </header>
     <ChatView/>
   </div>

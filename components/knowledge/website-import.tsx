@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Globe } from 'lucide-react'
+
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -11,9 +11,9 @@ import { handleApiError } from '@/lib/api'
 import { notifyUsageChanged } from '@/lib/usage'
 
 interface Preview { title:string;text:string;url:string;preview_token:string }
-export function WebsiteImport({onSaved}:{onSaved:()=>void}){
+export function WebsiteImport({open,setOpen,onSaved}:{open:boolean;setOpen:(open:boolean)=>void;onSaved:()=>void}){
   const api=useApiClient()
-  const [open,setOpen]=useState(false)
+
   const [url,setUrl]=useState('')
   const [preview,setPreview]=useState<Preview>()
   const [busy,setBusy]=useState(false)
@@ -33,7 +33,7 @@ export function WebsiteImport({onSaved}:{onSaved:()=>void}){
     }catch(cause){setError(handleApiError(cause).message)}
     finally{setBusy(false)}
   }
-  return <><Button variant="outline" onClick={()=>setOpen(true)}><Globe size={16}/>Add web page</Button><Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>Add a web page</DialogTitle><DialogDescription>Add a public page you own or have permission to use.</DialogDescription></DialogHeader>
+  return <><Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>Add a web page</DialogTitle><DialogDescription>Add a public page you own or have permission to use.</DialogDescription></DialogHeader>
     <form onSubmit={fetchPage} className="space-y-3"><Label htmlFor="import-url">Page URL</Label><Input id="import-url" type="url" value={url} maxLength={2048} onChange={e=>setUrl(e.target.value)} placeholder="https://example.edu.pk/admissions" required/><Button type="submit" variant="outline" disabled={busy}>{busy?'Working…':'Check page'}</Button></form>
 
     {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}

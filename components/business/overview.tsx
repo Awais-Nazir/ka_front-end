@@ -1,5 +1,6 @@
 'use client'
 
+import { HeaderActions } from '@/components/ui/system'
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowRightIcon } from '@phosphor-icons/react/dist/csr/ArrowRight'
@@ -61,11 +62,10 @@ export function BusinessOverview() {
       <header className="overview-mast">
         <div>
           <p className="overview-kicker">Business overview</p>
-          <h1>{state?.profile?.name || 'Your workspace'}{!/[.!?]$/.test(state?.profile?.name || '') && <span aria-hidden="true">.</span>}</h1>
-          <div className="overview-buttons">
+          <h2>{state?.profile?.name || 'Your workspace'}</h2>
+          <HeaderActions>
             <Button asChild><Link href="/dashboard/chatbot">Test &amp; publish <ArrowRightIcon size={16}/></Link></Button>
-            <Button asChild variant="secondary"><Link href="/dashboard/knowledge"><BooksIcon size={16}/>Open library</Link></Button>
-          </div>
+            </HeaderActions>
         </div>
         <PaperWave/>
       </header>
@@ -79,7 +79,7 @@ export function BusinessOverview() {
         </Card>}
         <div className="overview-metrics">
           <Link href="/dashboard/knowledge"><BooksIcon/><span>Ready sources</span><strong>{setup.ready_sources}</strong></Link>
-          <Link href="/dashboard/chatbot"><GlobeIcon/><span>Customer sources</span><strong>{setup.selected_sources}</strong></Link>
+          <Link href="/dashboard/chatbot"><GlobeIcon/><span>Selected for visitors</span><strong>{setup.selected_sources}</strong></Link>
           <Link href="/dashboard/chatbot"><ChatCircleIcon/><span>Assistant</span><Badge tone={setup.published ? 'success' : 'neutral'}>{setup.published ? 'Published' : 'Draft'}</Badge></Link>
         </div>
         <div className="overview-lists">

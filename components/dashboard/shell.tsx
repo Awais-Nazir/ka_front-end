@@ -25,13 +25,16 @@ import { FolioMark } from '@/components/brand'
 import { useAuth } from '@/lib/auth-context'
 import { useChat, type ChatSession } from '@/lib/chat-context'
 import { SystemScope, Button, Input, Field, Dialog, DialogTrigger, DialogContent, DialogHeader, DialogBody, DialogFooter, DialogClose, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, Toast, Tooltip } from '@/components/ui/system'
+import { HeaderSlot } from '@/components/ui/system'
+import { ChatsIcon } from '@phosphor-icons/react/dist/csr/Chats'
 import './shell.css'
+import './workspace-controls.css'
 
-import { WhatsappLogoIcon } from '@phosphor-icons/react/dist/csr/WhatsappLogo'
+import { WhatsAppMark as WhatsappLogoIcon } from '@/components/ui/system'
 
 const groups = [
   { label:'Workspace', entries:[{title:'Overview',href:'/dashboard',icon:HouseIcon},{title:'Library',href:'/dashboard/knowledge',icon:BooksIcon},{title:'Inquiries',href:'/dashboard/leads',icon:TrayIcon},{title:'Appointments',href:'/dashboard/appointments',icon:CalendarDotsIcon}] },
-  { label:'Chatbot', entries:[{title:'Private chat',href:'/dashboard/chat',icon:ChatCircleIcon},{title:'Test & publish',href:'/dashboard/chatbot',icon:RocketLaunchIcon},{title:'WhatsApp',href:'/dashboard/whatsapp',icon:WhatsappLogoIcon},{title:'Visitor questions',href:'/dashboard/chatbot/questions',icon:ChatCircleIcon},{title:'Insights',href:'/dashboard/insights',icon:ChartBarIcon}] },
+  { label:'Chatbot', entries:[{title:'Private chat',href:'/dashboard/chat',icon:ChatCircleIcon},{title:'Test & publish',href:'/dashboard/chatbot',icon:RocketLaunchIcon},{title:'WhatsApp',href:'/dashboard/whatsapp',icon:WhatsappLogoIcon},{title:'Visitor questions',href:'/dashboard/chatbot/questions',icon:ChatsIcon},{title:'Insights',href:'/dashboard/insights',icon:ChartBarIcon}] },
   { label:'Manage', entries:[{title:'Usage & plan',href:'/dashboard/usage',icon:GaugeIcon},{title:'Settings',href:'/dashboard/settings',icon:GearSixIcon}] },
 ]
 export function isWorkspaceRouteActive(path:string,href:string) {
@@ -43,6 +46,18 @@ export function isWorkspaceRouteActive(path:string,href:string) {
 
 /** Presentation shared with the fictional review screen; no auth or API calls here. */
 export function WorkspaceFrame({children,path,name='Account',onSignOut,chatTools,banners,preview=false}:{children:ReactNode;path:string;name?:string;onSignOut:()=>Promise<void>;chatTools?:(close:()=>void)=>ReactNode;banners?:ReactNode;preview?:boolean}) {
+  const [slot,setSlot]=useState<HTMLDivElement|null>(null)
+  const section=groups.flatMap(group=>group.entries).find(item=>isWorkspaceRouteActive(path,item.href))
+  const nested:Record<string,string>={
+    '/dashboard/leads/settings':'Form settings',
+    '/dashboard/settings/business':'Business details',
+    '/dashboard/settings/appearance':'Chat appearance',
+    '/dashboard/settings/security':'Account security',
+    '/dashboard/chatbot/website':'Website widget',
+    '/dashboard/upgrade':'Upgrade',
+  }
+  const title=nested[path] || section?.title || 'Workspace'
+  const parent=path==='/dashboard/upgrade'?{title:'Usage & plan',href:'/dashboard/usage'}:section
   const [collapsed,setCollapsed]=useState(false)
   const [mobile,setMobile]=useState(false)
   const [confirm,setConfirm]=useState(false)
@@ -58,8 +73,12 @@ export function WorkspaceFrame({children,path,name='Account',onSignOut,chatTools
   return <div className="folio-shell" data-screen={path.split('/')[2] || 'overview'} data-collapsed={collapsed}>
     <a href="#workspace-main" className="app-skip">Skip to content</a>
     <SystemScope className="app-sidebar"><div className="app-sidebar-top"><Link href={preview?'#workspace-preview':'/dashboard'} className="app-brand" aria-label="Folio home"><FolioMark size={24}/><span>Folio</span></Link><Tooltip content={collapsed?'Expand sidebar':'Collapse sidebar'}><Button variant="tertiary" size="icon" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={toggle}><SidebarSimpleIcon size={18} aria-hidden="true"/></Button></Tooltip></div><div className="app-sidebar-scroll">{links(collapsed)}{!collapsed&&chatTools?.(()=>{})}</div></SystemScope>
-    <div className="app-body"><SystemScope className="app-topbar"><div className="app-topbar-leading"><Dialog open={mobile} onOpenChange={setMobile}><DialogTrigger asChild><Button variant="tertiary" size="icon" className="app-mobile-menu" aria-label="Open navigation"><ListIcon size={20} aria-hidden="true"/></Button></DialogTrigger><DialogContent className="app-mobile-drawer"><DialogHeader title="Workspace" description="Navigate your Folio workspace."/><DialogBody>{links()}{chatTools?.(()=>setMobile(false))}</DialogBody></DialogContent></Dialog><span className="app-workspace-name"><span>Folio</span><span aria-hidden="true">/</span>{groups.flatMap(group=>group.entries).find(item=>isWorkspaceRouteActive(path,item.href))?.title ?? 'Workspace'}</span>{preview&&<span className="app-preview-label">Example data</span>}</div><DropdownMenu><DropdownMenuTrigger asChild><Button variant="tertiary" className="app-account" aria-label={`Account: ${name}`}><span className="app-avatar" aria-hidden="true">{name.slice(0,1).toUpperCase()}</span><span className="app-account-name">{name}</span><CaretDownIcon size={14} aria-hidden="true"/></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem asChild><Link href={preview?'#workspace-preview':'/dashboard/settings'}><GearSixIcon size={16} aria-hidden="true"/>Account settings</Link></DropdownMenuItem><DropdownMenuSeparator/><DropdownMenuItem onSelect={()=>{setError('');setConfirm(true)}}><SignOutIcon size={16} aria-hidden="true"/>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></SystemScope>
-    {banners}<main id="workspace-main" className="app-main" tabIndex={-1}>{children}</main></div>
+    <div className="app-body"><SystemScope className="app-topbar"><div className="app-topbar-leading"><Dialog open={mobile} onOpenChange={setMobile}><DialogTrigger asChild><Button variant="tertiary" size="icon" className="app-mobile-menu" aria-label="Open navigation"><ListIcon size={20} aria-hidden="true"/></Button></DialogTrigger><DialogContent className="app-mobile-drawer"><DialogHeader title="Workspace" description="Navigate your Folio workspace."/><DialogBody>{links()}{chatTools?.(()=>setMobile(false))}</DialogBody></DialogContent></Dialog><nav className="app-workspace-name" aria-label="Breadcrumb">
+      {path!=='/dashboard'&&<Link href={preview?'#workspace-preview':'/dashboard'}>Folio</Link>}
+      {nested[path]&&parent&&<Link href={preview?'#workspace-preview':parent.href}>{parent.title}</Link>}
+      <h1 aria-current="page">{title}</h1>
+    </nav>{preview&&<span className="app-preview-label">Example data</span>}</div><div className="workspace-actions" ref={setSlot}/><DropdownMenu><DropdownMenuTrigger asChild><Button variant="tertiary" className="app-account" aria-label={`Account: ${name}`}><span className="app-avatar" aria-hidden="true">{name.slice(0,1).toUpperCase()}</span><span className="app-account-name">{name}</span><CaretDownIcon size={14} aria-hidden="true"/></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem asChild><Link href={preview?'#workspace-preview':'/dashboard/settings'}><GearSixIcon size={16} aria-hidden="true"/>Account settings</Link></DropdownMenuItem><DropdownMenuSeparator/><DropdownMenuItem onSelect={()=>{setError('');setConfirm(true)}}><SignOutIcon size={16} aria-hidden="true"/>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></SystemScope>
+    {banners}<main id="workspace-main" className="app-main" tabIndex={-1}><HeaderSlot.Provider value={slot}>{children}</HeaderSlot.Provider></main></div>
     <Dialog open={confirm} onOpenChange={value=>{if(!busy)setConfirm(value)}}><DialogContent closeDisabled={busy} size="small"><DialogHeader title="Sign out of Folio?" description="You will need to sign in to open your workspace again."/>{error&&<DialogBody><p role="alert" className="ui-error">{error}</p></DialogBody>}<DialogFooter><DialogClose asChild><Button variant="secondary" disabled={busy}>Stay signed in</Button></DialogClose><Button loading={busy} onClick={()=>void signOut()}><SignOutIcon size={16} aria-hidden="true"/>Sign out</Button></DialogFooter></DialogContent></Dialog>
   </div>
 }

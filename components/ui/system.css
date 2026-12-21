@@ -148,3 +148,5 @@
  .ui-filter-bar[data-compact-mobile="true"] .ui-filter-extra { display:none; }
  .ui-filter-bar[data-compact-mobile="true"] .ui-filter-extra[data-expanded="true"] { display:flex; flex-wrap:wrap; gap:var(--space-3); flex-basis:100%; }
 }
+
+.folio-ui.inline-controls { min-height:0; background:transparent; }

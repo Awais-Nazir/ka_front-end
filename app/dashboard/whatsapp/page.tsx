@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { WhatsappLogoIcon } from '@phosphor-icons/react/dist/csr/WhatsappLogo'
+import { WhatsAppMark as WhatsappLogoIcon } from '@/components/ui/system'
 import { CopyIcon } from '@phosphor-icons/react/dist/csr/Copy'
 import { ArrowRightIcon } from '@phosphor-icons/react/dist/csr/ArrowRight'
-import { SystemScope, PageHeader, Card, Badge, Button } from '@/components/ui/system'
+import { SystemScope, Card, Badge, Button } from '@/components/ui/system'
 import { useApiClient } from '@/lib/auth-context'
 import { handleApiError } from '@/lib/api'
 import './whatsapp.css'
@@ -61,7 +61,6 @@ export default function WhatsAppPage() {
     } catch { setNotice('Select the workspace ID to copy it manually.') }
   }
   return <SystemScope className="wa-page">
-    <PageHeader title="WhatsApp" description="Answer questions and take bookings on your business number." />
     <div className="wa-layout">
       <section className="wa-settings" aria-label="Receptionist settings">
         {error && <div role="alert">{error} <Button variant="secondary" disabled={busy} onClick={() => void request()}>Try again</Button></div>}

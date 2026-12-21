@@ -6,6 +6,7 @@ import { Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription } from 
 import { Button } from '@/components/ui/button'
 import { handleApiError } from '@/lib/api'
 import { useApiClient } from '@/lib/auth-context'
+import { RowActions,DropdownMenuItem,DropdownMenuSeparator,FilterBar,SystemScope,HeaderActions } from '@/components/ui/system'
 import { FileText } from 'lucide-react'
 
 interface Question {
@@ -19,6 +20,8 @@ interface Question {
 
 export function QuestionsInbox() {
   const api = useApiClient()
+  const [query,setQuery]=useState('')
+  const [status,setStatus]=useState('all')
   const [questions, setQuestions] = useState<Question[]>([])
   const [correct,setCorrect]=useState<Question>()
   const [exporting,setExporting]=useState(false)
@@ -69,20 +72,22 @@ export function QuestionsInbox() {
     catch(cause){setError(handleApiError(cause).message)}finally{setExporting(false)}
   }
 
+  const shown=questions.filter(q=>q.question.toLowerCase().includes(query.trim().toLowerCase())&&(status==='all'||(status==='pending'?q.needs_follow_up:!q.answered)))
   return <section className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-6" aria-label="Questions inbox">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Questions inbox</h2>
         <p className="text-sm text-muted-foreground">Review recorded questions from the last 7 days. Sensitive questions are masked; not all traffic is retained.</p>
       </div>
-      <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={exporting} onClick={()=>void exportCsv()}>{exporting?'Exporting…':'Export CSV'}</Button><Button variant="outline" size="sm" disabled={busy} onClick={() => void load(0)}>Refresh</Button></div>
+      <HeaderActions><Button variant="outline" size="sm" disabled={exporting} onClick={()=>void exportCsv()}>{exporting?'Exporting…':'Export CSV'}</Button><Button variant="outline" size="sm" disabled={busy} onClick={() => void load(0)}>Refresh</Button></HeaderActions>
     </div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {questions.length === 0 && <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
       {busy ? 'Loading questions…' : error ? 'Refresh to try again.' : 'Visitor questions will appear here after someone uses your public chat.'}
     </p>}
-    {!!questions.length && <ul className="divide-y divide-border rounded-lg border border-border">
-      {questions.map(question => <li className="flex flex-wrap items-start gap-3 p-3 sm:flex-nowrap sm:p-4" key={question.id}>
+    {!!questions.length&&<SystemScope className="inline-controls"><FilterBar compactOnMobile search={{label:'Search current page',placeholder:'Search this page',value:query,onChange:setQuery}} filters={[{id:'question-status',label:'Question status',value:status,onChange:setStatus,options:[{label:'All questions',value:'all'},{label:'Needs follow-up',value:'pending'},{label:'Unanswered',value:'unanswered'}]}]} onClear={()=>{setQuery('');setStatus('all')}} resultLabel={shown.length+' of '+questions.length+' on this page'}/></SystemScope>}
+    {!!questions.length&&!shown.length&&<p role="status">No matching questions on this page.</p>}
+    {!!shown.length && <ul className="divide-y divide-border rounded-lg border border-border">
+      {shown.map(question => <li className="flex flex-wrap items-start gap-3 p-3 sm:flex-nowrap sm:p-4" key={question.id}>
         <div className="min-w-0 flex-1 space-y-1">
           <p dir="auto" className="whitespace-pre-wrap wrap-anywhere text-sm font-medium">{question.question}</p>
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -92,10 +97,13 @@ export function QuestionsInbox() {
             <time dateTime={question.created_at}>{new Date(question.created_at).toLocaleString()}</time>
           </p>
           {question.feedback_helpful===false&&<p className="text-xs text-muted-foreground">Visitor marked the answer unhelpful.</p>}
-          <div className="flex flex-wrap gap-2 pt-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>void mark(question)}>{question.needs_follow_up?'Mark handled':'Needs follow-up'}</Button><Button size="sm" variant="ghost" disabled={busy||question.question.length>500} onClick={()=>setCorrect(question)}>Add approved answer</Button></div>
+          <div className="flex flex-wrap gap-2 pt-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>void mark(question)}>{question.needs_follow_up?'Mark handled':'Needs follow-up'}</Button></div>
           {question.answered && <AnswerDocuments id={question.id} />}
         </div>
-        <Button aria-label={'Delete question: ' + question.question} variant="ghost" size="sm" disabled={busy} onClick={() => void remove(question.id)}>Delete</Button>
+        <RowActions name={question.question} danger={{label:"Delete question",description:'Permanently delete “'+question.question+'”? This cannot be undone.',disabled:busy,onConfirm:()=>remove(question.id)}}>
+          <DropdownMenuItem disabled={question.question.length>500} onSelect={()=>setCorrect(question)}>Add approved answer</DropdownMenuItem>
+          <DropdownMenuSeparator/>
+        </RowActions>
       </li>)}
     </ul>}
     {(offset > 0 || next !== null) && <div className="flex gap-2">

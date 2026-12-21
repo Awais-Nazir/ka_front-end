@@ -28,7 +28,7 @@ export function OwnedSecurity(){
  }
  if(!account)return <p role="status">{message||'Loading account security…'}</p>
  return <div className="workspace-page max-w-2xl pb-12">
-  <div><Link href="/dashboard/settings" className="text-sm underline">Back to settings</Link><h1 className="mt-4 text-3xl font-semibold">Account security</h1><p className="mt-2 text-muted-foreground">{account.user.email}</p></div>
+  <div><p className="mt-2 text-muted-foreground">{account.user.email}</p></div>
   <p className="text-sm text-muted-foreground">Security changes require a sign-in from the last five minutes. <Link className="underline" href="/auth/login?reauth=1">Sign in again</Link></p>
   {message&&<p role="status">{message}</p>}
   {account.password_set&&<div className="space-y-2"><label htmlFor="current-password">Current password for security changes</label><Input id="current-password" autoComplete="current-password" type="password" value={current} onChange={e=>setCurrent(e.target.value)} maxLength={128}/></div>}

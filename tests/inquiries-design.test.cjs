@@ -69,7 +69,9 @@ test('workspace navigation keeps existing aliases, exact home and distinct neste
  assert.equal(shell.isWorkspaceRouteActive('/dashboard/chatbot/questions','/dashboard/chatbot'),false)
  assert.equal(shell.isWorkspaceRouteActive('/dashboard/chatbot/questions','/dashboard/chatbot/questions'),true)
  assert.equal(shell.isWorkspaceRouteActive('/dashboard/leads','/dashboard'),false)
- const html=render(h(shell.WorkspaceFrame,{path:'/dashboard/leads',name:'Example account',onSignOut:async()=>{}},h('h1',null,'Inquiries')))
+ const html=render(h(shell.WorkspaceFrame,{path:'/dashboard/leads',name:'Example account',onSignOut:async()=>{}},h(view.InquiriesView,props)))
+ assert.match(html,/href="\/dashboard">Folio/)
+ assert.match(html,/aria-current="page">Inquiries/)
  assert.match(html,/href="#workspace-main"/);assert.match(html,/id="workspace-main"/)
  assert.match(html,/aria-label="Account: Example account"/);assert.match(html,/aria-label="Open navigation"/)
  assert.doesNotMatch(html,/Product website|saswares.com\/products/)
@@ -82,4 +84,24 @@ test('WhatsApp inquiries have a dedicated source and support follow-up filters',
  assert.equal(view.filterInquiries([...leads,request],'','pending','whatsapp').map(l=>l.id).join(','),'wa')
  assert.equal(shell.isWorkspaceRouteActive('/dashboard/whatsapp','/dashboard/whatsapp'),true)
  assert.equal(shell.isWorkspaceRouteActive('/dashboard/whatsapp','/dashboard/chatbot'),false)
+})
+
+test('nested workspace header links both ancestors and exposes the current page once',()=>{
+ const html=render(h(shell.WorkspaceFrame,{path:'/dashboard/leads/settings',onSignOut:async()=>{}},null))
+ assert.match(html,/href="\/dashboard">Folio/)
+ assert.match(html,/href="\/dashboard\/leads">Inquiries/)
+ assert.match(html,/<h1 aria-current="page">Form settings<\/h1>/)
+ assert.match(html,/class="wa-brand"/)
+})
+test('inquiry status selection is explicit and export scope remains visible',()=>{
+ const html=render(h(view.InquiriesView,{...props,status:'pending'}))
+ assert.match(html,/aria-pressed="true"[^>]*>Needs follow-up/)
+ assert.match(html,/CSV includes all retained inquiries/)
+})
+
+test('loaded status filters remain available when the summary fails',()=>{
+ const html=render(h(view.InquiriesView,{...props,summaryError:true,summary:undefined}))
+ assert.match(html,/Retry summary/)
+ assert.match(html,/Filter by follow-up status/)
+ assert.match(html,/Needs follow-up<span[^>]*>2<\/span>/)
 })

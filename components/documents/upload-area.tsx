@@ -6,7 +6,7 @@ import { useDocuments } from '@/lib/documents-context'
 import { Button } from '@/components/ui/button'
 import { Upload } from 'lucide-react'
 
-export function UploadArea({compact=false,showSample=true,onUploaded}:{compact?:boolean;showSample?:boolean;onUploaded?:()=>void}) {
+export function UploadArea({trigger,compact=false,showSample=true,onUploaded}:{trigger?:(choose:()=>void,busy:boolean)=>React.ReactNode;compact?:boolean;showSample?:boolean;onUploaded?:()=>void}) {
   const info=useProductInfo()
   const {uploadDocument}=useDocuments()
   const input=useRef<HTMLInputElement>(null)
@@ -29,7 +29,7 @@ export function UploadArea({compact=false,showSample=true,onUploaded}:{compact?:
   }
   return <div className={compact?'library-upload-actions':'library-upload'} onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();if(event.dataTransfer.files[0])void upload(event.dataTransfer.files[0])}}>
     <input ref={input} type="file" accept=".pdf,.docx,.txt" aria-label="Choose a file" hidden disabled={busy} onChange={event=>{if(event.target.files?.[0])void upload(event.target.files[0])}}/>
-    <Button type="button" variant={compact?'default':'outline'} disabled={busy} onClick={()=>input.current?.click()}><Upload size={16} aria-hidden="true"/>{busy?'Uploading…':'Upload file'}</Button>
+    {trigger?trigger(()=>input.current?.click(),busy):<Button type="button" variant={compact?'default':'outline'} disabled={busy} onClick={()=>input.current?.click()}><Upload size={16} aria-hidden="true"/>{busy?'Uploading…':'Upload file'}</Button>}
     {showSample&&<Button type="button" variant="ghost" disabled={busy} onClick={()=>void sample()}>Try a sample file</Button>}
     {!compact&&<p className="workspace-caption">PDF, Word or text{info?` · up to ${info.max_upload_size_mb} MB`:''}</p>}
     {error&&<p role="alert" className="text-sm text-destructive w-full">{error}</p>}
