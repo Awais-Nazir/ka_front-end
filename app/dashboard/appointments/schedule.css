@@ -36,3 +36,8 @@
   .appointment-actions[data-booked=true] { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .appointment-actions .ui-button[data-size=icon] { width:100%; }
 }
+.visit-results,.visit-settings { padding-block:var(--space-4); border-top:1px solid var(--border); }
+.visit-results p,.visit-settings p { color:var(--text-secondary); font-size:var(--text-sm); margin-block:var(--space-2); }
+.visit-settings { margin-top:var(--space-4); }
+.visit-settings summary { cursor:pointer; font-weight:600; }
+.appointment-info select { background:var(--surface); color:var(--foreground); padding:var(--space-2); border:1px solid var(--border-control); border-radius:var(--radius-md); }

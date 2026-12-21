@@ -12,6 +12,7 @@ import { Signup, type Options } from './signup'
 import './whatsapp.css'
 
 type Status = {
+  voice?: boolean
   signup?: Options
   embedded?: boolean
   incomplete?: boolean
@@ -126,7 +127,7 @@ export default function WhatsAppPage() {
             <Link href="/dashboard/chatbot">Ask about your business <ArrowRightIcon size={16}/></Link>
             <p>Folio answers from the sources you’ve selected for customers.</p>
             <Link href="/dashboard/appointments">Book an appointment <ArrowRightIcon size={16}/></Link>
-            <p>Customers can type BOOK to choose a time, enter their details and confirm. Times appear in Pakistan time.</p>
+            <p>Customers can type BOOK to choose a time, enter their details and confirm. Set the chat time zone and reminders in Appointments.</p>
             <Link href="/dashboard/leads/settings">Request a callback <ArrowRightIcon size={16}/></Link>
             <p>{state.capture ? 'CALL starts your inquiry form. Folio saves the request after the customer agrees.' : 'Callback requests are off. Enable lead capture to accept requests in WhatsApp.'}</p>
           </Card>
@@ -139,7 +140,7 @@ export default function WhatsAppPage() {
         <div aria-live="polite" lang={['en','ur','ur-Latn'][sample]} className="wa-chat">
           <p dir="auto">{samples[sample][1]}</p><p dir="auto">{samples[sample][2]}<br/><bdi dir="ltr">1. 14 May, 3:00 PM PKT</bdi><br/><bdi dir="ltr">2. 14 May, 4:30 PM PKT</bdi></p>
         </div>
-        <p>Illustrative times only. Customers can send text in English, Urdu or Roman Urdu.</p>
+        <p>Illustrative times only. Customers can send text in English, Urdu or Roman Urdu. {state?.voice ? 'Voice notes are transcribed and answered in text.' : 'Voice transcription is off.'}</p>
       </Card>
     </div>
   </SystemScope>

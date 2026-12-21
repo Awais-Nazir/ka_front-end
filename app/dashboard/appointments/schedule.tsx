@@ -14,6 +14,7 @@ import { calendarFile, localTime } from '@/lib/appointments'
 import type { TimeSlot } from '@/lib/hosted'
 type Appointment = TimeSlot & {
   name: string | null; email: string | null; topic: string | null
+  attendance: "attended" | "missed" | null; recovered: boolean; confirmed: boolean
   channel: string | null; contacted: boolean
 }
 const endpoint = '/bot/appointments'
@@ -92,6 +93,7 @@ export function Schedule() {
       {error && <p className="ui-error" role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       <section aria-label="Schedule" aria-busy={busy}>
+        {slots && <Outcomes slots={slots}/>}
         <Tabs value={view} onValueChange={value => setView(value as typeof view)}>
           <TabsList aria-label="Appointment status">
             {views.map(item => <TabsTrigger key={item} value={item}>{item} {slots && groups[item].length}</TabsTrigger>)}
@@ -115,6 +117,17 @@ export function Schedule() {
                   <p>{localTime(s.starts_at)} · 30 min</p>
                   {s.email && <>
                     <p>{s.topic}</p>
+                    {s.confirmed && <p>Confirmed by visitor</p>}
+                    {s.recovered && <p>Rebooked after a missed visit</p>}
+                    {time.getTime() + 1800000 <= now && <div className="appointment-line">
+                      <label>Attendance <select disabled={busy} value={s.attendance || ""} onChange={event => {
+                        const outcome = event.target.value || null
+                        void refresh(async () => { await api.put(endpoint + "/" + s.id + "/attendance", { outcome }) })
+                      }}>
+                        <option value="">Unmarked</option><option value="attended">Attended</option><option value="missed">No-show</option>
+                      </select></label>
+                      {s.attendance === "missed" && <span>Eligible for opted-in follow-up</span>}
+                    </div>}
                     <p className="appointment-meta">{s.email} · {s.channel === 'whatsapp' ? 'WhatsApp' : s.channel === 'widget_chat' ? 'Website' : 'Chat link'}</p>
                   </>}
                 </div>
@@ -147,6 +160,7 @@ export function Schedule() {
             <p>Send meeting details to each visitor by email. Bookings stay on this schedule for seven days after the start time.</p>
           </fieldset>
         </form>
+        <Automation/>
       </Card>
     </div>
     <Dialog open={!!removing} onOpenChange={open => { if (!open) setRemoving(undefined) }}>
@@ -164,4 +178,53 @@ export function Schedule() {
       </DialogContent>
     </Dialog>
   </SystemScope>
+}
+
+
+function Outcomes({ slots }: { slots: Appointment[] }) {
+  const attended = slots.filter(s => s.attendance === 'attended').length
+  const missed = slots.filter(s => s.attendance === 'missed').length
+  const rate = attended + missed ? Math.round(100 * attended / (attended + missed)) + '% attended' : 'No attendance recorded'
+  return <div className="visit-results">
+    <strong>{rate}</strong>
+    <p>Last 7 days · {attended} attended · {missed} no-shows</p>
+    <p>{slots.filter(s => s.recovered).length} recovered bookings on this schedule</p>
+  </div>
+}
+
+type Settings = { hours: number; reminder: string; missed: string; zone: string; locale: string }
+function Automation() {
+  const api = useApiClient()
+  const path = '/bot/appointment-settings'
+  const [data, setData] = useState<Settings>()
+  const [saving, setSaving] = useState(false)
+  const [status, setStatus] = useState('')
+  useEffect(() => {
+    void api.get<Settings>(path).then(r => setData(r.data)).catch(e => setStatus(handleApiError(e).message))
+  }, [api])
+  return <details className="visit-settings">
+    <summary>WhatsApp reminders</summary>
+    <p>Bookings are confirmed in chat. Only visitors who opt in receive alerts. Marking a no-show can send a follow-up.</p>
+    {data && <form onChange={() => setStatus('')} onSubmit={async event => {
+      event.preventDefault()
+      setSaving(true)
+      const fields = Object.fromEntries(new FormData(event.currentTarget))
+      try {
+        await api.put(path, { ...fields, hours: Number(fields.hours) })
+        setStatus('Settings saved.')
+      } catch (e) { setStatus(handleApiError(e).message) }
+      finally { setSaving(false) }
+    }}>
+      <fieldset disabled={saving}>
+        <Field id="hours" label="Hours before visit"><Input name="hours" type="number" min={1} max={168} required defaultValue={data.hours}/></Field>
+        <Field id="zone" label="Chat time zone"><Input name="zone" required defaultValue={data.zone}/></Field>
+        <Field id="locale" label="Template language code"><Input name="locale" required defaultValue={data.locale}/></Field>
+        <p>Enter approved Meta template names with visit time and booking code, in that order. Leave a field blank to disable it.</p>
+        <Field id="reminder" label="Reminder template"><Input name="reminder" defaultValue={data.reminder}/></Field>
+        <Field id="missed" label="No-show template"><Input name="missed" defaultValue={data.missed}/></Field>
+        <Button type="submit">Save settings</Button>
+      </fieldset>
+    </form>}
+    <p role="status">{status}</p>
+  </details>
 }
