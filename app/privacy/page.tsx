@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <p>Folio lets businesses answer questions using the files they choose. This page explains how Folio handles information from workspace owners and people using their chats.</p>
     <section>
       <h2>Accounts and documents</h2>
-      <p>Folio keeps your account name and email, the files you upload, their extracted text, your settings, and your private chats so you can use your workspace. Clerk handles sign-in. Documents start private. When you choose a file for a public chatbot, its answers can include information from that file.</p>
+      <p>Folio keeps your account name and email, the files you upload, their extracted text, your settings, and your private chats so you can use your workspace. Folio verifies your sign-in before opening your workspace. Documents start private. When you choose a file for a public chatbot, its answers can include information from that file.</p>
     </section>
     <section>
       <h2>What happens in a visitor chat</h2>

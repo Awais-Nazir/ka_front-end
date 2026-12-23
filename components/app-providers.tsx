@@ -4,12 +4,14 @@ import { usePathname } from 'next/navigation'
 import { Analytics } from '@vercel/analytics/next'
 import { Toaster } from 'sonner'
 import { AuthProvider } from '@/lib/auth-context'
-import { ClerkRootProvider } from '@/lib/clerk-auth-context'
+import dynamic from 'next/dynamic'
 import { OwnedAuthProvider } from '@/lib/owned-auth-context'
 import { clerkEnabled, ownedEnabled } from '@/lib/auth-mode'
 import { DocumentsProvider } from '@/lib/documents-context'
 import { ChatProvider } from '@/lib/chat-context'
 import { cedarClinicChat, cedarClinicSite } from '@/lib/channels-demo'
+
+const ClerkRootProvider = dynamic(() => import('@/lib/clerk-auth-context').then(m => m.ClerkRootProvider))
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
