@@ -15,10 +15,7 @@ export function InstallGuide({ scriptUrl, botId, host }: { scriptUrl: string; bo
   const [manualCopy, setManualCopy] = useState<'code' | 'editor' | null>(null)
   const codeField = useRef<HTMLTextAreaElement>(null)
   const guide = guides[platform]
-  const next = platform === 'nextApp' || platform === 'nextPages'
-  const snippet = next
-    ? `// Add with your imports\nimport Script from 'next/script'\n\n// Add inside your layout’s JSX\n<Script src="${scriptUrl}" data-folio-bot="${botId}" strategy="afterInteractive" />`
-    : widgetEmbedCode(scriptUrl, botId)
+  const snippet = widgetEmbedCode(scriptUrl, botId)
   const editorInstructions = [
     `Please add the Folio chat button to ${host}.`,
     ...guide.steps,
@@ -56,7 +53,7 @@ export function InstallGuide({ scriptUrl, botId, host }: { scriptUrl: string; bo
     {'note' in guide && <p className="text-sm text-muted-foreground">{guide.note}</p>}
     {'docs' in guide && <a className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 underline hover:decoration-2" href={guide.docs}
       target="_blank" rel="noreferrer">Open {guide.name} instructions <ArrowUpRight size={14} aria-hidden="true" /></a>}
-    <textarea aria-label="Website install code" ref={codeField} rows={next ? 6 : 3} readOnly value={snippet}
+    <textarea aria-label="Website install code" ref={codeField} rows={3} readOnly value={snippet}
       onFocus={event => event.target.select()}
       className="block w-full resize-y rounded-xl border border-input bg-background p-3 font-mono text-xs leading-relaxed" />
     <div className="flex flex-wrap gap-2">

@@ -8,7 +8,7 @@ export const widgetAccents = {
 } as const
 
 export function widgetEmbedCode(scriptUrl: string, botId: string) {
-  return `<script src="${scriptUrl}" data-folio-bot="${botId}" defer></script>`
+  return `<script src="${scriptUrl}" data-folio-bot="${botId}" async></script>`
 }
 
 export type AccentPreset = keyof typeof widgetAccents

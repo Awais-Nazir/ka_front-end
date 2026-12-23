@@ -1,11 +1,8 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useId, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useId, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { ArrowUp, CircleAlert, RotateCcw, ShieldCheck, X } from 'lucide-react'
 import Link from 'next/link'
-import Markdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import { SourceCitation } from '@/components/chat/message'
 import { AnswerFeedback, VisitorFollowup } from './visitor-followup'
 import type { FollowupAction } from '@/lib/hosted'
 import { Button } from '@/components/ui/button'
@@ -16,6 +13,8 @@ import { MAX_QUESTION_LENGTH } from '@/lib/usage'
 import { isWidgetIcon, widgetAppearance, type WidgetAccent, type WidgetIcon } from '@/lib/widget'
 import { WidgetGlyph } from './widget-glyph'
 import { DemoQuestionChoices, DemoQuestionInput, type DemoQuestion } from './demo-questions'
+
+const AnswerMarkdown = lazy(() => import('./answer-markdown'))
 
 const progressLabels: Record<ReplyStage, string> = {
   searching: 'Checking the documents…',
@@ -219,7 +218,7 @@ export function HostedConversation({
                 <div key={index} className="folio-chat-turn">
                   <p className="folio-chat-bubble folio-chat-bubble--question" dir="auto">{question}</p>
                   <div className="folio-chat-bubble">
-                    <div className="chat-markdown folio-answer-text" dir="auto"><Markdown remarkPlugins={[remarkGfm]} components={{a:({href,children})=>{const number=/^#source-(\d+)$/.exec(href||'');const source=number?reply.sources?.find(source=>source.number===Number(number[1])):undefined;return source?source.excerpt?<SourceCitation citation={{chunk_id:String(source.number),document_name:source.name,page_number:source.page??null,content_preview:source.excerpt}}/>:<span className="chat-source">{source.name}{source.page?` · page ${source.page}`:''}</span>:<a href={href} rel="noreferrer">{children}</a>}}}>{preview?reply.answer.replace(/\[Source (\d+)\]/g,(match,number)=>reply.sources?.some(source=>source.number===Number(number))?`[citation](#source-${number})`:match):reply.answer.replace(/[ \t]*\[Source [0-9]{1,2}\]/g,'')}</Markdown></div>
+                    <div className="chat-markdown folio-answer-text" dir="auto"><Suspense fallback={reply.answer}><AnswerMarkdown reply={reply} preview={preview} /></Suspense></div>
                     {publicChat && followup && reply.question_id && <AnswerFeedback send={followup} session={session.session} questionId={reply.question_id}/>}
 
                   </div>

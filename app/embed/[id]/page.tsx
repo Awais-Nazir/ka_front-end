@@ -1,7 +1,7 @@
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { channelsDemo } from '@/lib/channels-demo'
-import { isWidgetAccent, isWidgetIcon } from '@/lib/widget'
+import { widgetAppearance, isWidgetAccent, isWidgetIcon } from '@/lib/widget'
 import { WidgetChat } from './widget-chat'
 
 export const metadata = {
@@ -16,6 +16,17 @@ export default async function EmbedPage({ params }: { params: Promise<{ id: stri
   const accent = request.get('x-folio-widget-accent')
   const icon = request.get('x-folio-widget-icon')
   if (!origin || !isWidgetAccent(accent)) notFound()
-  return <WidgetChat id={id} origin={origin} accent={accent} icon={isWidgetIcon(icon) ? icon : 'chat'}
+  // The proxy has already checked the parent and publication status. Signal
+  // the validated launcher before React loads, without interpolating JS.
+  const { fill, ink } = widgetAppearance(accent)
+  const glyph = isWidgetIcon(icon) ? icon : 'chat'
+  return <>
+    <script data-origin={origin} data-color={fill} data-ink={ink} data-icon={glyph}
+      dangerouslySetInnerHTML={{ __html: `(() => {
+        const { origin, color, ink, icon } = document.currentScript.dataset
+        if (parent !== window) parent.postMessage({channel:'folio-widget',type:'launcher',color,ink,icon}, origin)
+      })()` }} />
+    <WidgetChat id={id} origin={origin} accent={accent} icon={glyph}
     showDemoQuestions={id === channelsDemo?.widgetId && origin === channelsDemo.origin} />
+  </>
 }

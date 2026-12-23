@@ -25,7 +25,7 @@ import { FolioMark } from '@/components/brand'
 import { useAuth } from '@/lib/auth-context'
 import { useChat, type ChatSession } from '@/lib/chat-context'
 import { SystemScope, Button, Input, Field, Dialog, DialogTrigger, DialogContent, DialogHeader, DialogBody, DialogFooter, DialogClose, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, Toast, Tooltip } from '@/components/ui/system'
-import { HeaderSlot } from '@/components/ui/system'
+import { HeaderContextSlot, HeaderSlot } from '@/components/ui/system'
 import { BroadcastIcon } from '@phosphor-icons/react/dist/csr/Broadcast'
 import { ChatsIcon } from '@phosphor-icons/react/dist/csr/Chats'
 import './shell.css'
@@ -48,6 +48,7 @@ export function isWorkspaceRouteActive(path:string,href:string) {
 
 /** Presentation shared with the fictional review screen; no auth or API calls here. */
 export function WorkspaceFrame({children,path,name='Account',onSignOut,chatTools,banners,preview=false}:{children:ReactNode;path:string;name?:string;onSignOut:()=>Promise<void>;chatTools?:(close:()=>void)=>ReactNode;banners?:ReactNode;preview?:boolean}) {
+  const [contextSlot,setContextSlot]=useState<HTMLSpanElement|null>(null)
   const [slot,setSlot]=useState<HTMLDivElement|null>(null)
   const section=groups.flatMap(group=>group.entries).find(item=>isWorkspaceRouteActive(path,item.href))
   const nested:Record<string,string>={
@@ -79,8 +80,9 @@ export function WorkspaceFrame({children,path,name='Account',onSignOut,chatTools
       {path!=='/dashboard'&&<Link href={preview?'#workspace-preview':'/dashboard'}>Folio</Link>}
       {nested[path]&&parent&&<Link href={preview?'#workspace-preview':parent.href}>{parent.title}</Link>}
       <h1 aria-current="page">{title}</h1>
+      <span className="workspace-context-name" ref={setContextSlot}/>
     </nav>{preview&&<span className="app-preview-label">Example data</span>}</div><div className="workspace-actions" ref={setSlot}/><DropdownMenu><DropdownMenuTrigger asChild><Button variant="tertiary" className="app-account" aria-label={`Account: ${name}`}><span className="app-avatar" aria-hidden="true">{name.slice(0,1).toUpperCase()}</span><span className="app-account-name">{name}</span><CaretDownIcon size={14} aria-hidden="true"/></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem asChild><Link href={preview?'#workspace-preview':'/dashboard/settings'}><GearSixIcon size={16} aria-hidden="true"/>Account settings</Link></DropdownMenuItem><DropdownMenuSeparator/><DropdownMenuItem onSelect={()=>{setError('');setConfirm(true)}}><SignOutIcon size={16} aria-hidden="true"/>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></SystemScope>
-    {banners}<main id="workspace-main" className="app-main" tabIndex={-1}><HeaderSlot.Provider value={slot}>{children}</HeaderSlot.Provider></main></div>
+    {banners}<main id="workspace-main" className="app-main" tabIndex={-1}><HeaderSlot.Provider value={slot}><HeaderContextSlot.Provider value={contextSlot}>{children}</HeaderContextSlot.Provider></HeaderSlot.Provider></main></div>
     <Dialog open={confirm} onOpenChange={value=>{if(!busy)setConfirm(value)}}><DialogContent closeDisabled={busy} size="small"><DialogHeader title="Sign out of Folio?" description="You will need to sign in to open your workspace again."/>{error&&<DialogBody><p role="alert" className="ui-error">{error}</p></DialogBody>}<DialogFooter><DialogClose asChild><Button variant="secondary" disabled={busy}>Stay signed in</Button></DialogClose><Button loading={busy} onClick={()=>void signOut()}><SignOutIcon size={16} aria-hidden="true"/>Sign out</Button></DialogFooter></DialogContent></Dialog>
   </div>
 }

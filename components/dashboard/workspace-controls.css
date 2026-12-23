@@ -179,3 +179,50 @@
 .inquiries-list td:first-child:has(input[type=checkbox]) {position:relative}
 .inquiries-list td:first-child:has(input[type=checkbox]) .inquiry-open {padding-inline-start:38px}
 .inquiries-list td:first-child input[type=checkbox] {position:absolute;inset-inline-start:12px;top:20px;z-index:1}
+
+/* Keep the workspace white and reserve the cool tint for navigation. */
+.folio-product .folio-shell {
+  --studio-canvas: #fff;
+  --studio-line: #e4e6eb;
+  --studio-muted: #565f6d;
+  --studio-ink: #171b23;
+}
+.folio-product .folio-shell .app-main .folio-ui {
+  --background: var(--studio-canvas);
+  --foreground: var(--studio-ink);
+  --text-secondary: var(--studio-muted);
+  --border: var(--studio-line);
+  --surface-muted: #f5f6f8;
+}
+.folio-product .folio-shell .app-sidebar {
+  margin: 0;
+  border: none;
+  border-right: 1px solid var(--studio-line);
+  border-radius: 0;
+  box-shadow: none;
+  background: #f4f7ff;
+}
+.folio-shell .app-workspace-name { display: flex; align-items: center; gap: 10px; }
+.workspace-context-name:empty { display: none; }
+.app-workspace-name .workspace-context-name:not(:empty) {
+  display: block;
+  color: var(--studio-muted);
+  font-size: 15px;
+  font-weight: 500;
+  min-width: 0;
+  border-left: 1px solid var(--studio-line);
+  padding-left: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media(max-width:640px) {
+  .folio-shell[data-screen="overview"] .app-topbar-leading { flex: 1 1 0; }
+  .folio-shell[data-screen="overview"] .app-workspace-name { display: grid; gap: 2px; }
+  .app-workspace-name .workspace-context-name:not(:empty) { border: 0; padding: 0; font-size: 12px; }
+}
+@media(max-width:360px) {
+  .folio-shell[data-screen="overview"] .workspace-actions svg { display: none; }
+  .folio-product .folio-shell[data-screen="overview"] .workspace-actions .ui-button { padding-inline: 8px; font-size: 13px; }
+  .folio-shell[data-screen="overview"] .app-topbar-leading { gap: 3px; }
+}

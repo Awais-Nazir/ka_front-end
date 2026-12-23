@@ -1,7 +1,7 @@
 'use client'
 
 import { ChannelStatus } from './channel-status'
-import { HeaderActions } from '@/components/ui/system'
+import { HeaderActions, HeaderContext } from '@/components/ui/system'
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowRightIcon } from '@phosphor-icons/react/dist/csr/ArrowRight'
@@ -13,7 +13,6 @@ import { TrayIcon } from '@phosphor-icons/react/dist/csr/Tray'
 import { useBusiness } from '@/lib/business'
 import { useApiClient } from '@/lib/auth-context'
 import { Badge, Button, Card, SystemScope } from '@/components/ui/system'
-import { PaperWave } from '@/components/paper-wave'
 import type { TimeSlot } from '@/lib/hosted'
 import { localTime } from '@/lib/appointments'
 import './overview.css'
@@ -100,20 +99,14 @@ export function BusinessOverview() {
   return (
     <SystemScope className="overview">
       <div className="overview-content">
-        <header className="overview-mast">
-          <div>
-            <p className="overview-kicker">Business overview</p>
-            <h2>{state?.profile?.name || 'Your workspace'}</h2>
-            <HeaderActions>
-              <Button asChild>
-                <Link href="/dashboard/chatbot">
-                  Test &amp; publish <ArrowRightIcon size={16} />
-                </Link>
-              </Button>
-            </HeaderActions>
-          </div>
-          <PaperWave />
-        </header>
+        {state?.profile?.name && <HeaderContext>{state.profile.name}</HeaderContext>}
+        <HeaderActions>
+          <Button asChild>
+            <Link href="/dashboard/chatbot">
+              Test &amp; publish <ArrowRightIcon size={16} />
+            </Link>
+          </Button>
+        </HeaderActions>
         {loading ? (
           <p role="status">Loading your workspace…</p>
         ) : error ? (
@@ -122,7 +115,7 @@ export function BusinessOverview() {
           setup && (
             <>
               {!setup.completed_at && (
-                <Card className="overview-setup">
+                <section className="overview-setup">
                   <div>
                     <h2>Finish setting up your business</h2>
                     <p>
@@ -140,7 +133,7 @@ export function BusinessOverview() {
                       Continue setup <ArrowRightIcon size={16} />
                     </Link>
                   </Button>
-                </Card>
+                </section>
               )}
               {(!!activity?.reminders_due || !!activity?.failed_sources) && (
                 <div className="work-actions">

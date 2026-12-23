@@ -16,7 +16,7 @@ function compile(file, imports = {}) {
 }
 
 const brand = compile('folio-brand.ts')
-const { widgetAppearance, widgetColor, widgetContrast, widgetAccents } = compile('widget.ts', {
+const { widgetEmbedCode, widgetAppearance, widgetColor, widgetContrast, widgetAccents } = compile('widget.ts', {
   './folio-brand': brand,
 })
 
@@ -45,4 +45,11 @@ test('maintains 4.5:1 label contrast and a 3:1 chat boundary across sRGB samples
       }
     }
   }
+})
+
+test('widget embed runs independently of the host app bootstrap', () => {
+  const snippet = widgetEmbedCode('https://example.com/folio-widget.js', 'test-id')
+  assert.match(snippet, /<script [^>]*\basync\b/)
+  assert.match(snippet, /data-folio-bot="test-id"/)
+  assert.doesNotMatch(snippet, /defer|afterInteractive/)
 })

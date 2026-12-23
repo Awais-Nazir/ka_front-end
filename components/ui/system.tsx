@@ -112,6 +112,13 @@ export function WhatsAppMark({size=20}: {size?:number}) {
 }
 
 // Outside the application frame, standalone pages keep their own heading.
+export const HeaderContextSlot = React.createContext<HTMLElement | null | undefined>(undefined)
+export function HeaderContext({children}: {children:React.ReactNode}) {
+  const slot = React.useContext(HeaderContextSlot)
+  if (slot === undefined) return <h1>{children}</h1>
+  return slot ? createPortal(children, slot) : null
+}
+
 export const HeaderSlot = React.createContext<HTMLElement | null | undefined>(undefined)
 export function HeaderActions({children}: {children:React.ReactNode}) {
   const slot=React.useContext(HeaderSlot)

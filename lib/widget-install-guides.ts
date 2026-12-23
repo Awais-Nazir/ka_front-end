@@ -77,8 +77,8 @@ export const widgetInstallGuides = {
   nextApp: {
     name: 'Next.js (App Router)',
     steps: [
-      'Open app/layout.tsx or app/layout.jsx. Add the import with your other imports.',
-      'Place the Script component inside the root layout’s body, after the page content.',
+      'Open app/layout.tsx or app/layout.jsx.',
+      'Place the async script inside the root layout’s body, after the page content.',
       'Build and deploy the site.',
     ],
     docs: 'https://nextjs.org/docs/app/guides/scripts',
@@ -86,8 +86,8 @@ export const widgetInstallGuides = {
   nextPages: {
     name: 'Next.js (Pages Router)',
     steps: [
-      'Open pages/_app.tsx or pages/_app.jsx. Add the import with your other imports.',
-      'Render the Script component next to the page component in the shared app layout.',
+      'Open pages/_app.tsx or pages/_app.jsx.',
+      'Render the async script next to the page component in the shared app layout.',
       'Build and deploy the site.',
     ],
     docs: 'https://nextjs.org/docs/pages/guides/scripts',

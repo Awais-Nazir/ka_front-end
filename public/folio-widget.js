@@ -116,12 +116,51 @@
       }
     }
 
+    // A visitor can open the validated launcher before the chat app has booted.
+    let ready = false
+    const pending = document.createElement('div')
+    const status = document.createElement('span')
+    status.setAttribute('role', 'status')
+    status.textContent = 'Opening chat...'
+    const dismiss = document.createElement('button')
+    dismiss.type = 'button'
+    dismiss.textContent = 'Close'
+    dismiss.addEventListener('click', () => toggle(false))
+    const retry = document.createElement('button')
+    retry.type = 'button'
+    retry.textContent = 'Try again'
+    retry.hidden = true
+    for (const button of [dismiss, retry]) {
+      Object.assign(button.style, { font: 'inherit', color: 'inherit', padding: '10px', border: 'none', background: 'transparent', cursor: 'pointer', textDecoration: 'underline' })
+    }
+    Object.assign(pending.style, { position: 'absolute', inset: '0', background: 'white', color: '#314158', font: '15px/1.5 system-ui', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' })
+    pending.append(status, retry, dismiss)
+    let timer
+    function watchLoad() {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        status.textContent = 'Chat is taking longer than usual.'
+        retry.hidden = false
+      }, 12000)
+    }
+    retry.addEventListener('click', () => {
+      retry.hidden = true
+      status.textContent = 'Opening chat...'
+      frame.src = frameUrl.href
+      watchLoad()
+    })
+
     function showPanel() {
       sizePanel()
       if (phone.matches) panel.showModal()
       else panel.show()
-      frame.focus()
-      send('open')
+      if (ready) {
+        frame.focus()
+        send('open')
+      } else {
+        dismiss.focus()
+        watchLoad()
+      }
     }
 
     function send(type) {
@@ -146,7 +185,17 @@
     window.addEventListener('message', (event) => {
       if (event.origin !== frameUrl.origin || event.source !== frame.contentWindow || event.data?.channel !== 'folio-widget') return
       if (event.data.type === 'loaded') send('probe')
-      if (event.data.type === 'ready' && isColor(event.data.color)) {
+      const hydrated = event.data.type === 'ready'
+      if ((hydrated || event.data.type === 'launcher') && isColor(event.data.color)) {
+        if (hydrated && !ready) {
+          ready = true
+          clearTimeout(timer)
+          pending.remove()
+          if (panel.open) {
+            frame.focus()
+            send('open')
+          }
+        }
         fill = event.data.color
         if (isColor(event.data.ink)) {
           launcher.style.color = event.data.ink
@@ -200,9 +249,27 @@
       if (event.key === 'Escape' && panel.open) toggle(false)
     })
     frame.src = frameUrl.href
-    panel.append(frame)
+    panel.append(frame, pending)
     root.append(panel, launcher)
     document.body.append(container)
+
+    // Some hosts replace the body contents during hydration. Restore the
+    // same mount once, without installing duplicate listeners or launchers.
+    const recovery = new MutationObserver(() => {
+      if (container.isConnected || !document.body) return
+      recovery.disconnect()
+      if (document.querySelector('[data-folio-chat]')) return
+      ready = false
+      clearTimeout(timer)
+      if (panel.open) panel.close()
+      toggle(false)
+      launcher.hidden = true
+      panel.append(pending)
+      document.body.append(container)
+    })
+    recovery.observe(document.body, { childList: true })
+    recovery.observe(document.documentElement, { childList: true })
+    setTimeout(() => recovery.disconnect(), 60000)
   }
 
   if (document.body) install()
