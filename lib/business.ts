@@ -33,6 +33,8 @@ export interface BusinessProfile {
 }
 export interface BusinessState {
   profile: BusinessProfile | null;
+  public_contacts?:Record<string,string>
+  booking_zone?:string
   time_zone: string;
   setup: {
     business_saved: boolean;

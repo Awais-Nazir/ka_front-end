@@ -19,6 +19,7 @@ export interface Document {
   error_message: string | null
   source_url?: string | null
   ocr_requested?: boolean
+  category?: string | null
   source_kind?: string
   question?: string | null
   answer?: string | null
@@ -33,7 +34,7 @@ export interface DocumentsContextType {
   isLoading: boolean
   error: string
   fetchDocuments: () => Promise<void>
-  uploadDocument: (file: File, ocr?: boolean | 'auto') => Promise<void>
+  uploadDocument: (file: File, ocr?: boolean | 'auto') => Promise<Document>
   deleteDocument: (id: string) => Promise<void>
 }
 
@@ -94,6 +95,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       setDocuments((prev) => [newDocument, ...prev])
       notifyUsageChanged()
       toast.success(`${file.name} uploaded successfully`)
+      return newDocument
     } catch (error) {
       const apiError = handleApiError(error)
       console.error('[v0] Failed to upload document:', apiError)

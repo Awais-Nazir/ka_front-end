@@ -5,12 +5,19 @@ import Link from 'next/link'
 import { WhatsAppMark as WhatsappLogoIcon } from '@/components/ui/system'
 import { CopyIcon } from '@phosphor-icons/react/dist/csr/Copy'
 import { ArrowRightIcon } from '@phosphor-icons/react/dist/csr/ArrowRight'
-import { SystemScope, Card, Badge, Button } from '@/components/ui/system'
+import { SystemScope, DangerAction, Card, Badge, Button } from '@/components/ui/system'
 import { useApiClient } from '@/lib/auth-context'
 import { handleApiError } from '@/lib/api'
+import { Signup, type Options } from './signup'
 import './whatsapp.css'
 
 type Status = {
+  signup?: Options
+  embedded?: boolean
+  incomplete?: boolean
+  coexist?: boolean
+  sync_progress?: number | null
+  staff?: {contact:string; body:string; timestamp:number}[]
   workspace: string
   configured: boolean
   published: boolean
@@ -23,9 +30,9 @@ type Status = {
 }
 
 const samples = [
-  ['English', 'Can I book an appointment?', 'Reply with a time number (Pakistan time).'],
-  ['اردو', 'کیا میں ملاقات کا وقت لے سکتا ہوں؟', 'وقت کا نمبر بھیجیں (پاکستانی وقت)۔'],
-  ['Roman Urdu', 'Mujhe appointment chahiye', 'Waqt ka number bhejein (Pakistan time).']
+  ['English', 'Can I book an appointment?', 'Reply with a time number.'],
+  ['اردو', 'کیا میں ملاقات کا وقت لے سکتا ہوں؟', 'وقت کا نمبر بھیجیں۔'],
+  ['Roman Urdu', 'Mujhe appointment chahiye', 'Waqt ka number bhejein.']
 ]
 
 export default function WhatsAppPage() {
@@ -53,6 +60,16 @@ export default function WhatsAppPage() {
   }, [api])
   useEffect(() => { void request() }, [request])
 
+  async function disconnect() {
+    setBusy(true)
+    try {
+      const result = await api.delete('/bot/whatsapp')
+      await request()
+      setNotice(result.data.unsubscribed ? 'Disconnected. Remove Folio access in Meta to revoke the grant.' :
+        'Disconnected locally. Check webhook subscriptions and remove Folio access in Meta.')
+    } catch (cause) { setError(handleApiError(cause).message) }
+    finally { setBusy(false) }
+  }
   const active = state?.linked && state.published && !state.paused
   const copy = async () => {
     try {
@@ -67,30 +84,47 @@ export default function WhatsAppPage() {
         {!state && busy && <p role="status">Checking connection…</p>}
         {state && <>
           <Card>
-            <div className="wa-heading"><WhatsappLogoIcon size={28} aria-hidden="true"/><h2>AI receptionist</h2>
+            <div className="wa-heading"><WhatsappLogoIcon size={28} aria-hidden="true"/><h2>WhatsApp assistant</h2>
               <Badge tone={active && !state.issue ? 'success' : 'neutral'}>{state.issue ? 'Check connection' : active ? 'Replies on' : state.enabled || state.configured ? 'Paused' : 'Not connected'}</Badge>
             </div>
             {state.number && <strong dir="ltr">{state.number}</strong>}
-            {state.issue && <p role="alert">A recent message failed. Ask your administrator to check Meta permissions and delivery.</p>}
+            {state.issue && <p role="alert">Check Meta permissions and recent message delivery. Reconnect if access expired.</p>}
             {state.paused && <p>Public replies are temporarily paused across Folio.</p>}
-            {!state.configured ? <>
+            {!state.configured && state.signup ? <Signup config={state.signup} refresh={request}/> : !state.configured ? <>
               <p>Ask your Folio administrator to link a WhatsApp Business number. Share this workspace ID with them. Keep Meta access tokens private.</p>
               <div className="wa-code"><code>{state.workspace}</code><Button variant="secondary" onClick={copy}><CopyIcon size={16}/>Copy ID</Button></div>
             </> : <p>Replies use your published sources and count toward your question allowance. Pausing your public chat link also pauses WhatsApp.</p>}
+            {state.embedded && <>
+              <p>{state.coexist ? 'Business app mode. When you reply from the app, Folio pauses that chat for 30 minutes.' : 'Cloud API only'}</p>
+              {state.coexist && !state.incomplete && <p role="status">{state.sync_progress === 100 ? 'History sync complete.' :
+                state.sync_progress === -1 ? 'History sharing declined.' :
+                `History sync ${state.sync_progress == null ? 'requested' : state.sync_progress + '%'}. Keep WhatsApp Business open and refresh status to check progress.`}</p>}
+              {state.incomplete && <p role="alert">Setup incomplete. Check Meta permissions and reconnect the same number. Finish Business app sync within 24 hours.</p>}
+              {state.signup && <details open={state.incomplete}><summary>Repair connection</summary>
+                <Signup config={state.signup} existing={!!state.coexist} refresh={request}/>
+              </details>}
+            </>}
             {!state.published && <Link href="/dashboard/chatbot">Publish your chat link <ArrowRightIcon size={16}/></Link>}
             <div className="wa-actions">
-              {(state.enabled || (state.configured && state.published && !state.paused)) &&
+              {(state.enabled || (state.configured && !state.incomplete && state.published && !state.paused)) &&
                 <Button variant={state.enabled ? 'secondary' : 'primary'} disabled={busy} onClick={() => void request(!state.enabled)}>{state.enabled ? 'Pause replies' : 'Turn on replies'}</Button>}
               <Button variant="secondary" disabled={busy} onClick={() => void request()}>{busy ? 'Checking…' : 'Refresh status'}</Button>
+              {state.embedded && <DangerAction label="Disconnect WhatsApp" description="Folio will stop replying on this number. Your WhatsApp account stays open. You may also need to revoke access in Meta." disabled={busy} onConfirm={disconnect}/>}
             </div>
             {notice && <p role="status">{notice}</p>}
           </Card>
+          {!!state.staff?.length && <Card><h2>Recent staff replies</h2>
+            {state.staff.map((entry,i) => <div className="wa-staff" key={i}>
+              <strong>To •••• {entry.contact} · {new Date(entry.timestamp*1000).toLocaleTimeString()}</strong>
+              <p dir="auto">{entry.body}</p>
+            </div>)}
+          </Card>}
           <Card>
             <h2>What customers can do</h2>
             <Link href="/dashboard/chatbot">Ask about your business <ArrowRightIcon size={16}/></Link>
             <p>Folio answers from the sources you’ve selected for customers.</p>
             <Link href="/dashboard/appointments">Book an appointment <ArrowRightIcon size={16}/></Link>
-            <p>Customers can type BOOK to choose a time, enter their details and confirm. Times appear in Pakistan time.</p>
+            <p>Customers can type BOOK to choose a time, enter their details and confirm. Times use your business time zone.</p>
             <Link href="/dashboard/leads/settings">Request a callback <ArrowRightIcon size={16}/></Link>
             <p>{state.capture ? 'CALL starts your inquiry form. Folio saves the request after the customer agrees.' : 'Callback requests are off. Enable lead capture to accept requests in WhatsApp.'}</p>
           </Card>

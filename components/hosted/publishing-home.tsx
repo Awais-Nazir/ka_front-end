@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useBusiness } from "@/lib/business";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
+import { ChannelStatus } from "@/components/business/channel-status";
 import { SetupTest } from "@/components/business/setup-test";
 import { PublishPanel } from "@/components/business/publish-panel";
 
@@ -38,14 +39,14 @@ export function PublishingHome() {
         </section>
       ) : (
         state && (
-          <div className="publishing-flow">
+          <> {state.setup.published&&<ChannelStatus compact version={Number(dirty)}/>}<div className="publishing-flow">
             <SetupTest
               onTested={changed}
               onChanged={changed}
               onDraftChange={setDirty}
             />
             {activation?.status==="pending"?<PendingActivationMessage/>:<PublishPanel state={state} dirty={dirty} onChanged={changed} />}
-          </div>
+          </div></>
         )
       )}
     </div>

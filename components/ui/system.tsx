@@ -146,9 +146,10 @@ export function FilterBar({ label = 'Filters', search, filters = [], onClear, re
 type DangerProps={
   label:string;description:string;disabled?:boolean;onConfirm:()=>Promise<void>
 }
-export function RowActions({name,children,danger}:{
-  name:string;children:React.ReactNode;danger:DangerProps
+export function RowActions({name,children,danger,hideDanger}:{
+  name:string;children:React.ReactNode;danger:DangerProps;hideDanger?:boolean
 }) {
+  if(hideDanger)return <DropdownMenu><DropdownMenuTrigger asChild><Button size="icon" variant="tertiary" aria-label={'More actions for '+name}><DotsThreeIcon size={20}/></Button></DropdownMenuTrigger><DropdownMenuContent align="end">{children}</DropdownMenuContent></DropdownMenu>
   return <DangerAction {...danger} menuName={name}>{children}</DangerAction>
 }
 

@@ -6,7 +6,7 @@ import { useDocuments } from '@/lib/documents-context'
 import { Button } from '@/components/ui/button'
 import { Upload } from 'lucide-react'
 
-export function UploadArea({trigger,compact=false,showSample=true,onUploaded}:{trigger?:(choose:()=>void,busy:boolean)=>React.ReactNode;compact?:boolean;showSample?:boolean;onUploaded?:()=>void}) {
+export function UploadArea({trigger,compact=false,showSample=true,onUploaded}:{trigger?:(choose:()=>void,busy:boolean)=>React.ReactNode;compact?:boolean;showSample?:boolean;onUploaded?:(id:string)=>void}) {
   const info=useProductInfo()
   const {uploadDocument}=useDocuments()
   const input=useRef<HTMLInputElement>(null)
@@ -18,7 +18,7 @@ export function UploadArea({trigger,compact=false,showSample=true,onUploaded}:{t
     if(!/\.(pdf|docx|txt)$/i.test(file.name)){setError('Choose a PDF, Word (.docx), or text file.');return}
     if(info&&file.size>info.max_upload_size_mb*1024*1024){setError(`Choose a file smaller than ${info.max_upload_size_mb} MB.`);return}
     locked.current=true;setBusy(true);setError('')
-    try {await uploadDocument(file,info?.ocr_supported?'auto':false);onUploaded?.()}
+    try {const doc=await uploadDocument(file,info?.ocr_supported?'auto':false);onUploaded?.(doc.id)}
     catch(cause){setError(cause instanceof Error?cause.message:'Upload failed. Please try again.')}
     finally {locked.current=false;setBusy(false);if(input.current)input.current.value=''}
   }

@@ -1,71 +1,71 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { useApiClient, useAuth } from "@/lib/auth-context";
-import { handleApiError } from "@/lib/api";
-import { industries, type BusinessState } from "@/lib/business";
-import { dashboardInput } from "@/components/dashboard/page-header";
+import { useState } from 'react'
+import { useUnsaved, SaveBar } from '@/components/dashboard/workflow'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { useApiClient } from '@/lib/auth-context'
+import { handleApiError } from '@/lib/api'
+import { industries, type BusinessState } from '@/lib/business'
+import { dashboardInput } from '@/components/dashboard/page-header'
 
 export function BusinessProfileForm({
   initial,
   onSaved,
-  submitLabel = "Save business details",
+  submitLabel = 'Save business details',
 }: {
-  initial: BusinessState;
-  onSaved: (state: BusinessState) => void;
-  submitLabel?: string;
+  initial: BusinessState
+  onSaved: (state: BusinessState) => void
+  submitLabel?: string
 }) {
-  const api = useApiClient();
-  const { user } = useAuth();
+  const api = useApiClient()
+
   const [form, setForm] = useState({
-    name: initial.profile?.name || "",
-    description: initial.profile?.description || "",
+    booking_zone: initial.booking_zone || initial.time_zone || 'UTC',
+    name: initial.profile?.name || '',
+    description: initial.profile?.description || '',
     industry:
-      initial.profile?.industry === "admissions"
-        ? "education"
-        : initial.profile?.industry || "other",
-    contact_email: initial.profile?.contact_email || user?.email || "",
-    phone: initial.profile?.phone || "",
-    whatsapp: initial.profile?.whatsapp || "",
-    website: initial.profile?.website || "",
-  });
+      initial.profile?.industry === 'admissions' ? 'education' : initial.profile?.industry || 'other',
+    contact_email: initial.profile?.contact_email || '',
+    phone: initial.profile?.phone || '',
+    whatsapp: initial.profile?.whatsapp || '',
+    website: initial.profile?.website || '',
+  })
   const [sameNumber, setSameNumber] = useState(
-    Boolean(
-      initial.profile?.phone &&
-        initial.profile.whatsapp === initial.profile.phone,
-    ),
-  );
+    Boolean(initial.profile?.phone && initial.profile.whatsapp === initial.profile.phone),
+  )
   const [differentWhatsApp, setDifferentWhatsApp] = useState(
-    Boolean(
-      initial.profile?.whatsapp &&
-        initial.profile.whatsapp !== initial.profile.phone,
-    ),
-  );
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+    Boolean(initial.profile?.whatsapp && initial.profile.whatsapp !== initial.profile.phone),
+  )
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [baseline, setBaseline] = useState(form)
+  const dirty =
+    JSON.stringify({ ...form, whatsapp: sameNumber ? form.phone : form.whatsapp }) !==
+    JSON.stringify(baseline)
+  useUnsaved(dirty)
   function field(key: keyof typeof form, value: string) {
-    setForm((old) => ({ ...old, [key]: value }));
+    setForm((old) => ({ ...old, [key]: value }))
   }
   async function save(event: React.FormEvent) {
-    event.preventDefault();
-    if (busy) return;
-    setBusy(true);
-    setError("");
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
     try {
       const { data } = await api.put<BusinessState>(
-        "/business",
+        '/business',
         { ...form, whatsapp: sameNumber ? form.phone : form.whatsapp },
         { timeout: 15000 },
-      );
-      onSaved(data);
+      )
+      setBaseline({ ...form, whatsapp: sameNumber ? form.phone : form.whatsapp })
+      onSaved(data)
     } catch (cause) {
-      setError(handleApiError(cause).message);
+      setError(handleApiError(cause).message)
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
   return (
@@ -76,7 +76,7 @@ export function BusinessProfileForm({
           <Input
             id="business-name"
             value={form.name}
-            onChange={(e) => field("name", e.target.value)}
+            onChange={(e) => field('name', e.target.value)}
             minLength={2}
             maxLength={120}
             required
@@ -84,13 +84,11 @@ export function BusinessProfileForm({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="business-description">
-            What does your business do?
-          </Label>
+          <Label htmlFor="business-description">What does your business do?</Label>
           <Textarea
             id="business-description"
             value={form.description}
-            onChange={(e) => field("description", e.target.value)}
+            onChange={(e) => field('description', e.target.value)}
             rows={3}
             maxLength={1200}
             placeholder="Describe your products or services and the customers you help."
@@ -102,7 +100,7 @@ export function BusinessProfileForm({
             id="business-industry"
             className={dashboardInput}
             value={form.industry}
-            onChange={(e) => field("industry", e.target.value)}
+            onChange={(e) => field('industry', e.target.value)}
           >
             {industries.map(([value, label]) => (
               <option key={value} value={value}>
@@ -111,13 +109,28 @@ export function BusinessProfileForm({
             ))}
           </select>
         </div>
+        <label>
+          Business time zone
+          <select
+            className={dashboardInput}
+            value={form.booking_zone}
+            onChange={(e) => field('booking_zone', e.target.value)}
+          >
+            {Array.from(
+              new Set([form.booking_zone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') || [])]),
+            ).map((zone) => (
+              <option key={zone}>{zone}</option>
+            ))}
+          </select>
+        </label>
         <details open={differentWhatsApp || undefined}>
           <summary className="min-h-11 cursor-pointer py-3 font-medium">
             Business contacts (optional)
           </summary>
           <div className="space-y-5 pt-3">
             <p className="workspace-caption">
-              You choose whether these contacts appear in visitor chat.
+              Changing a published address or number removes it from visitor chat until you share it
+              again in Inquiry form settings. Account email stays separate.
             </p>
             <div className="space-y-2">
               <Label htmlFor="business-email">Business email</Label>
@@ -125,7 +138,7 @@ export function BusinessProfileForm({
                 id="business-email"
                 type="email"
                 value={form.contact_email}
-                onChange={(e) => field("contact_email", e.target.value)}
+                onChange={(e) => field('contact_email', e.target.value)}
                 autoComplete="email"
               />
             </div>
@@ -135,7 +148,7 @@ export function BusinessProfileForm({
                 id="business-phone"
                 type="tel"
                 value={form.phone}
-                onChange={(e) => field("phone", e.target.value)}
+                onChange={(e) => field('phone', e.target.value)}
                 placeholder="+92 300 1234567"
                 autoComplete="tel"
               />
@@ -145,11 +158,11 @@ export function BusinessProfileForm({
                 type="checkbox"
                 checked={sameNumber}
                 onChange={(e) => {
-                  setSameNumber(e.target.checked);
+                  setSameNumber(e.target.checked)
                   if (e.target.checked) {
-                    setDifferentWhatsApp(false);
-                    field("whatsapp", "");
-                  } else field("whatsapp", "");
+                    setDifferentWhatsApp(false)
+                    field('whatsapp', '')
+                  } else field('whatsapp', '')
                 }}
               />
               Customers can WhatsApp this number
@@ -157,11 +170,7 @@ export function BusinessProfileForm({
             {!sameNumber && (
               <>
                 {!differentWhatsApp ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setDifferentWhatsApp(true)}
-                  >
+                  <Button type="button" variant="ghost" onClick={() => setDifferentWhatsApp(true)}>
                     Use a different WhatsApp number
                   </Button>
                 ) : (
@@ -171,7 +180,7 @@ export function BusinessProfileForm({
                       id="business-whatsapp"
                       type="tel"
                       value={form.whatsapp}
-                      onChange={(e) => field("whatsapp", e.target.value)}
+                      onChange={(e) => field('whatsapp', e.target.value)}
                     />
                   </div>
                 )}
@@ -183,7 +192,7 @@ export function BusinessProfileForm({
                 id="business-website"
                 type="url"
                 value={form.website}
-                onChange={(e) => field("website", e.target.value)}
+                onChange={(e) => field('website', e.target.value)}
                 placeholder="https://yourbusiness.com"
                 autoComplete="url"
               />
@@ -195,10 +204,22 @@ export function BusinessProfileForm({
             {error}
           </p>
         )}
-        <Button type="submit" disabled={busy}>
-          {busy ? "Saving…" : submitLabel}
-        </Button>
+        {dirty ? (
+          <SaveBar
+            label={submitLabel}
+            busy={busy}
+            discard={() => {
+              setForm(baseline)
+              setSameNumber(!!baseline.phone && baseline.phone === baseline.whatsapp)
+              setDifferentWhatsApp(!!baseline.whatsapp && baseline.phone !== baseline.whatsapp)
+            }}
+          />
+        ) : (
+          <Button type="submit" disabled={busy}>
+            {submitLabel}
+          </Button>
+        )}
       </fieldset>
     </form>
-  );
+  )
 }

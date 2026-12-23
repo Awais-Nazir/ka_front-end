@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {useUnsaved} from '@/components/dashboard/workflow'
 import Link from 'next/link'
 import { visitorOrigin } from '@/lib/folio-seo'
 import { ArrowRight, ArrowUpRight, Copy, FileText, Globe2, Link2, MessageCircle, Settings2 } from 'lucide-react'
@@ -104,6 +105,7 @@ function AdvancedBotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' |
     </div>
     <PageHeader title="Chat appearance" description="Set the details and theme your visitors see on your website and shareable link." />
   </> : <ChatbotHeader view={view} />
+  useUnsaved(!!saved && !!form && JSON.stringify(saved)!==JSON.stringify(form))
   if (!form || !saved) {
     return <div className="workspace-page publishing-workspace">
       {header}

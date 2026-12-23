@@ -1,5 +1,6 @@
 'use client'
 
+import { useUnsaved } from '@/components/dashboard/workflow'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { visitorOrigin } from '@/lib/folio-seo'
@@ -98,6 +99,10 @@ export function WebsiteWidget({
     }
   }
 
+  const unsaved = !!saved && (website.trim() !== (saved.origin ?? '') ||
+    allowWwwAlias !== (saved.allow_www_alias ?? false) ||
+    accent !== saved.accent || icon !== (isWidgetIcon(saved.icon) ? saved.icon : 'chat'))
+  useUnsaved(unsaved)
   const title = appearance ? 'Shared chat theme' : 'Website widget'
   if (!saved) return <section className={dashboardCard + ' space-y-3'}>
     <h2 className="text-lg font-semibold">{title}</h2>

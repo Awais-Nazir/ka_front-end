@@ -15,6 +15,11 @@
 .wa-chat p { padding:var(--space-3) var(--space-4); border-radius:var(--space-4) var(--space-4) var(--space-4) var(--space-1); justify-self:start; background:var(--surface); box-shadow:var(--shadow-low); }
 .wa-chat p:first-child { justify-self:end; background:var(--accent); color:var(--accent-foreground); border-radius:var(--space-4) var(--space-4) var(--space-1) var(--space-4); }
 .wa-chat[lang=ur] p { font-size:var(--text-base); line-height:2; }
-.wa-layout [aria-pressed=true] { color:var(--accent); border-color:var(--accent); }
+.wa-page .wa-layout .ui-button[aria-pressed=true] { color:var(--accent); border-color:var(--accent); }
 @media(max-width:1040px) { .wa-layout { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:600px) { .wa-layout,.wa-layout .ui-card,.wa-page > .ui-page-header { padding:var(--space-4); gap:var(--space-4); } }
+
+.wa-signup { display:grid; gap:var(--space-3); margin-block:var(--space-2); }
+.wa-signup input { display:block; padding:var(--space-3); border:1px solid var(--border); border-radius:var(--radius-md); font-size:var(--text-base); }
+.wa-settings summary { cursor:pointer; font-weight:600; padding-block:var(--space-3); }
+.wa-staff { overflow-wrap:anywhere; padding:var(--space-3); background:var(--surface-muted); border-radius:var(--radius-md); }

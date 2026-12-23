@@ -10,8 +10,8 @@ export const metadata = { title: 'Settings · Folio' }
 export default function SettingsPage() {
   return <div className="workspace-page">
     <PageHeader title="Settings" />
-    <nav className="workspace-settings-links" aria-label="Business settings"><Link href="/dashboard/settings/business">Business profile<ArrowUpRight size={17}/></Link>
-    <Link href="/dashboard/leads/settings">Capture form & follow-up<ArrowUpRight size={17}/></Link></nav>
+    <nav className="workspace-settings-links" aria-label="Business settings"><Link href="/dashboard/settings/business">Business contacts & time zone<ArrowUpRight size={17}/></Link>
+    <Link href="/dashboard/leads/settings">Inquiry form & follow-up<ArrowUpRight size={17}/></Link><Link href="/dashboard/channels">Customer channels<ArrowUpRight size={17}/></Link><Link href="/dashboard/usage">Usage &amp; plan<ArrowUpRight size={17}/></Link></nav>
     <AccountSecurity /><InstallApp/><SettingsForm />
   </div>
 }

@@ -39,7 +39,7 @@ export function PublishPanel({
         if (!controller.signal.aborted) setError(handleApiError(cause).message);
       });
     return () => controller.abort();
-  }, [api, version, state.setup.selected_sources, state.setup.answer_tested]);
+  }, [api, version, state.setup.selected_sources, state.setup.answer_tested,dirty]);
   async function toggle(enabled: boolean) {
     setBusy(true);
     setError("");
@@ -86,7 +86,7 @@ export function PublishPanel({
         .href
     : "";
   const reason = dirty
-    ? "Save your source changes first."
+    ? "Finish testing and apply the draft, or discard it first."
     : !bot
       ? ""
       : bot.paused
@@ -148,7 +148,7 @@ export function PublishPanel({
             <ConfirmButton
               quiet
               label="Pause chat link"
-              description="People using this link will no longer be able to chat until you turn it back on."
+              description="The chat link and connected WhatsApp replies will pause. An enabled website widget will keep working."
               disabled={busy || dirty}
               onConfirm={() => toggle(false)}
             />
@@ -179,7 +179,7 @@ export function PublishPanel({
       )}
       {reason && (
         <p role="status" className="workspace-caption">
-          {reason}
+          {reason} {!bot?.can_publish&&bot&&!bot.paused&&<Link href="/dashboard/settings">Check account settings →</Link>}
         </p>
       )}
       {error && (

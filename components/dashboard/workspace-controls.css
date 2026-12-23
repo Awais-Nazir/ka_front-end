@@ -123,3 +123,59 @@
 }
 
 @media(min-width:768px) { .folio-shell .app-main .workspace-back { display:none; } }
+
+/* Owner workflows */
+.work-actions, .channels-panel .work-actions, .followup-editor form {
+  display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+  margin-block:12px; overflow-wrap:anywhere;
+}
+.work-actions { justify-content:flex-end; }
+.work-actions[aria-label="Pages"] { justify-content:center; padding:8px; }
+.work-actions:has(button[type="submit"]) {
+  position:sticky; bottom:0; z-index:1; padding:12px 0; background:var(--studio-paper,white);
+}
+.draft-summary, .channels-panel, .followup-editor {
+  background:var(--studio-paper,white); border:1px solid var(--studio-line,#dde4f6);
+  border-radius:16px; padding:16px; min-width:0; overflow-wrap:anywhere;
+}
+.draft-summary { margin-top:16px; font-size:14px; }
+.setup-sources label[data-focused=true] { background:var(--studio-wash); }
+.folio-shell .setup-sources fieldset { max-height:280px; overflow:auto; }
+.folio-shell .source-check { display:flex; gap:6px;align-items:center;color:var(--studio-blue); }
+.folio-shell input[type=checkbox] { accent-color:var(--studio-blue); }
+.folio-shell .inbox-status select, .followup-editor :is(input,textarea,select),
+.folio-ui-portal.ui-dialog form :is(select,textarea) {
+  display:block; max-width:100%; box-sizing:border-box; min-height:40px;
+  border:1px solid var(--studio-control,#a0aec0);border-radius:10px;
+  background:white;padding:8px 12px;font-size:14px;color:var(--studio-ink,#13213c);
+}
+.followup-editor { margin-top:16px; font-size:14px; }
+.followup-editor summary { font-weight:600;cursor:pointer; }
+.followup-editor form { align-items:stretch; flex-direction:column; }
+.followup-editor :is(input,textarea,select), .folio-ui-portal.ui-dialog form :is(select,textarea) { width:100%;margin-top:6px; }
+.folio-ui-portal.ui-dialog form>label { display:block;margin:12px 0; }
+.folio-shell .inquiries-toolbar { flex-wrap:wrap; }
+.folio-shell .inquiries-toolbar-actions { flex-wrap:wrap; }
+.channel-grid { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+.folio-shell .channel-grid a { display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;background:var(--studio-tint);font-size:14px;font-weight:550; }
+.folio-shell .channel-grid a:hover { background:var(--studio-wash); }
+.channel-grid .ui-badge { margin-left:auto; }
+.channels-panel .work-actions { justify-content:flex-start;margin-bottom:0; }
+.folio-shell .inquiries-page .inbox-status { gap:6px; }
+@media(max-width:767px){
+  .folio-shell .knowledge-workspace .ui-filter-extra { display:none; }
+  .folio-shell .knowledge-workspace .ui-filter-extra[data-expanded=true] { display:flex; }
+  .folio-shell .source-list .source-check { grid-column:1; grid-row:1; }
+  .folio-shell .source-list li:has(.source-check) .source-name { grid-column:2;grid-row:1; }
+  .folio-shell .inquiries-toolbar .ui-help { flex-basis:100%; }
+  .folio-shell .inquiries-toolbar-actions { width:100%;justify-content:flex-start; }
+  .folio-shell .inbox-status a { font-size:12px; }
+  .folio-shell .channel-grid a { padding:9px; }
+  .folio-shell .draft-summary { padding:12px; }
+  .folio-shell .work-actions { gap:6px; }
+  .folio-shell .work-actions button { white-space:normal; }
+}
+
+.inquiries-list td:first-child:has(input[type=checkbox]) {position:relative}
+.inquiries-list td:first-child:has(input[type=checkbox]) .inquiry-open {padding-inline-start:38px}
+.inquiries-list td:first-child input[type=checkbox] {position:absolute;inset-inline-start:12px;top:20px;z-index:1}

@@ -28,11 +28,21 @@
   .agenda .ui-button[data-variant=primary]:hover:not(:disabled) { box-shadow:var(--shadow-low); transform:translateY(-1px); }
 }
 @media (max-width: 440px) {
-  .appointment-actions[data-booked=true] { display:grid; grid-template-columns:1fr auto auto auto; }
+  .appointment-actions[data-booked=true] { display:flex; flex-wrap:wrap; min-width:0; }
   .appointment-actions .ui-button[data-size=default] { padding-inline:var(--space-2); }
   .agenda .ui-tabs-list { gap:var(--space-3); }
 }
 @media (max-width: 360px) {
   .appointment-actions[data-booked=true] { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .appointment-actions .ui-button[data-size=icon] { width:100%; }
+}
+
+.appointments-page .agenda { grid-template-columns:minmax(0,1fr); }
+.folio-ui-portal.appointment-editor form,.folio-ui-portal.appointment-editor fieldset { display:grid;gap:14px;min-width:0 }
+.folio-ui-portal.appointment-editor legend { display:none }
+
+.folio-ui-portal.ui-dialog:is(.appointment-editor,.booking-editor) form {
+  min-height:0;
+  overflow-y:auto;
+  padding:16px 20px;
 }

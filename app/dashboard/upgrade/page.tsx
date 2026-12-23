@@ -21,7 +21,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
   const name = plan ? paidPlanNames[plan] : null
   return <section className={dashboardPage}>
     <BackLink href="/dashboard/usage">Back to usage</BackLink>
-    <PageHeader headingLevel="h2" title={name ? `Payment details for ${name}` : "Request an upgrade"} description={name ? 'Your plan selection is saved. Preview the demo payment details and continue setting up while activation is pending.' : 'Tell us what your business needs. We’ll confirm the plan, price, and payment options with you.'}/>
+    <PageHeader headingLevel="h2" title={name ? `Payment details for ${name}` : "Request an upgrade"} description={name ? 'Review the plan before requesting demo activation.' : 'Tell us what your business needs. We’ll confirm the plan, price, and payment options with you.'}/>
     {plan && <section className={dashboardCard + ' space-y-3'} aria-labelledby="selected-plan-title">
       <h2 id="selected-plan-title" className="text-lg font-semibold">{name} plan</h2>
       {quote ? <>
