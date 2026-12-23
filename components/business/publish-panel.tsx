@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { publishingMessage } from "@/lib/publishing";
 import Link from "next/link";
 import { ArrowUpRight, Copy, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,12 +25,15 @@ export function PublishPanel({
 }) {
   const api = useApiClient();
   const [bot, setBot] = useState<SetupBot>();
+  const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [version, setVersion] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    setChecking(true);
+    setError("");
     void api
       .get<SetupBot>("/bot", { signal: controller.signal, timeout: 15000 })
       .then(({ data }) => {
@@ -37,6 +41,9 @@ export function PublishPanel({
       })
       .catch((cause) => {
         if (!controller.signal.aborted) setError(handleApiError(cause).message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setChecking(false);
       });
     return () => controller.abort();
   }, [api, version, state.setup.selected_sources, state.setup.answer_tested,dirty]);
@@ -85,12 +92,12 @@ export function PublishPanel({
     ? new URL("/c/" + bot.hosted_slug, visitorOrigin(window.location.origin))
         .href
     : "";
-  const reason = dirty
-    ? "Finish testing and apply the draft, or discard it first."
-    : !bot
-      ? ""
-      : bot.paused
-        ? "Publishing is temporarily paused."
+  const reason = bot?.paused
+    ? publishingMessage(bot.pause_reason)
+    : dirty
+      ? "Finish testing and apply the draft, or discard it first."
+      : !bot
+        ? ""
         : !bot.can_publish
           ? "Verify your account email before publishing."
           : !state.setup.selected_sources
@@ -169,7 +176,7 @@ export function PublishPanel({
               <Button
                 type="button"
                 onClick={() => void toggle(true)}
-                disabled={busy || !!reason}
+                disabled={busy || checking || !!reason}
               >
                 {busy ? "Publishing…" : "Publish chat link"}
               </Button>
@@ -181,6 +188,16 @@ export function PublishPanel({
         <p role="status" className="workspace-caption">
           {reason} {!bot?.can_publish&&bot&&!bot.paused&&<Link href="/dashboard/settings">Check account settings →</Link>}
         </p>
+      )}
+      {bot?.paused && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy || checking}
+          onClick={() => setVersion((v) => v + 1)}
+        >
+          {checking ? "Checking…" : "Check publishing status"}
+        </Button>
       )}
       {error && (
         <div className="space-y-3">

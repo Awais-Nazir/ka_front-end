@@ -1,4 +1,5 @@
 'use client'
+import { publishingMessage } from '@/lib/publishing'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Globe, Link2 } from 'lucide-react'
@@ -93,6 +94,7 @@ export function ChannelStatus({
   ]
   return (
     <section className="channels-panel" aria-label="Customer channels">
+      {bot.paused && !compact && <p role="status">{publishingMessage(bot.pause_reason)}</p>}
       <div className="channel-grid">
         {channels.map((c) => (
           <Link key={c.name} href={c.href}>

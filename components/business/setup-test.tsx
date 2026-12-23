@@ -29,6 +29,7 @@ export interface SetupBot extends ChatProfile {
   hosted_slug: string | null
   enabled: boolean
   paused: boolean
+  pause_reason?: import('@/lib/publishing').PublishingPause
   can_publish: boolean
 }
 type Changed = () => void | Promise<void>

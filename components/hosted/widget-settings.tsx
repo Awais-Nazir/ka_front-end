@@ -1,5 +1,6 @@
 'use client'
 
+import { publishingMessage, type PublishingPause } from '@/lib/publishing'
 import { useUnsaved } from '@/components/dashboard/workflow'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -30,11 +31,12 @@ interface WidgetSettings {
 }
 
 export function WebsiteWidget({
-  hasSources, canPublish, paused, appearance,
+  hasSources, canPublish, paused, pauseReason, appearance,
 }: {
   hasSources: boolean
   canPublish: boolean
   paused: boolean
+  pauseReason?: PublishingPause
   appearance?: ChatProfile
 }) {
   const api = useApiClient()
@@ -217,7 +219,7 @@ export function WebsiteWidget({
             <Button type="button" disabled={edited || busy} onClick={() => void load(true)}><RefreshCw aria-hidden="true" />Check installation</Button>
           </div>
         </> : <p className="text-sm text-muted-foreground">
-          {paused ? 'Try again when public chat resumes.'
+          {paused ? publishingMessage(pauseReason)
             : !canPublish ? 'Verify your sign-in email before enabling the bubble.'
               : !hasSources ? <> <Link className="font-medium text-primary underline" href="/dashboard/chatbot">Choose a visitor document</Link> before enabling the bubble.</>
                 : saved.origin ? 'Enable the bubble before checking your installation.' : 'Save your website address to start.'}

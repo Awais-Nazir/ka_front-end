@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {useUnsaved} from '@/components/dashboard/workflow'
+import { publishingMessage, type PublishingPause } from '@/lib/publishing'
 import Link from 'next/link'
 import { visitorOrigin } from '@/lib/folio-seo'
 import { ArrowRight, ArrowUpRight, Copy, FileText, Globe2, Link2, MessageCircle, Settings2 } from 'lucide-react'
@@ -28,6 +29,7 @@ interface BotSettings extends ChatProfile {
   hosted_slug: string | null
   enabled: boolean
   paused: boolean
+  pause_reason?: PublishingPause
   can_publish: boolean
 }
 
@@ -124,7 +126,7 @@ function AdvancedBotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' |
   const shareLink = href ? new URL(href, visitorOrigin(window.location.origin)).href : ''
   const hasSources = saved.source_ids.length > 0
   const published = saved.enabled && !!shareLink && hasSources && !saved.paused && saved.can_publish
-  const publishHint = appearanceChanged ? 'Save appearance changes before publishing.' : saved.paused ? 'Public chat is paused across Folio.'
+  const publishHint = appearanceChanged ? 'Save appearance changes before publishing.' : saved.paused ? publishingMessage(saved.pause_reason)
     : !saved.can_publish ? 'Verify your sign-in email before publishing.'
       : sourcesChanged ? 'Save your document changes before publishing.'
         : !hasSources ? 'Choose and save a document before publishing.'
@@ -194,7 +196,7 @@ function AdvancedBotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' |
 
   if (view === 'website') return <div className="workspace-page publishing-workspace">
     {header}
-    <WebsiteWidget hasSources={hasSources} canPublish={saved.can_publish} paused={saved.paused} />
+    <WebsiteWidget hasSources={hasSources} canPublish={saved.can_publish} paused={saved.paused} pauseReason={saved.pause_reason} />
   </div>
 
   if (view === 'appearance') return <div className="workspace-page publishing-workspace">
@@ -224,7 +226,7 @@ function AdvancedBotWorkspace({ view = 'setup' }: { view?: 'setup' | 'website' |
           <Button type="submit" disabled={working || !appearanceChanged}>{working ? 'Saving…' : 'Save chat details'}</Button>
         </fieldset>
       </form>
-      {activationPending?<PendingActivationMessage/>:<WebsiteWidget hasSources={hasSources} canPublish={saved.can_publish} paused={saved.paused} appearance={form} />}
+      {activationPending?<PendingActivationMessage/>:<WebsiteWidget hasSources={hasSources} canPublish={saved.can_publish} paused={saved.paused} pauseReason={saved.pause_reason} appearance={form} />}
     </div>
   </div>
 
