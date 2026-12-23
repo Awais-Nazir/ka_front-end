@@ -21,11 +21,8 @@ export default async function EmbedPage({ params }: { params: Promise<{ id: stri
   const { fill, ink } = widgetAppearance(accent)
   const glyph = isWidgetIcon(icon) ? icon : 'chat'
   return <>
-    <script data-origin={origin} data-color={fill} data-ink={ink} data-icon={glyph}
-      dangerouslySetInnerHTML={{ __html: `(() => {
-        const { origin, color, ink, icon } = document.currentScript.dataset
-        if (parent !== window) parent.postMessage({channel:'folio-widget',type:'launcher',color,ink,icon}, origin)
-      })()` }} />
+    <script async fetchPriority="high" src="/folio-launcher.js"
+      data-origin={origin} data-color={fill} data-ink={ink} data-icon={glyph} />
     <WidgetChat id={id} origin={origin} accent={accent} icon={glyph}
     showDemoQuestions={id === channelsDemo?.widgetId && origin === channelsDemo.origin} />
   </>
