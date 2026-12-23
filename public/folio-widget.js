@@ -11,7 +11,7 @@
   const frameUrl = new URL('/embed/' + id, script.src)
   frameUrl.searchParams.set('site', window.location.origin)
   const clinicDemo = location.pathname === '/demo/cedar-clinic' && frameUrl.origin === location.origin
-  let openDemo = clinicDemo && window.top === window && script.dataset.folioOpen === 'true'
+  let openOnLaunch = clinicDemo && window.top === window && script.dataset.folioOpen === 'true'
   if (window.top !== window) {
     // Only the same-origin Folio demo may show the loader inside a page preview.
     if (!clinicDemo || window.parent !== window.top) return
@@ -207,8 +207,8 @@
         const glyph = event.data.icon
         outline.setAttribute('d', typeof glyph === 'string' && Object.hasOwn(glyphs, glyph) ? glyphs[glyph] : glyphs.chat)
         launcher.hidden = false
-        if (openDemo) {
-          openDemo = false
+        if (openOnLaunch) {
+          openOnLaunch = false
           toggle(true)
         }
       }
@@ -261,6 +261,7 @@
       if (document.querySelector('[data-folio-chat]')) return
       ready = false
       clearTimeout(timer)
+      openOnLaunch = openOnLaunch || panel.open
       if (panel.open) panel.close()
       toggle(false)
       launcher.hidden = true
