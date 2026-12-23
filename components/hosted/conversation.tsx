@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { useEffect, useLayoutEffect, useId, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { ArrowUp, CircleAlert, RotateCcw, ShieldCheck, X } from 'lucide-react'
 import Link from 'next/link'
 import Markdown from 'react-markdown'
@@ -92,6 +92,9 @@ export function HostedConversation({
   const glyph = icon ?? (isWidgetIcon(session?.icon) ? session.icon : 'chat')
   const needsReconnect = questionError?.kind === 'reconnect'
   const publicChat = !preview && !sample
+  const offerContact = messages.some(({ question, reply }) =>
+    !reply.answered || /\b(contact|call(?:back)?|email|whatsapp|human|agent|representative|real person|talk to|speak to|reach out)\b/i.test(question)
+  ) || messages.filter(({ reply }) => reply.question_id).length >= 2
   const remainingExamples = exampleQuestions?.filter(({ example }) =>
     !messages.some(({ question }) => normalizeDemoQuestion(question) === normalizeDemoQuestion(example)),
   )
@@ -110,10 +113,16 @@ export function HostedConversation({
     }
   }, [connect, attempt])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const pane = transcript.current
-    if (pane && followNewMessages.current && (messages.length || pendingQuestion || questionError)) {
+    if (!pane || !followNewMessages.current) return
+    const answer = pane.querySelector<HTMLElement>('.folio-chat-turn:last-child .folio-answer-text')
+    if (pendingQuestion || questionError) {
       pane.scrollTop = pane.scrollHeight
+    } else if (answer) {
+      // Fit short replies in full. For long ones, stop at the first line.
+      const top = answer.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop
+      pane.scrollTop = Math.min(pane.scrollHeight, Math.max(0, top - 20))
     }
   }, [messages, pendingQuestion, questionError, stage])
 
@@ -217,7 +226,7 @@ export function HostedConversation({
                 </div>
               ))}
             </div>
-            {publicChat && followup && <VisitorFollowup key={session.session} profile={session} session={session.session} send={followup}/>}
+            {publicChat && followup && <VisitorFollowup suggested={offerContact} key={session.session} profile={session} session={session.session} send={followup}/>}
             {pendingQuestion && <div className="folio-chat-turn">
               <p className="folio-chat-bubble folio-chat-bubble--question" dir="auto">{pendingQuestion}</p>
               <p className="folio-chat-progress" role="status">{progressLabels[stage]}</p>
@@ -250,7 +259,7 @@ export function HostedConversation({
               void sendQuestion(question)
             }} />
         </div>}
-        <label htmlFor={inputId}>Your question</label>
+        <label className={embedded ? "sr-only" : undefined} htmlFor={inputId}>Your question</label>
         <div className="folio-chat-entry">
           {remainingExamples ? <DemoQuestionInput id={inputId} inputRef={demoInput} descriptionId={privacyId}
             draft={draft} onChange={setDraft} onAsk={question => void sendQuestion(question)} questions={remainingExamples}
@@ -268,10 +277,10 @@ export function HostedConversation({
           <Button aria-label="Send question" type="submit" className="folio-chat-send"
             aria-describedby={privacyId}
             disabled={!draft.trim() || !!pendingQuestion || needsReconnect}>
-            Send <ArrowUp aria-hidden="true" />
+            {!embedded && "Send"} <ArrowUp aria-hidden="true" />
           </Button>
         </div>
-        <p id={privacyId}>{answerSample ? 'Scripted demo using the sample PDF. Your questions stay in this tab.'
+        <p id={privacyId} className={embedded && !dataOpen ? "sr-only" : undefined}>{answerSample ? 'Scripted demo using the sample PDF. Your questions stay in this tab.'
           : preview ? 'Preview questions stay out of the visitor inbox.'
           : 'Leave out personal and health details. The chat owner can see questions for up to 7 days.'}</p>
       </form>}
@@ -284,7 +293,7 @@ export function HostedConversation({
         <div className="folio-chat-footer-row">
           {session && <button type="button" aria-expanded={dataOpen} aria-controls={dataOpen ? privacyDetailsId : undefined}
             onClick={() => setDataOpen(value => !value)}>
-            <ShieldCheck size={15} aria-hidden="true" />About your data
+            <ShieldCheck size={15} aria-hidden="true" />{embedded ? "Privacy" : "About your data"}
           </button>}
           <Link href="/" target="_blank" rel="noreferrer" prefetch={false}>Powered by Folio</Link>
         </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
+import { ThumbsDown, ThumbsUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LeadFields } from './lead-fields'
 import { defaultLeadForm } from '@/lib/lead-forms'
@@ -16,15 +17,20 @@ export function AnswerFeedback({send,session,questionId}:{send:FollowupAction;se
     catch {setError('Feedback could not be saved. Please try again.')}
     finally {setBusy(false)}
   }
-  return <div className="mt-3 border-t border-border pt-2 text-xs">
-    <p>Was this answer helpful?</p>
-    <div className="mt-1 flex gap-2">{[true,false].map(helpful=><Button key={String(helpful)} size="sm" variant={value===helpful?'secondary':'ghost'} disabled={busy} aria-pressed={value===helpful} onClick={()=>void submit(helpful)}>{helpful?'Yes':'No'}</Button>)}</div>
-    {value!==undefined&&<p role="status">Feedback saved.</p>}
+  return <div className="folio-feedback" role="group" aria-label="Was this answer helpful?">
+    {[true,false].map(helpful => {
+      const Icon = helpful ? ThumbsUp : ThumbsDown
+      const label = helpful ? 'Helpful' : 'Not helpful'
+      return <Button key={label} size="icon" variant={value===helpful?'secondary':'ghost'}
+        aria-label={label} title={label} disabled={busy} aria-pressed={value===helpful}
+        onClick={()=>void submit(helpful)}><Icon aria-hidden="true" /></Button>
+    })}
+    {value!==undefined&&<span role="status">Saved</span>}
     {error&&<p role="alert">{error}</p>}
   </div>
 }
 
-export function VisitorFollowup({profile,session,send}:{profile:ChatProfile;session:string;send:FollowupAction}) {
+export function VisitorFollowup({profile,session,send,suggested}:{suggested:boolean;profile:ChatProfile;session:string;send:FollowupAction}) {
   const id=useId()
   const [open,setOpen]=useState(false)
   const [busy,setBusy]=useState(false)
@@ -49,8 +55,8 @@ export function VisitorFollowup({profile,session,send}:{profile:ChatProfile;sess
     } catch(cause){setError(cause instanceof Error?cause.message:'Could not send your request. Please try again.')}
     finally {setBusy(false)}
   }
-  return <div className="visitor-handoff mt-3 space-y-3 border-t border-border pt-4 text-sm">
-    <p className="font-medium">Prefer a personal reply?</p>
+  return <details hidden={!suggested} className="visitor-handoff space-y-3 text-sm">
+    <summary className="cursor-pointer py-2 font-medium">Contact the team</summary>
     {!!contacts&&<div className="flex flex-wrap gap-3">
       {contacts.email&&<a className="underline" href={'mailto:'+contacts.email}>Email</a>}
       {contacts.phone&&<a className="underline" href={'tel:'+contacts.phone}>Call</a>}
@@ -66,5 +72,5 @@ export function VisitorFollowup({profile,session,send}:{profile:ChatProfile;sess
         <Button size="sm" disabled={busy} type="submit">{busy?'Sending…':'Send request'}</Button>
       <Button type="button" variant="ghost" disabled={busy} onClick={()=>setOpen(false)}>Continue chatting</Button></fieldset></form>
     </>)}
-  </div>
+  </details>
 }

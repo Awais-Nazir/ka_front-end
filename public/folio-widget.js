@@ -109,8 +109,8 @@
       } else {
         Object.assign(panel.style, {
           inset: 'auto max(16px, env(safe-area-inset-right)) calc(68px + max(16px, env(safe-area-inset-bottom))) auto',
-          width: `min(420px, calc(100vw - ${horizontalInset}))`,
-          height: `min(640px, calc(100${CSS.supports('height', '100dvh') ? 'dvh' : 'vh'} - ${verticalInset}))`,
+          width: `min(364px, calc(100vw - ${horizontalInset}))`,
+          height: `min(560px, calc(100${CSS.supports('height', '100dvh') ? 'dvh' : 'vh'} - ${verticalInset}))`,
           border: '1px solid ' + panelEdge, borderRadius: '12px',
         })
       }

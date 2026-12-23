@@ -49,7 +49,7 @@ export function AppearancePreview({ profile, accent, icon, host }: {
           <div className="h-2 w-4/5 max-w-sm rounded-full bg-muted" />
           <div className="h-2 w-2/3 max-w-xs rounded-full bg-muted" />
         </div>
-        {open && <div id={panelId} className="absolute inset-x-3 top-3 bottom-20 ml-auto flex max-w-[420px] flex-col overflow-hidden rounded-xl border bg-popover shadow-md sm:right-4">
+        {open && <div id={panelId} className="absolute inset-x-3 top-3 bottom-20 ml-auto flex max-w-[364px] flex-col overflow-hidden rounded-xl border bg-popover shadow-md sm:right-4">
           <HostedConversation sample={sample} accent={accent} icon={icon} embedded onClose={close} />
         </div>}
         <button ref={launch} type="button" className="folio-widget-preview-launcher absolute right-3 bottom-3 grid size-14 place-items-center rounded-full border sm:right-4 sm:bottom-4"

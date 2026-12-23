@@ -481,3 +481,64 @@
   --folio-control-radius: 14px;
   --folio-panel-radius: 22px;
 }
+
+/* Keep the transcript as the main reading surface in a narrow frame. */
+.folio-conversation .visitor-handoff {
+  margin-top: 8px;
+  padding-top: 0;
+}
+.folio-feedback {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 3px 0 -4px -5px;
+  color: var(--folio-muted-ink);
+  font-size: 12px;
+  white-space: normal;
+}
+.folio-feedback [data-slot='button'] {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+}
+.folio-feedback [aria-pressed='true'] { color: var(--folio-ink); background: var(--selection-pressed); }
+.folio-conversation--embedded:not([data-demo-questions]) {
+  --chat-gutter: 12px;
+  --widget-control: 36px;
+
+  .folio-chat-header {
+    padding-block: max(7px, env(safe-area-inset-top)) 7px;
+    gap: 8px;
+  }
+  .folio-chat-avatar, .folio-chat-controls [data-slot='button'] {
+    width: var(--widget-control);
+    height: var(--widget-control);
+    min-height: var(--widget-control);
+    border: none;
+  }
+  .folio-chat-identity :is(h1,h3) { font-size: 16px; }
+  .folio-chat-runtime { padding-block: 14px; scrollbar-gutter: auto; overflow-anchor: none; }
+  .folio-chat-log { gap: 14px; }
+  .folio-chat-turn { gap: 8px; min-width: 0; }
+  .folio-chat-bubble { padding: 8px 12px; font-size: 15px; line-height: 1.48; }
+  .folio-answer-text { line-height: 1.5; }
+  .folio-chat-compose { padding: 8px var(--chat-gutter) 0; }
+  .folio-chat-entry textarea { min-height: 44px; font-size: 16px; padding: 9px 12px; }
+  .folio-chat-entry .folio-chat-send {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+  }
+  .folio-chat-footer { border: none; font-size: 12px; }
+  .folio-chat-footer-row, .folio-chat-footer-row :is(a,button) { min-height: 34px; }
+  .folio-chat-footer-row :is(a,button) { text-decoration: none; }
+  .folio-chat-footer-row :is(a,button):hover { text-decoration: underline; }
+  @media (pointer: coarse) {
+    --widget-control: 44px;
+    .folio-chat-footer-row :is(a,button), .folio-feedback [data-slot='button'] { min-height: 44px; }
+    .folio-feedback [data-slot='button'] { width: 44px; }
+  }
+}
