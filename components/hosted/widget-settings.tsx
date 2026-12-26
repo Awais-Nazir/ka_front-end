@@ -156,16 +156,22 @@ export function WebsiteWidget({
   const host = saved.origin ? new URL(saved.origin).host : ''
   const lastSeen = saved.last_seen_at && new Date(saved.last_seen_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
-  return <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+  return <div className="mx-auto grid w-full max-w-2xl gap-5">
+    <p className="text-sm leading-relaxed">Add a chat button to the bottom corner of your website. Save your site address, paste the code into your website editor, then check the published page.</p>
+    {(!hasSources || !canPublish || paused) && <section className={dashboardCard + ' space-y-3'}>
+      <h2 className="font-semibold">Before customers can chat</h2>
+      <p className="text-sm">{paused ? publishingMessage(pauseReason) : !hasSources ? 'Add your business information and test an answer. You can install website chat without publishing a chat link.' : 'Verify your sign-in email to turn on website chat.'}</p>
+      <Button asChild variant="outline"><Link href={hasSources || paused ? '/dashboard/settings' : '/onboarding'}>{hasSources || paused ? 'Account settings' : 'Continue setup'}</Link></Button>
+    </section>}
     <div className="space-y-5">
-      <section className={dashboardCard + ' space-y-4'}>
-        <h2 className="text-lg font-semibold">1. Enter your website address</h2>
+      <details key={host} open={!saved.origin} className={dashboardCard + ' space-y-4'}>
+        <summary className="cursor-pointer wrap-anywhere text-base font-semibold">{host ? '1. Website · ' + host : '1. Enter your website address'}</summary>
         <p id="website-address-help" className="text-sm text-muted-foreground">Open your live homepage and copy the address from the browser. Keep <code>www</code> if the browser shows it.</p>
         <form className="space-y-3" onSubmit={event => {
           event.preventDefault()
           if (initialSetup) return
           const nextEnabled = (enabled || initialSetup) && !!website.trim()
-          void save(nextEnabled, initialSetup ? 'Website bubble enabled. Add the code below to your site.' : 'Website address saved.')
+          void save(nextEnabled, initialSetup ? 'Website saved. Copy the code below and publish it on your site.' : 'Website address saved.')
         }}>
           <label className="block space-y-1 text-sm font-medium">Website address
             <input value={website} maxLength={2048} onChange={event => {
@@ -182,20 +188,20 @@ export function WebsiteWidget({
             <span>My website uses both the address with <code>www</code> and the address without it.</span>
           </label>
           {addressEdited && saved.origin && <p className="text-sm text-muted-foreground">
-            {website.trim() ? 'Saving a different website address changes where your chat can appear.' : 'Removing the address turns off the website bubble.'}
+            {website.trim() ? 'Saving a different website address changes where your chat can appear.' : 'Removing the address turns off the website chat.'}
           </p>}
-           {initialSetup ? <ConfirmButton label="Save and enable bubble" disabled={busy}
+           {initialSetup ? <ConfirmButton label="Save and enable chat" disabled={busy}
             description="Visitors to this website can ask questions about your saved visitor documents once the widget is installed."
-            onConfirm={() => void save(true, 'Website bubble enabled. Add the code below to your site.')} />
+            onConfirm={() => void save(true, 'Website chat enabled. Add the code below to your site.')} />
             : <Button disabled={!edited || busy}>{busy ? 'Saving…' : 'Save website address'}</Button>}
         </form>
-        {!feedbackInStatus && feedback}
-      </section>
+      </details>
+      {!feedbackInStatus && feedback}
 
       <section className={dashboardCard + ' space-y-4'}>
         <h2 className="text-lg font-semibold">2. Add the code to your site</h2>
-        {scriptUrl ? <InstallGuide key={host} scriptUrl={scriptUrl} botId={saved.public_id} host={host} />
-          : <p className="text-sm text-muted-foreground">Save your website address to get the code and installation steps.</p>}
+        {edited ? <p role="status">Save your changes to see the code for this website.</p> : scriptUrl ? <InstallGuide key={host} scriptUrl={scriptUrl} botId={saved.public_id} host={host} />
+          : <p className="text-sm text-muted-foreground">After you save your address, copy the code here. Paste it in your site’s footer before <code>&lt;/body&gt;</code> or copy instructions for your developer.</p>}
       </section>
     </div>
 
@@ -207,9 +213,9 @@ export function WebsiteWidget({
             {active && lastSeen ? <Check size={19} aria-hidden="true" /> : <Globe2 size={19} aria-hidden="true" />}
           </span>
           <div className="min-w-0 space-y-1 text-sm" aria-live="polite">
-            <p className="font-semibold">{paused ? 'Paused across Folio' : active ? lastSeen ? 'Installation seen' : 'Waiting for your website' : 'Bubble is off'}</p>
+            <p className="font-semibold">{paused ? 'Paused across Folio' : active ? lastSeen ? 'Installation seen' : 'Waiting for your website' : 'Website chat is off'}</p>
             {lastSeen && <p className="wrap-anywhere text-muted-foreground">Last seen{saved.allow_www_alias ? '' : ` on ${host}`} · <time dateTime={saved.last_seen_at ?? undefined}>{lastSeen}</time></p>}
-            {active && !lastSeen && <p className="text-muted-foreground">Folio will record a visit when the bubble loads on your site.</p>}
+            {active && !lastSeen && <p className="text-muted-foreground">Folio will record a visit when website chat loads on your site.</p>}
           </div>
         </div>
         {active ? <>
@@ -220,14 +226,14 @@ export function WebsiteWidget({
           </div>
         </> : <p className="text-sm text-muted-foreground">
           {paused ? publishingMessage(pauseReason)
-            : !canPublish ? 'Verify your sign-in email before enabling the bubble.'
-              : !hasSources ? <> <Link className="font-medium text-primary underline" href="/dashboard/chatbot">Choose a visitor document</Link> before enabling the bubble.</>
-                : saved.origin ? 'Enable the bubble before checking your installation.' : 'Save your website address to start.'}
+            : !canPublish ? 'Verify your sign-in email before enabling website chat.'
+              : !hasSources ? <> <Link className="font-medium text-primary underline" href="/dashboard/chatbot">Choose a visitor document</Link> before enabling website chat.</>
+                : saved.origin ? 'Enable website chat before checking your installation.' : 'Save your website address to start.'}
         </p>}
         {(enabled || saved.origin) && <ConfirmButton quiet disabled={edited || busy || (!enabled && !canEnable)}
-          label={enabled ? 'Pause website bubble' : 'Enable website bubble'}
+          label={enabled ? 'Pause website chat' : 'Enable website chat'}
           description={enabled ? 'Visitors will lose access to the chat on your website until you enable it again.' : 'Visitors to your website can ask questions about your selected documents.'}
-          onConfirm={() => void save(!enabled, enabled ? 'Website bubble paused.' : 'Website bubble enabled.', true)} />}
+          onConfirm={() => void save(!enabled, enabled ? 'Website chat paused.' : 'Website chat enabled.', true)} />}
         {feedbackInStatus && feedback}
       </section>
       <section className={dashboardCard + ' space-y-3'}>

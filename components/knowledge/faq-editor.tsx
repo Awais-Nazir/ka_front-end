@@ -13,10 +13,12 @@ import { notifyUsageChanged } from '@/lib/usage'
 export function FaqEditor({
   source,
   copy = false,
+  firstAnswer = false,
   initialQuestion = '',
   onSaved,
   onCancel,
 }: {
+  firstAnswer?: boolean
   copy?: boolean
   source?: Document
   initialQuestion?: string
@@ -64,7 +66,7 @@ export function FaqEditor({
           maxLength={500}
           required
           dir="auto"
-          placeholder="When do applications close?"
+          placeholder="When are you open?"
         />
       </div>
       <div className="space-y-2">
@@ -78,25 +80,29 @@ export function FaqEditor({
           maxLength={4000}
           required
           dir="auto"
-          placeholder="Write the accurate answer your business approves."
+          placeholder="We’re open Monday to Friday from 9 am to 5 pm."
         />
         <p className="text-xs text-muted-foreground">
           {answer.length.toLocaleString()} / 4,000 characters
         </p>
       </div>
-      <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={kind === 'correction'}
-          onChange={(e) => setKind(e.target.checked ? 'correction' : 'faq')}
-        />
-        This corrects a previous answer
-      </label>
-      <p className="text-sm text-muted-foreground">
-        {source && !copy
-          ? 'Saving removes this source from public answers while it is reprocessed. Review and select it again before sharing.'
-          : 'Saved in your library. It stays private until you share it with visitors.'}{' '}
-      </p>
+      {!firstAnswer && (
+        <>
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={kind === 'correction'}
+              onChange={(e) => setKind(e.target.checked ? 'correction' : 'faq')}
+            />
+            This corrects a previous answer
+          </label>
+          <p className="text-sm text-muted-foreground">
+            {source && !copy
+              ? 'Saving removes this source from public answers while it is reprocessed. Review and select it again before sharing.'
+              : 'Saved in your library. It stays private until you share it with visitors.'}{' '}
+          </p>
+        </>
+      )}
       {kind === 'correction' && (
         <p className="text-sm text-muted-foreground">
           Update or unselect any conflicting documents too. A correction does not silently rewrite your

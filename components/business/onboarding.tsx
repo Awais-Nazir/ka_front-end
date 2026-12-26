@@ -13,11 +13,20 @@ import { KnowledgeWorkspace } from "@/components/knowledge/workspace";
 import { SetupTest } from "./setup-test";
 import { PublishPanel } from "./publish-panel";
 
+import "./onboarding.css";
+
+const guidance = [
+  "Folio answers customer questions using information you provide. You’ll test it privately, then share a link or add chat to your website.",
+  "Start with one question customers often ask, like “When are you open?” Only add information you’re happy to share with customers.",
+  "Select what Folio can use, then try a question before anyone else sees the answer.",
+  "Choose how customers will open your chat. You can use either option or both.",
+  "Send your link to customers. When someone leaves their contact details, look in Inquiries.",
+];
 const steps = [
-  ["business", "Your business"],
+  ["business", "Name your business"],
   ["information", "Add information"],
   ["test", "Test answers"],
-  ["publish", "Publish"],
+  ["publish", "Share your chat"],
   ["done", "Setup complete"],
 ] as const;
 function firstIncomplete(state: BusinessState) {
@@ -35,8 +44,7 @@ export function BusinessOnboarding() {
   const params = useSearchParams();
   const [dirty, setDirty] = useState(false);
   const hasReady =
-    documents.some((source) => source.status === "READY") ||
-    Boolean(state?.setup.ready_sources);
+    documents.some((source) => source.status === "READY") || Boolean(state?.setup.ready_sources);
   useEffect(() => {
     if (state && !params.has("step"))
       router.replace("/onboarding?step=" + steps[firstIncomplete(state)][0], {
@@ -51,15 +59,16 @@ export function BusinessOnboarding() {
         (index === 1 ||
           (hasReady &&
             (index === 2 ||
-              (state.setup.answer_tested &&
-                !dirty &&
-                (index === 3 || state.setup.completed_at))))),
+              (state.setup.answer_tested && !dirty && (index === 3 || state.setup.completed_at))))),
     );
   const step = state
     ? requested >= 0 && canStep(requested)
       ? requested
       : firstIncomplete(state)
     : 0;
+  useEffect(() => {
+    if (!loading) window.scrollTo(0, 0);
+  }, [step, loading]);
   const changed = useCallback(async () => {
     await refresh();
   }, [refresh]);
@@ -71,11 +80,17 @@ export function BusinessOnboarding() {
       <header className="setup-header">
         <Brand href="/dashboard" />
         <Button variant="ghost" asChild>
-          <Link href="/dashboard">Skip for now</Link>
+          <Link href="/dashboard">Go to home</Link>
         </Button>
       </header>
       <main className="setup-main">
-        <h1>{steps[step][1]}</h1>
+        {state && (
+          <div className="setup-intro">
+            {step < 4 && <p>Step {step + 1} of 4</p>}
+            <h1>{steps[step][1]}</h1>
+            <p>{guidance[step]}</p>
+          </div>
+        )}
         {loading ? (
           <p role="status">Loading your setup…</p>
         ) : error ? (
@@ -115,7 +130,8 @@ export function BusinessOnboarding() {
                 <div hidden={step !== 0}>
                   <BusinessProfileForm
                     initial={state}
-                    submitLabel="Continue"
+                    submitLabel="Continue to information"
+                    guided
                     onSaved={(next) => {
                       setState(next);
                       go(1);
@@ -137,11 +153,7 @@ export function BusinessOnboarding() {
                       }
                     />
                     <div className="setup-step-actions">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => go(0)}
-                      >
+                      <Button type="button" variant="ghost" onClick={() => go(0)}>
                         <ChevronLeft size={16} aria-hidden="true" />
                         Back
                       </Button>
@@ -159,24 +171,16 @@ export function BusinessOnboarding() {
                     </div>
                     {!hasReady && (
                       <p role="status" className="workspace-caption">
-                        Add a source and wait for processing to finish.
+                        Continue when at least one item is ready.
                       </p>
                     )}
                   </>
                 )}
                 {step === 2 && (
                   <>
-                    <SetupTest
-                      onTested={changed}
-                      onChanged={changed}
-                      onDraftChange={setDirty}
-                    />
+                    <SetupTest onTested={changed} onChanged={changed} onDraftChange={setDirty} />
                     <div className="setup-step-actions">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => go(1)}
-                      >
+                      <Button type="button" variant="ghost" onClick={() => go(1)}>
                         <ChevronLeft size={16} aria-hidden="true" />
                         Back
                       </Button>
@@ -185,7 +189,7 @@ export function BusinessOnboarding() {
                         disabled={!state.setup.answer_tested || dirty}
                         onClick={() => go(3)}
                       >
-                        Continue to publishing
+                        Share your chat
                         <ChevronRight size={16} aria-hidden="true" />
                       </Button>
                     </div>
@@ -193,6 +197,16 @@ export function BusinessOnboarding() {
                 )}
                 {step === 3 && (
                   <>
+                    <div className="setup-website">
+                      <h2>On your website</h2>
+                      <p>
+                        Add a chat button to your site. You’ll need access to your site editor or
+                        someone who can paste the code.
+                      </p>
+                      <Button asChild variant="outline">
+                        <Link href="/dashboard/chatbot/website">Get website code</Link>
+                      </Button>
+                    </div>
                     <PublishPanel
                       state={state}
                       dirty={dirty}
@@ -211,12 +225,10 @@ export function BusinessOnboarding() {
                     <h2>{state.profile?.name} is ready.</h2>
                     <div className="workspace-actions">
                       <Button asChild>
-                        <Link href="/dashboard">Open overview</Link>
+                        <Link href="/dashboard">Go to home</Link>
                       </Button>
                       <Button asChild variant="outline">
-                        <Link href="/dashboard/chatbot/website">
-                          Add to a website
-                        </Link>
+                        <Link href="/dashboard/chatbot/website">Add to a website</Link>
                       </Button>
                     </div>
                   </div>

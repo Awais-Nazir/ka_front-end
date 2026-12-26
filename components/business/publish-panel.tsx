@@ -106,7 +106,7 @@ export function PublishPanel({
               ? "Test an answer before publishing."
               : "";
   return (
-    <section className="setup-publish">
+    <section id="sharing" className="setup-publish">
       <h2>
         <Link2 size={19} aria-hidden="true" />
         Shareable chat link
@@ -171,7 +171,7 @@ export function PublishPanel({
           {bot && (
             <>
               <p className="workspace-caption">
-                Anyone with this link can ask about your selected information.
+                No website or code needed. Send the link by email or message. Anyone with it can ask about your selected information.
               </p>
               <Button
                 type="button"
@@ -226,7 +226,7 @@ export function PublishPanel({
       {!onComplete && (
         <div className="workspace-actions">
           <Button asChild variant="outline">
-            <Link href="/dashboard/chatbot/website">Add to a website</Link>
+            <Link href="/dashboard/chatbot/website">Get website code</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/dashboard/whatsapp">Set up WhatsApp</Link>

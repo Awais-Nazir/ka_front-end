@@ -47,20 +47,20 @@ export function InstallGuide({ scriptUrl, botId, host }: { scriptUrl: string; bo
         {Object.entries(guides).map(([id, { name }]) => <option key={id} value={id}>{name}</option>)}
       </select>
     </div>
+    <textarea aria-label="Website install code" ref={codeField} rows={4} readOnly value={snippet}
+      onFocus={event => event.target.select()}
+      className="block w-full resize-y rounded-xl border border-input bg-background p-3 font-mono text-xs leading-relaxed" />
+    <div className="flex flex-wrap gap-2">
+      <Button type="button" onClick={() => void copy('code')}><Copy aria-hidden="true" />Copy website code</Button>
+      <Button type="button" variant="outline" onClick={() => void copy('editor')}>Copy developer instructions</Button>
+    </div>
+    {feedback && <p role="status" className="text-sm text-primary">{feedback}</p>}
     <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-foreground/85">
       {guide.steps.map(step => <li key={step} className="pl-1">{step}</li>)}
     </ol>
     {'note' in guide && <p className="text-sm text-muted-foreground">{guide.note}</p>}
     {'docs' in guide && <a className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 underline hover:decoration-2" href={guide.docs}
       target="_blank" rel="noreferrer">Open {guide.name} instructions <ArrowUpRight size={14} aria-hidden="true" /></a>}
-    <textarea aria-label="Website install code" ref={codeField} rows={3} readOnly value={snippet}
-      onFocus={event => event.target.select()}
-      className="block w-full resize-y rounded-xl border border-input bg-background p-3 font-mono text-xs leading-relaxed" />
-    <div className="flex flex-wrap gap-2">
-      <Button type="button" onClick={() => void copy('code')}><Copy aria-hidden="true" />Copy website code</Button>
-      <Button type="button" variant="outline" onClick={() => void copy('editor')}>Copy instructions for my web editor</Button>
-    </div>
-    {feedback && <p role="status" className="text-sm text-primary">{feedback}</p>}
     <Link href={widgetInstallGuidePath} className="inline-flex min-h-11 items-center gap-1 text-sm text-primary underline underline-offset-4">
       Website installation guide <ArrowUpRight size={14} aria-hidden="true" />
     </Link>

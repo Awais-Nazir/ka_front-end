@@ -12,7 +12,7 @@ export function ChatbotHeader({
       <PageHeader
         title={
           view === "website"
-            ? "Website widget"
+            ? "Website setup"
             : view === "questions"
               ? "Visitor questions"
               : "Test & publish"

@@ -1,0 +1,102 @@
+.setup-intro {
+  margin-bottom: 24px;
+  max-width: 62ch;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+.setup-intro h1 {
+  color: var(--foreground);
+  font-size: clamp(25px, 3vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  margin: 6px 0 10px;
+}
+.setup-intro p:first-child {
+  color: var(--studio-hover);
+  font-size: 14px;
+  font-weight: 600;
+}
+.setup-main .setup-task {
+  overflow-wrap: anywhere;
+}
+.setup-main .setup-layout {
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 32px;
+}
+.setup-website {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  font-size: 15px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+}
+.setup-website h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.setup-main .setup-publish {
+  margin-bottom: 20px;
+}
+.setup-main .setup-task fieldset {
+  min-width: 0;
+}
+@media (max-width: 850px) {
+  .setup-main .setup-layout {
+    display: block;
+  }
+  .setup-main .setup-layout > nav {
+    display: none;
+  }
+  .setup-main {
+    padding: 22px 16px;
+  }
+  .setup-task :is(input:not([type='checkbox']), textarea, select) {
+    font-size: 16px;
+  }
+  .setup-task button {
+    min-height: 44px;
+    white-space: normal;
+    height: auto;
+  }
+  .setup-task .setup-step-actions {
+    gap: 4px;
+  }
+}
+
+.setup-main .setup-task label {
+  line-height: 1.45;
+}
+.setup-methods {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.setup-methods button:first-child,
+.setup-methods p {
+  grid-column: 1/-1;
+}
+.setup-methods p {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.setup-main .setup-publish .workspace-caption {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.setup-main .setup-sources input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--studio-hover);
+}
+
+.setup-main .draft-summary {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  justify-items: start;
+}

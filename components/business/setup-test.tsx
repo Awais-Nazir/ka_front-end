@@ -174,10 +174,14 @@ export function SetupTest({
   return (
     <div className="setup-test">
       <section className="setup-sources">
-        <h2>Choose information for visitors</h2>
+        <h2>Which information can Folio use?</h2>
         <p className="workspace-caption">
-          {live ? 'Live sources stay unchanged until you publish.' : 'Test privately before sharing.'}{' '}
-          {selected.length} of 100 selected.
+          {live
+            ? 'Live sources stay unchanged until you publish.'
+            : selected.length
+              ? 'Only selected items can be used in answers.'
+              : 'Tick an item below to try it privately.'}{' '}
+          {selected.length > 0 && selected.length + ' selected.'}
         </p>
         {sourceError && (
           <div className="workspace-alert" role="alert">
@@ -237,18 +241,21 @@ export function SetupTest({
         )}
         {bot && (
           <>
-            {(changed || bot.draft) && (
+            {(changed || stale || (bot.draft && !bot.draft.tested)) && (
               <div className="draft-summary">
                 <strong>{changed ? 'Unsaved selection' : 'Private draft'}</strong>
-                <p>
-                  {additions.length} added · {removals.length} removed
-                </p>
-                {[...additions, ...removals].map((id) => (
-                  <p key={id}>
-                    {additions.includes(id) ? '+ ' : '− '}
-                    {documents.find((d) => d.id === id)?.original_name || 'Unavailable source'}
+                {live && (
+                  <p>
+                    {additions.length} added · {removals.length} removed
                   </p>
-                ))}
+                )}
+                {live &&
+                  [...additions, ...removals].map((id) => (
+                    <p key={id}>
+                      {additions.includes(id) ? '+ ' : '− '}
+                      {documents.find((d) => d.id === id)?.original_name || 'Unavailable source'}
+                    </p>
+                  ))}
                 {selected.length > 100 && <p role="alert">Select at most 100 sources.</p>}
                 {selected.some((id) => !ready.some((d) => d.id === id)) && (
                   <Button
@@ -284,22 +291,21 @@ export function SetupTest({
                     disabled={!selected.length || selected.length > 100 || !!sourceError}
                     save={() => save('save')}
                     discard={() => (stale ? void save('discard') : choose(base))}
-                    label="Save private draft"
+                    label="Save & test privately"
                   />
                 ) : (
                   <>
                     <p>
-                      {bot.draft?.tested
-                        ? 'Preview answered successfully. Review the changes before applying.'
-                        : 'Ask a question the draft can answer to enable publishing.'}
+                      Ask a question below. Once Folio finds an answer, you can approve the selection.
                     </p>
-                    <SaveBar
-                      busy={busy}
-                      disabled={!bot.draft?.tested}
-                      save={() => save('apply')}
-                      discard={() => save('discard')}
-                      label={live ? 'Publish changes' : 'Use tested sources'}
-                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => save('discard')}
+                    >
+                      Discard draft
+                    </Button>
                   </>
                 )}
               </div>
@@ -345,6 +351,33 @@ export function SetupTest({
           <HostedConversation key={draftId || bot.revision} connect={connect} ask={ask} preview />
         </section>
       ) : null}
+      {bot?.draft?.tested && !changed && !stale && (
+        <div className="draft-summary">
+          <p role="status">
+            Folio answered your question.{' '}
+            {live
+              ? 'Publishing replaces the information used in live chats.'
+              : 'Approve this selection to continue to sharing.'}
+          </p>
+          {live &&
+            [...additions, ...removals].map((id) => {
+              const source = documents.find((d) => d.id === id)
+              return (
+                <p key={id}>
+                  {additions.includes(id) ? 'Add' : 'Remove'} ·{' '}
+                  {source?.question || source?.original_name || 'Unavailable source'}
+                </p>
+              )
+            })}
+          <SaveBar
+            busy={busy}
+            save={() => save('apply')}
+            discard={() => save('discard')}
+            label={live ? 'Publish changes' : 'Approve selection'}
+          />
+          {error && <p role="alert">{error}</p>}
+        </div>
+      )}
     </div>
   )
 }

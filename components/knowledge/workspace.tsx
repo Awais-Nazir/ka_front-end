@@ -252,15 +252,28 @@ export function KnowledgeWorkspace({
       />
       <UploadArea
         compact
-        showSample={!documents.length}
+        showSample={!guided && !documents.length}
         onUploaded={() => void saved()}
         trigger={
-          guided || (!documents.length && !isLoading)
-            ? undefined
-            : (choose, uploading) => <HeaderActions>{add(choose, uploading)}</HeaderActions>
+          guided
+            ? (choose, uploading) => (
+                <div className="setup-methods">
+                  <Button onClick={() => setEditing(null)}>Add question &amp; answer</Button>
+                  <Button variant="outline" onClick={() => setWeb(true)}>
+                    Add web page
+                  </Button>
+                  <Button variant="outline" onClick={choose} disabled={uploading}>
+                    {uploading ? 'Uploading…' : 'Upload file'}
+                  </Button>
+                  <p>Upload a PDF, Word document or text file.</p>
+                </div>
+              )
+            : !documents.length && !isLoading
+              ? undefined
+              : (choose, uploading) => <HeaderActions>{add(choose, uploading)}</HeaderActions>
         }
       />
-      {(guided || (!documents.length && !isLoading)) && (
+      {!guided && !documents.length && !isLoading && (
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setWeb(true)}>
             Add web page
@@ -305,7 +318,7 @@ export function KnowledgeWorkspace({
           )}
         </section>
       )}
-      {!!documents.length && (
+      {!!documents.length && (!guided || documents.length > size) && (
         <SystemScope className="inline-controls">
           <FilterBar
             compactOnMobile
@@ -440,13 +453,15 @@ export function KnowledgeWorkspace({
       {isLoading && !documents.length ? (
         <p role="status">Loading your knowledge…</p>
       ) : !documents.length ? (
-        <div className="rounded-xl border border-dashed border-border p-6">
-          <MessageSquarePlus className="mb-3 text-muted-foreground" />
-          <h3 className="font-medium">Add your business information</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Upload a file, add a web page, or write a question and answer.
-          </p>
-        </div>
+        guided ? null : (
+          <div className="rounded-xl border border-dashed border-border p-6">
+            <MessageSquarePlus className="mb-3 text-muted-foreground" />
+            <h3 className="font-medium">Add your business information</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Upload a file, add a web page, or write a question and answer.
+            </p>
+          </div>
+        )
       ) : !matching.length ? (
         <div className="workspace-state">
           <h3>No matching sources</h3>
@@ -601,7 +616,7 @@ export function KnowledgeWorkspace({
       )}
 
       <Pagination offset={start} size={size} more={start + size < matching.length} go={setOffset} />
-      {guided && <Link href="/dashboard/knowledge">Open full Library</Link>}
+      {guided && !!documents.length && <Link href="/dashboard/knowledge">Open full Library</Link>}
       <Dialog
         open={editing !== undefined}
         onOpenChange={(open) => {
@@ -627,6 +642,7 @@ export function KnowledgeWorkspace({
           {editing !== undefined && (
             <FaqEditor
               key={editing?.id || 'new'}
+              firstAnswer={guided && !documents.length}
               copy={!!editing && publicIds.includes(editing.id)}
               source={editing || undefined}
               onSaved={(id) => finishCopy(id, editing || undefined)}

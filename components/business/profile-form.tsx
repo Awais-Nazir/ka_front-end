@@ -13,9 +13,11 @@ import { dashboardInput } from '@/components/dashboard/page-header'
 
 export function BusinessProfileForm({
   initial,
+  guided = false,
   onSaved,
   submitLabel = 'Save business details',
 }: {
+  guided?: boolean
   initial: BusinessState
   onSaved: (state: BusinessState) => void
   submitLabel?: string
@@ -84,14 +86,14 @@ export function BusinessProfileForm({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="business-description">What does your business do?</Label>
+          <Label htmlFor="business-description">What do you offer? (optional)</Label>
           <Textarea
             id="business-description"
             value={form.description}
             onChange={(e) => field('description', e.target.value)}
             rows={3}
             maxLength={1200}
-            placeholder="Describe your products or services and the customers you help."
+            placeholder="We offer dental checkups and cleanings in Lahore."
           />
         </div>
         <div className="space-y-2">
@@ -109,20 +111,25 @@ export function BusinessProfileForm({
             ))}
           </select>
         </div>
-        <label>
-          Business time zone
-          <select
-            className={dashboardInput}
-            value={form.booking_zone}
-            onChange={(e) => field('booking_zone', e.target.value)}
-          >
-            {Array.from(
-              new Set([form.booking_zone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') || [])]),
-            ).map((zone) => (
-              <option key={zone}>{zone}</option>
-            ))}
-          </select>
-        </label>
+        <details open={!guided || undefined}>
+          <summary className="min-h-11 cursor-pointer py-3 font-medium">
+            Appointment time zone · {form.booking_zone}
+          </summary>
+          <label>
+            Business time zone
+            <select
+              className={dashboardInput}
+              value={form.booking_zone}
+              onChange={(e) => field('booking_zone', e.target.value)}
+            >
+              {Array.from(
+                new Set([form.booking_zone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') || [])]),
+              ).map((zone) => (
+                <option key={zone}>{zone}</option>
+              ))}
+            </select>
+          </label>
+        </details>
         <details open={differentWhatsApp || undefined}>
           <summary className="min-h-11 cursor-pointer py-3 font-medium">
             Business contacts (optional)
@@ -204,7 +211,7 @@ export function BusinessProfileForm({
             {error}
           </p>
         )}
-        {dirty ? (
+        {dirty && !guided ? (
           <SaveBar
             label={submitLabel}
             busy={busy}
